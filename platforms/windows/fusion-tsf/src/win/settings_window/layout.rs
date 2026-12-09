@@ -1,9 +1,10 @@
-use windows::Win32::Graphics::DirectWrite::IDWriteTextLayout;
-
 use crate::settings::{Config, FUZZY_GROUPS};
 use crate::settings_form::{Action, Card, Check, Dropdown, Edge, Icon, Page, Row, Widget};
 
 use super::paint::Graphics;
+
+pub(super) mod guide;
+use guide::{GuideCard, GuideText};
 
 pub const WIDTH: i32 = 920;
 pub const HEIGHT: i32 = 640;
@@ -81,23 +82,19 @@ pub struct Control {
 }
 
 #[derive(Debug)]
-pub enum Item {
+pub(super) enum Item {
     Heading(&'static str, Rect),
     Card(Card, Rect, Rect),
     Preview(Rect),
     ChipPanel(&'static str, Rect),
-    Guide {
-        title: &'static str,
-        bounds: Rect,
-        body: IDWriteTextLayout,
-        font_size: f32,
-    },
+    Guide(GuideCard),
 }
 
 pub struct Layout {
     pub viewport: Rect,
     pub title: Rect,
-    pub items: Vec<Item>,
+    pub(super) guide_intro: Option<GuideText>,
+    pub(super) items: Vec<Item>,
     pub controls: Vec<Control>,
     pub total: f32,
 }
@@ -110,6 +107,7 @@ impl Layout {
         let mut layout = Self {
             viewport,
             title: Rect::new(x, 20.0, w, 36.0),
+            guide_intro: None,
             items: Vec::new(),
             controls: Page::ALL
                 .into_iter()
@@ -121,7 +119,17 @@ impl Layout {
                 .collect(),
             total: 0.0,
         };
-        let content_top = layout.title.bottom() + 20.0;
+        let mut content_top = layout.title.bottom() + 20.0;
+        let guide = (page == Page::Guide)
+            .then(|| guide::GuideLayout::new(w, graphics, config))
+            .and_then(Result::ok);
+        if let Some(intro) = guide
+            .as_ref()
+            .and_then(|guide| guide.intro(layout.title).ok())
+        {
+            content_top = intro.bounds.bottom() + 16.0;
+            layout.guide_intro = Some(intro);
+        }
         let mut y = content_top;
         for row in page.rows() {
             match *row {
@@ -225,18 +233,11 @@ impl Layout {
                     y = bottom + 4.0;
                 }
                 Row::Guide(group) => {
-                    let font_size = 3.0 * config.candidate_size.quarters() as f32;
-                    if let Ok((body, body_height)) =
-                        graphics.guide_text(&group.body(config), font_size, (w - 32.0).max(1.0))
+                    if let Some(guide) = &guide
+                        && let Ok(card) = guide.card(group, Rect::new(x, y, w, 0.0))
                     {
-                        let height = 36.0 + font_size + body_height;
-                        layout.items.push(Item::Guide {
-                            title: group.title,
-                            bounds: Rect::new(x, y, w, height),
-                            body,
-                            font_size,
-                        });
-                        y += height + 10.0;
+                        y = card.bounds.bottom() + 10.0;
+                        layout.items.push(Item::Guide(card));
                     }
                 }
             }
@@ -396,10 +397,14 @@ mod tests {
                 assert_eq!(layout.title.y, scaled.title.y);
                 let first = match layout.items[0] {
                     Item::Heading(_, rect) | Item::Card(_, rect, _) => rect,
-                    Item::Guide { bounds, .. } => bounds,
+                    Item::Guide(ref card) => card.bounds,
                     _ => panic!("the first row should be a heading or a card"),
                 };
-                assert_eq!(first.y - layout.title.bottom(), 20.0);
+                if let Some(intro) = &layout.guide_intro {
+                    assert_eq!(first.y - intro.bounds.bottom(), 16.0);
+                } else {
+                    assert_eq!(first.y - layout.title.bottom(), 20.0);
+                }
                 for (i, control) in layout.controls.iter().enumerate() {
                     let r = control.bounds;
                     assert_eq!(r.w, scaled.controls[i].bounds.w);
@@ -426,35 +431,123 @@ mod tests {
     }
 
     #[test]
-    fn guide_cards_wrap_and_remain_reachable_at_the_minimum_size() {
+    fn guide_uses_settings_fonts_and_fits_in_both_layouts() {
+        use windows::Win32::Graphics::DirectWrite::DWRITE_TEXT_METRICS;
+
         let graphics = Graphics::new().unwrap();
         let mut config = Config::default();
-        let mut previous_height = 0.0;
-        for (size, _) in crate::settings::CandidateSize::CHOICES {
-            config.candidate_size = size;
-            let layout = Layout::new(Page::Guide, 704.0, 452.0, &graphics, &config);
-            assert_eq!(layout.items.len(), Page::Guide.rows().len());
-            assert!(layout.scrollbar(0.0).is_some());
-            for (index, item) in layout.items.iter().enumerate() {
-                let Item::Guide {
-                    bounds,
-                    body,
-                    font_size,
-                    ..
-                } = item
-                else {
-                    panic!("expected a guide card");
-                };
-                let scroll = bounds.y.min(layout.max_scroll());
-                assert!(bounds.bottom() - scroll <= layout.viewport.bottom());
-                let mut metrics =
-                    windows::Win32::Graphics::DirectWrite::DWRITE_TEXT_METRICS::default();
-                unsafe { body.GetMetrics(&mut metrics) }.unwrap();
-                assert!(metrics.width <= bounds.w - 32.0);
-                assert!(metrics.height + font_size + 23.0 < bounds.h);
-                if index == 0 {
-                    assert!(bounds.h > previous_height);
-                    previous_height = bounds.h;
+        for (width, stacked) in [(704.0, true), (855.0, true), (856.0, false), (904.0, false)] {
+            let expected = Layout::new(Page::Guide, width, 452.0, &graphics, &config);
+            for (size, _) in crate::settings::CandidateSize::CHOICES {
+                config.candidate_size = size;
+                let layout = Layout::new(Page::Guide, width, 452.0, &graphics, &config);
+                assert_eq!(layout.total, expected.total);
+                assert_eq!(layout.items.len(), Page::Guide.rows().len());
+                assert!(layout.scrollbar(0.0).is_some());
+                let mut last = layout.guide_intro.as_ref().unwrap().bounds.bottom();
+                let mut description_x = None;
+                for item in &layout.items {
+                    let Item::Guide(card) = item else {
+                        panic!("expected a guide card")
+                    };
+                    let bounds = card.bounds;
+                    let inner = bounds.inset(16.0);
+                    assert!(bounds.y > last);
+                    last = bounds.bottom();
+                    let scroll = (bounds.bottom() - layout.viewport.h).max(0.0);
+                    assert!(scroll <= layout.max_scroll());
+                    let inside = |r: Rect| {
+                        assert!(
+                            r.x >= inner.x && r.right() <= inner.right() + 0.01,
+                            "{r:?} in {bounds:?}"
+                        );
+                        assert!(r.y >= bounds.y && r.bottom() <= bounds.bottom());
+                    };
+                    let mut row_bottom = card.title.bounds.bottom();
+                    for row in &card.rows {
+                        let body = row.description.bounds;
+                        assert_eq!(*description_x.get_or_insert(body.x), body.x);
+                        let mut metrics = DWRITE_TEXT_METRICS::default();
+                        unsafe { row.description.layout.GetMetrics(&mut metrics) }.unwrap();
+                        assert!(metrics.width <= metrics.layoutWidth);
+                        assert!(metrics.height <= metrics.layoutHeight);
+                        let mut size = 0.0;
+                        unsafe { row.description.layout.GetFontSize(0, &mut size, None) }.unwrap();
+                        assert_eq!(size, super::super::paint::TEXT_SIZE);
+                        assert!(body.y >= row_bottom);
+                        inside(body);
+                        if stacked {
+                            assert_eq!(body.x, inner.x);
+                        } else {
+                            let left_width = body.x - inner.x - 20.0;
+                            assert!(
+                                (inner.w * 0.30 - 0.01..=inner.w * 0.42 + 0.01)
+                                    .contains(&left_width)
+                            );
+                        }
+                        if let Some(note) = &row.note {
+                            assert_eq!(note.bounds.x, body.x);
+                            assert!(note.bounds.y > body.bottom());
+                            inside(note.bounds);
+                        }
+                        let mut bottom = row
+                            .note
+                            .as_ref()
+                            .unwrap_or(&row.description)
+                            .bounds
+                            .bottom();
+                        for span in &row.trigger {
+                            let r = span.keycap.unwrap_or(span.text.bounds);
+                            inside(r);
+                            assert!(r.y >= row_bottom);
+                            if stacked {
+                                assert!(r.bottom() < body.y);
+                            } else {
+                                assert!(r.right() < body.x);
+                            }
+                            bottom = bottom.max(r.bottom());
+                        }
+                        row_bottom = bottom;
+                    }
+                    for note in &card.footnotes {
+                        assert!(note.bounds.y > row_bottom);
+                        inside(note.bounds);
+                        row_bottom = note.bounds.bottom();
+                    }
+                    if let Some(block) = &card.examples {
+                        inside(block.bounds);
+                        assert!(block.bounds.y > row_bottom);
+                        for span in &block.spans {
+                            let r = span.keycap.unwrap_or(span.text.bounds);
+                            assert!(r.x > block.bounds.x && r.right() < block.bounds.right());
+                            assert!(r.y > block.bounds.y && r.bottom() < block.bounds.bottom());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn guide_examples_wrap_as_whole_examples() {
+        let graphics = Graphics::new().unwrap();
+        let config = Config::default();
+        for (width, same_line) in [(704.0, true), (520.0, false)] {
+            let layout = Layout::new(Page::Guide, width, 452.0, &graphics, &config);
+            let Item::Guide(card) = &layout.items[0] else {
+                panic!("expected a guide card")
+            };
+            let examples = card.examples.as_ref().unwrap();
+            let first = examples.spans[0].keycap.unwrap();
+            let second = examples.spans[3].keycap.unwrap();
+            assert_eq!(first.y == second.y, same_line);
+            let (groups, rest) = examples.spans.as_chunks::<3>();
+            assert!(rest.is_empty());
+            for spans in groups {
+                let key = spans[0].keycap.unwrap();
+                for span in &spans[1..] {
+                    assert_eq!(span.text.bounds.center_y(), key.center_y());
+                    assert!(span.text.bounds.right() < examples.bounds.right());
                 }
             }
         }

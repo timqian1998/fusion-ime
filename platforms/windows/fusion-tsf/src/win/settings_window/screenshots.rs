@@ -37,6 +37,23 @@ fn guide_arguments_activate_the_existing_window_on_the_guide_page() {
         String::from_utf16_lossy(&title[..written]),
         "融合输入法设置 — 使用指南"
     );
+
+    form.ui.borrow_mut().relayout(
+        144,
+        704.0,
+        452.0,
+        &form.graphics,
+        form.settings.borrow().current().0,
+    );
+    let key = |key| assert!(form.keyboard(window.hwnd, key, false, false, false));
+    let max_scroll = form.ui.borrow().layout.max_scroll();
+    key(VK_NEXT);
+    assert!((0.0..max_scroll).contains(&form.ui.borrow().scroll));
+    assert!(form.ui.borrow().scroll > 0.0);
+    key(VK_END);
+    assert_eq!(form.ui.borrow().scroll, max_scroll);
+    key(VK_HOME);
+    assert_eq!(form.ui.borrow().scroll, 0.0);
 }
 
 #[test]
@@ -213,12 +230,12 @@ fn render_view(factory: &IWICImagingFactory, graphics: &Graphics, view: &View<'_
 }
 
 #[test]
-#[ignore = "renders the guide to FUSION_IME_HOME/screenshots/t67"]
+#[ignore = "renders the guide to FUSION_IME_HOME/screenshots/t69"]
 fn render_usage_guide_screenshots() {
     use super::super::popup::theme::Palette;
 
     let root = PathBuf::from(std::env::var_os("FUSION_IME_HOME").expect("load scripts/env.ps1"));
-    let dir = root.join("screenshots/t67");
+    let dir = root.join("screenshots/t69");
     fs::create_dir_all(&dir).unwrap();
     let _apartment = Apartment::new().unwrap();
     let factory: IWICImagingFactory =
@@ -234,64 +251,46 @@ fn render_usage_guide_screenshots() {
         high_contrast: true,
         ..Palette::standard(true, COLORREF(0x00ffff))
     });
-    for (name, theme, dpi, (width, height), scheme, size) in [
-        (
-            "light-100",
-            Theme::standard(false),
-            96,
-            (920, 600),
-            "quanpin",
-            "medium",
-        ),
-        (
-            "dark-100",
-            Theme::standard(true),
-            96,
-            (920, 600),
-            "xiaohe",
-            "medium",
-        ),
-        (
-            "high-contrast-min-150",
-            contrast,
-            144,
-            (704, 452),
-            "weiruan",
-            "extra_large",
-        ),
+    for (name, theme, scheme) in [
+        ("light", Theme::standard(false), "quanpin"),
+        ("dark", Theme::standard(true), "xiaohe"),
+        ("high-contrast", contrast, "weiruan"),
     ] {
         let config = serde_json::from_value(serde_json::json!({
-            "scheme": scheme, "candidate_size": size
+            "scheme": scheme, "candidate_size": "extra_large"
         }))
         .unwrap();
-        let layout = Layout::new(page, width as f32, height as f32, &graphics, &config);
-        let mut view = View {
-            dpi,
-            mica: false,
-            theme: &theme,
-            page,
-            layout: &layout,
-            config: &config,
-            scroll: 0.0,
-            hot: Hot::default(),
-            focus: None,
-            list: None,
-            slide: None,
-            auxiliary_loaded: false,
-            dictionary: "",
-        };
-        for (name_suffix, scroll) in [
-            ("top", 0.0),
-            ("middle", layout.max_scroll() / 2.0),
-            ("bottom", layout.max_scroll()),
-        ] {
-            view.scroll = scroll;
-            render_view(
-                &factory,
-                &graphics,
-                &view,
-                &dir.join(format!("{name}-{name_suffix}.png")),
-            );
+        for (size, width, height) in [("normal", 904.0, 600.0), ("min", 704.0, 452.0)] {
+            let layout = Layout::new(page, width, height, &graphics, &config);
+            for (dpi, scale) in [(96, 100), (144, 150)] {
+                for (position, scroll) in [
+                    ("top", 0.0),
+                    ("middle", layout.max_scroll() / 2.0),
+                    ("bottom", layout.max_scroll()),
+                ] {
+                    let view = View {
+                        dpi,
+                        mica: false,
+                        theme: &theme,
+                        page,
+                        layout: &layout,
+                        config: &config,
+                        scroll,
+                        hot: Hot::default(),
+                        focus: None,
+                        list: None,
+                        slide: None,
+                        auxiliary_loaded: false,
+                        dictionary: "",
+                    };
+                    render_view(
+                        &factory,
+                        &graphics,
+                        &view,
+                        &dir.join(format!("{name}-{scale}-{size}-{position}.png")),
+                    );
+                }
+            }
         }
     }
     println!("{}", dir.display());

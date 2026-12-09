@@ -11,12 +11,17 @@ use crate::settings::{Config, FUZZY_GROUPS};
 use crate::settings_form::{Check, Detail, Dropdown, Edge, Icon, Page, Widget, fuzzy_count};
 
 use super::icon::BrandBitmaps;
+use super::layout::guide::{GuideCard, GuideSpan, GuideText};
 use super::layout::{Flyout, Item, Layout, Rect, Target};
 use super::theme::{Theme, color, mix};
+
+pub(super) const TEXT_SIZE: f32 = 14.0;
+pub(super) const DETAIL_SIZE: f32 = 12.0;
 
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Face {
     Body,
+    Medium,
     Strong,
     Mono,
     Icon,
@@ -76,14 +81,14 @@ impl Graphics {
             return Ok(format.clone());
         }
         let family = match face {
-            Face::Body | Face::Strong => self.latin,
+            Face::Body | Face::Medium | Face::Strong => self.latin,
             Face::Mono => self.mono,
             Face::Icon => self.icons,
         };
-        let weight = if face == Face::Strong {
-            DWRITE_FONT_WEIGHT_SEMI_BOLD
-        } else {
-            DWRITE_FONT_WEIGHT_NORMAL
+        let weight = match face {
+            Face::Strong => DWRITE_FONT_WEIGHT_SEMI_BOLD,
+            Face::Medium => DWRITE_FONT_WEIGHT_MEDIUM,
+            _ => DWRITE_FONT_WEIGHT_NORMAL,
         };
         let format = unsafe {
             self.write.CreateTextFormat(
@@ -156,13 +161,14 @@ impl Graphics {
         &self,
         text: &str,
         font_size: f32,
+        face: Face,
         width: f32,
-    ) -> Result<(IDWriteTextLayout, f32)> {
+    ) -> Result<(IDWriteTextLayout, DWRITE_TEXT_METRICS)> {
         let body = self.text_layout(
             text,
             Rect::new(0.0, 0.0, width, 0.0),
             font_size,
-            Face::Body,
+            face,
             DWRITE_TEXT_ALIGNMENT_LEADING,
             true,
         )?;
@@ -172,7 +178,7 @@ impl Graphics {
             body.GetMetrics(&mut metrics)?;
             body.SetMaxHeight(metrics.height.ceil())?;
         }
-        Ok((body, metrics.height.ceil()))
+        Ok((body, metrics))
     }
 
     pub fn window_target(
@@ -378,6 +384,78 @@ impl Painter<'_> {
         }
     }
 
+    fn guide_text(&self, text: &GuideText, scroll: f32, color: D2D1_COLOR_F) {
+        self.draw_text_layout(&text.layout, text.bounds.x, text.bounds.y - scroll, color);
+    }
+
+    fn guide_span(&self, span: &GuideSpan, scroll: f32, theme: &Theme) {
+        if let Some(key) = span.keycap {
+            let key = key.translate(-scroll);
+            let border = if theme.high_contrast {
+                theme.text
+            } else {
+                self.fill(key, 4.0, theme.hover);
+                theme.control_bottom
+            };
+            self.stroke(key, 4.0, border);
+        }
+        let color = if span.muted {
+            theme.secondary
+        } else {
+            theme.text
+        };
+        self.guide_text(&span.text, scroll, color);
+    }
+
+    fn guide_card(&self, card: &GuideCard, bounds: Rect, scroll: f32, theme: &Theme) {
+        self.panel(bounds, Edge::Single, theme, false);
+        self.guide_text(&card.title, scroll, theme.text);
+        for row in &card.rows {
+            if let Some(y) = row.divider_y {
+                let inset = card.title.bounds.x - bounds.x;
+                self.fill(
+                    Rect::new(
+                        bounds.x + inset,
+                        y - scroll,
+                        bounds.w - 2.0 * inset,
+                        self.pixel,
+                    ),
+                    0.0,
+                    theme.divider,
+                );
+            }
+            for span in &row.trigger {
+                self.guide_span(span, scroll, theme);
+            }
+            self.guide_text(&row.description, scroll, theme.text);
+            if let Some(note) = &row.note {
+                self.guide_text(note, scroll, theme.secondary);
+            }
+        }
+        for footnote in &card.footnotes {
+            self.guide_text(footnote, scroll, theme.secondary);
+        }
+        if let Some(block) = &card.examples {
+            let bounds = block.bounds.translate(-scroll);
+            if theme.high_contrast {
+                self.stroke(bounds, 6.0, theme.text);
+            } else {
+                self.fill(
+                    bounds,
+                    6.0,
+                    D2D1_COLOR_F {
+                        a: if theme.dark { 0.13 } else { 0.08 },
+                        ..theme.accent
+                    },
+                );
+            }
+            self.guide_text(&block.label, scroll, theme.secondary);
+            for span in &block.spans {
+                self.guide_span(span, scroll, theme);
+            }
+        }
+    }
+
     pub(crate) fn brand(&self, r: Rect, t: &Theme) {
         let _ = t; // The brand colors are built into the resource.
         let pixels = (r.w / self.pixel).round().max(1.0) as u32;
@@ -473,6 +551,9 @@ impl Painter<'_> {
                 Face::Strong,
                 t.text,
             );
+            if let Some(intro) = &v.layout.guide_intro {
+                self.guide_text(intro, v.scroll, t.secondary);
+            }
             for (i, item) in v.layout.items.iter().enumerate() {
                 self.item(item, v, v.hot.card == Some(i));
             }
@@ -511,23 +592,10 @@ impl Painter<'_> {
         let t = v.theme;
         let visible = |r: Rect| r.bottom() > 0.0 && r.y < v.layout.viewport.bottom();
         match *item {
-            Item::Guide {
-                title,
-                bounds,
-                ref body,
-                font_size,
-            } => {
-                let r = bounds.translate(-v.scroll);
+            Item::Guide(ref card) => {
+                let r = card.bounds.translate(-v.scroll);
                 if visible(r) {
-                    self.panel(r, Edge::Single, t, false);
-                    self.label(
-                        title,
-                        Rect::new(r.x + 16.0, r.y + 10.0, r.w - 32.0, font_size + 8.0),
-                        font_size + 2.0,
-                        Face::Strong,
-                        t.text,
-                    );
-                    self.draw_text_layout(body, r.x + 16.0, r.y + font_size + 23.0, t.secondary);
+                    self.guide_card(card, r, v.scroll, t);
                 }
             }
             Item::Heading(label, r) => {
@@ -579,7 +647,7 @@ impl Painter<'_> {
                 let title_size = if card.icon == Some(Icon::Brand) {
                     16.0
                 } else {
-                    14.0
+                    TEXT_SIZE
                 };
                 if detail.is_empty() {
                     self.label(
@@ -621,7 +689,7 @@ impl Painter<'_> {
                     self.text(
                         detail,
                         Rect::new(x, y + 20.0, width, detail_height),
-                        12.0,
+                        DETAIL_SIZE,
                         detail_face,
                         t.secondary,
                         DWRITE_TEXT_ALIGNMENT_LEADING,

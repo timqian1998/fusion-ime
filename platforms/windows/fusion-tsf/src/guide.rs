@@ -1,8 +1,92 @@
-use crate::settings::Config;
-
 pub const TITLE: &str = "使用指南";
 pub const MENU_LABEL: &str = "使用指南…";
 pub const FIRST_USE_HINT: &str = "组字时按 Tab 切换中日英 · 菜单里有使用指南";
+#[cfg(windows)]
+pub const TRY_LABEL: &str = "试一试";
+
+pub fn intro(scheme: &str) -> String {
+    let name = crate::menu::schemes()
+        .iter()
+        .find(|entry| entry.id == scheme)
+        .map_or(scheme, |entry| entry.name);
+    format!("常用按键和用法，例子按当前方案「{name}」显示")
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KeyName {
+    Space,
+    One,
+    Nine,
+    Enter,
+    Backspace,
+    Esc,
+    Tab,
+    Shift,
+    Left,
+    Right,
+    PageUp,
+    PageDown,
+    Less,
+    Greater,
+    Ctrl,
+    Period,
+    LeftBracket,
+}
+
+impl KeyName {
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Space => "空格",
+            Self::One => "1",
+            Self::Nine => "9",
+            Self::Enter => "Enter",
+            Self::Backspace => "Backspace",
+            Self::Esc => "Esc",
+            Self::Tab => "Tab",
+            Self::Shift => "Shift",
+            Self::Left => "←",
+            Self::Right => "→",
+            Self::PageUp => "PageUp",
+            Self::PageDown => "PageDown",
+            Self::Less => "<",
+            Self::Greater => ">",
+            Self::Ctrl => "Ctrl",
+            Self::Period => ".",
+            Self::LeftBracket => "[",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Token {
+    Key(KeyName),
+    Text(&'static str),
+    Join(&'static str),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Entry {
+    pub trigger: &'static [Token],
+    pub description: &'static str,
+    pub note: Option<&'static str>,
+}
+
+const fn entry(trigger: &'static [Token], description: &'static str) -> Entry {
+    Entry {
+        trigger,
+        description,
+        note: None,
+    }
+}
+
+impl Entry {
+    const fn note(self, note: &'static str) -> Self {
+        Self {
+            note: Some(note),
+            ..self
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Example {
@@ -20,7 +104,8 @@ enum Examples {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Group {
     pub title: &'static str,
-    lines: &'static [&'static str],
+    pub entries: &'static [Entry],
+    pub footnotes: &'static [&'static str],
     examples: Examples,
 }
 
@@ -42,14 +127,6 @@ impl Group {
         };
         examples.into_iter().flatten()
     }
-
-    pub fn body(self, config: &Config) -> String {
-        let mut lines = self.lines.join("\n");
-        for Example { keys, candidate } in self.examples(config.scheme()) {
-            lines.push_str(&format!("\n试一试  {keys} → {candidate}"));
-        }
-        lines
-    }
 }
 
 fn example(scheme: &str, keys: [&'static str; 3], candidate: &'static str) -> Option<Example> {
@@ -65,87 +142,151 @@ fn example(scheme: &str, keys: [&'static str; 3], candidate: &'static str) -> Op
     })
 }
 
+use KeyName::*;
+use Token::{Join, Key, Text};
+
 pub const START: Group = Group {
     title: "开始打字",
-    lines: &[
-        "字母 → 开始或继续组字",
-        "空格 → 选当前页第一个候选",
-        "数字键 1～9 或鼠标点击 → 选对应候选",
-        "Enter → 原样上屏未选的字母，保留大小写",
-        "Backspace → 删掉最后一个键",
-        "Esc → 清空这次组字",
+    entries: &[
+        entry(&[Text("打字母")], "开始或继续组字"),
+        entry(&[Key(Space)], "选当前页第一个候选"),
+        entry(
+            &[
+                Key(One),
+                Join("～"),
+                Key(Nine),
+                Join("或"),
+                Text("鼠标点击"),
+            ],
+            "选对应候选",
+        ),
+        entry(&[Key(Enter)], "原样上屏未选的字母，保留大小写"),
+        entry(&[Key(Backspace)], "删掉最后一个键"),
+        entry(&[Key(Esc)], "清空这次组字"),
     ],
+    footnotes: &[],
     examples: Examples::Typing,
 };
 
 pub const LANGUAGES: Group = Group {
     title: "切换语言",
-    lines: &[
-        "组字时按 Tab → 从自动识别切到中文，再按中文 → 日语 → 英文循环，跳过关闭或没有候选的语言",
-        "单按 Shift → 在融合输入和英文直输间切换，可在「设置 → 输入」调整",
+    entries: &[
+        entry(
+            &[Text("组字时按"), Key(Tab)],
+            "从自动识别切到中文，再循环切换中、日、英。",
+        )
+        .note("跳过关闭或没有候选的语言。"),
+        entry(&[Text("单按"), Key(Shift)], "在融合输入和英文直输间切换。")
+            .note("可在「设置 → 输入」调整。"),
     ],
+    footnotes: &[],
     examples: Examples::None,
 };
 
 pub const PAGING: Group = Group {
     title: "候选翻页",
-    lines: &[
-        "← / PageUp / < → 上一页",
-        "→ / PageDown / > → 下一页",
-        "< 和 > 是《》键，分别按 Shift+逗号、Shift+句号",
-        "有多页时，候选窗右上角显示页码",
+    entries: &[
+        entry(
+            &[Key(Left), Join("/"), Key(PageUp), Join("/"), Key(Less)],
+            "上一页",
+        ),
+        entry(
+            &[
+                Key(Right),
+                Join("/"),
+                Key(PageDown),
+                Join("/"),
+                Key(Greater),
+            ],
+            "下一页",
+        ),
+    ],
+    footnotes: &[
+        "< 和 > 是《》键，分别按 Shift + 逗号、Shift + 句号。",
+        "有多页时，候选窗右上角显示页码。",
     ],
     examples: Examples::None,
 };
 
 pub const PUNCTUATION: Group = Group {
     title: "标点",
-    lines: &[
-        "打标点 → 默认用全角，数字分隔符和英文直输用半角",
-        "Ctrl+. → 在「总是全角」和「跟着语言」之间切换",
-        "快速连按逗号 → 「，」「、」「,」依次循环",
-        "快速连按句号、问号等 → 全角、半角互换，可在「设置 → 输入」调整",
+    entries: &[
+        entry(&[Text("打标点")], "默认用全角。").note("数字分隔符和英文直输用半角。"),
+        entry(
+            &[Key(Ctrl), Join("+"), Key(Period)],
+            "在「总是全角」和「跟着语言」之间切换",
+        ),
+        entry(&[Text("快速连按逗号")], "「，」「、」「,」依次循环"),
+        entry(&[Text("快速连按句号、问号等")], "全角、半角互换。")
+            .note("可在「设置 → 输入」调整。"),
     ],
+    footnotes: &[],
     examples: Examples::None,
 };
 
 pub const PARTIAL: Group = Group {
     title: "分步选字",
-    lines: &[
-        "选中前半段 → 剩下的字母继续出候选",
-        "Backspace → 撤销上一步选择，如果有新打的键，先删新键",
+    entries: &[
+        entry(&[Text("选中前半段")], "剩下的字母继续出候选"),
+        entry(&[Key(Backspace)], "撤销上一步选择。").note("如果有新打的键，先删新键。"),
     ],
+    footnotes: &[],
     examples: Examples::None,
 };
 
 pub const JAPANESE: Group = Group {
     title: "用拼音打日语汉字",
-    lines: &["汉字按中文读音打，假名按罗马字打 → 出日语候选，在菜单「语言 → 日语」开启"],
+    entries: &[
+        entry(&[Text("汉字按中文读音打，假名按罗马字打")], "出日语候选。")
+            .note("在菜单「语言 → 日语」开启。"),
+    ],
+    footnotes: &[],
     examples: Examples::MixedJapanese,
 };
 
 pub const AUXILIARY: Group = Group {
     title: "辅助码",
-    lines: &[
-        "打完末字音节，双拼直接打形码，全拼先按 [ 再打形码 → 匹配的字排前面，在「设置 → 输入 → 辅助码」开启",
-    ],
+    entries: &[entry(
+        &[
+            Text("双拼直打形码，全拼先按"),
+            Key(LeftBracket),
+            Text("再打"),
+        ],
+        "打完末字音节后加形码，匹配的字排前面。",
+    )
+    .note("在「设置 → 输入 → 辅助码」开启。")],
+    footnotes: &[],
     examples: Examples::None,
 };
 
 pub const PRIVACY: Group = Group {
     title: "无痕模式和撤销学习",
-    lines: &[
-        "打开菜单「无痕模式」 → 暂停学习选词",
-        "有候选时按 Ctrl+Shift+1～9 → 撤销对应候选的学习记录",
+    entries: &[
+        entry(&[Text("打开菜单「无痕模式」")], "暂停学习选词"),
+        entry(
+            &[
+                Text("有候选时按"),
+                Key(Ctrl),
+                Join("+"),
+                Key(Shift),
+                Join("+"),
+                Key(One),
+                Join("～"),
+                Key(Nine),
+            ],
+            "撤销对应候选的学习记录",
+        ),
     ],
+    footnotes: &[],
     examples: Examples::None,
 };
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::settings::Config;
     use crate::settings_form::{Page, Row};
-    use crate::state::{Change, Key, State};
+    use crate::state::{Change, Key as Input, State};
     use fusion_cli::DictionaryPack;
     use fusion_core::{Engine, Language};
 
@@ -162,10 +303,143 @@ mod tests {
             let config: Config =
                 serde_json::from_value(serde_json::json!({ "scheme": scheme })).unwrap();
             for (group, expected) in [(START, chinese), (JAPANESE, mixed)] {
-                assert!(group.body(&config).contains(expected));
+                assert!(
+                    group
+                        .examples(config.scheme())
+                        .any(|example| example.keys == expected)
+                );
             }
         }
+        for scheme in crate::menu::schemes() {
+            assert!(intro(scheme.id).contains(&format!("「{}」", scheme.name)));
+        }
+        assert_eq!(START.examples("ziranma").next().unwrap().keys, "sakura");
+        assert_eq!(JAPANESE.examples("ziranma").count(), 0);
         assert!(FIRST_USE_HINT.contains("Tab") && FIRST_USE_HINT.contains(TITLE));
+    }
+
+    #[test]
+    fn guide_entries_have_the_documented_keys_and_descriptions() {
+        let expected: &[&[KeyName]] = &[
+            &[],
+            &[Space],
+            &[One, Nine],
+            &[Enter],
+            &[Backspace],
+            &[Esc],
+            &[Tab],
+            &[Shift],
+            &[Left, PageUp, Less],
+            &[Right, PageDown, Greater],
+            &[],
+            &[Ctrl, Period],
+            &[],
+            &[],
+            &[],
+            &[Backspace],
+            &[],
+            &[LeftBracket],
+            &[],
+            &[Ctrl, Shift, One, Nine],
+        ];
+        let mut entries = Vec::new();
+        for row in Page::Guide.rows() {
+            let Row::Guide(group) = row else {
+                panic!("expected a guide group")
+            };
+            assert!(!group.title.trim().is_empty());
+            assert!(!group.entries.is_empty());
+            assert!(group.footnotes.iter().all(|text| !text.trim().is_empty()));
+            entries.extend_from_slice(group.entries);
+        }
+        assert_eq!(entries.len(), expected.len());
+        for (entry, expected_keys) in entries.into_iter().zip(expected) {
+            assert!(!entry.trigger.is_empty());
+            assert!(!entry.description.trim().is_empty());
+            assert!(entry.note.is_none_or(|text| !text.trim().is_empty()));
+            let keys: Vec<_> = entry
+                .trigger
+                .iter()
+                .filter_map(|token| match *token {
+                    Key(key) => {
+                        assert!(
+                            [
+                                "空格",
+                                "1",
+                                "9",
+                                "Enter",
+                                "Backspace",
+                                "Esc",
+                                "Tab",
+                                "Shift",
+                                "←",
+                                "→",
+                                "PageUp",
+                                "PageDown",
+                                "<",
+                                ">",
+                                "Ctrl",
+                                ".",
+                                "["
+                            ]
+                            .contains(&key.label())
+                        );
+                        Some(key)
+                    }
+                    Text(text) => {
+                        assert!(!text.trim().is_empty());
+                        None
+                    }
+                    Join(symbol) => {
+                        assert!(["/", "或", "+", "～"].contains(&symbol));
+                        None
+                    }
+                })
+                .collect();
+            assert_eq!(&keys, expected_keys);
+        }
+    }
+
+    #[test]
+    fn guide_paging_entries_change_the_candidate_page() {
+        let pack = DictionaryPack::fixtures().unwrap();
+        let config: Config =
+            serde_json::from_value(serde_json::json!({"scheme": "xiaohe"})).unwrap();
+        let mut engine = Engine::new(config.engine_settings());
+        engine.attach_dictionaries(pack.views());
+        let mut state = State::default();
+        for c in "jpgz".chars() {
+            assert!(matches!(
+                state.apply(Input::Character(c), &mut engine, ""),
+                Change::Preedit
+            ));
+        }
+        let mut second = state.clone();
+        assert!(matches!(
+            second.apply(Input::NextPage, &mut engine, ""),
+            Change::Candidates
+        ));
+        for (entry, start, target) in [
+            (&PAGING.entries[0], &second, 0),
+            (&PAGING.entries[1], &state, 1),
+        ] {
+            for token in entry.trigger {
+                let Key(key) = *token else { continue };
+                let input = match key {
+                    Left | PageUp => Input::PreviousPage,
+                    Right | PageDown => Input::NextPage,
+                    Less | Greater => Input::Character(key.label().chars().next().unwrap()),
+                    _ => panic!("unexpected paging key: {key:?}"),
+                };
+                let mut attempt = start.clone();
+                assert!(matches!(
+                    attempt.apply(input, &mut engine, ""),
+                    Change::Candidates
+                ));
+                assert_eq!(attempt.page().index, target);
+                assert_eq!(attempt.preedit, "jpgz");
+            }
+        }
     }
 
     #[test]
@@ -188,7 +462,7 @@ mod tests {
                     let mut state = State::default();
                     for c in example.keys.chars() {
                         assert!(matches!(
-                            state.apply(Key::Character(c), &mut engine, ""),
+                            state.apply(Input::Character(c), &mut engine, ""),
                             Change::Preedit
                         ));
                     }
@@ -207,7 +481,7 @@ mod tests {
                             panic!("{scheme} {example:?}: {:?}", state.candidates())
                         });
                     let result = state.apply(
-                        Key::Character(char::from(b'1' + index as u8)),
+                        Input::Character(char::from(b'1' + index as u8)),
                         &mut engine,
                         "",
                     );
