@@ -149,7 +149,7 @@ final class GuideWindow: NSObject, NSWindowDelegate {
     private(set) var scheme = ""
     private var host: NSRunningApplication?
 
-    init(runtime: InputMethodRuntime) {
+    override init() {
         window = NSPanel(contentRect: .zero, styleMask: [.titled, .closable, .resizable, .nonactivatingPanel],
                          backing: .buffered, defer: true)
         super.init()
@@ -161,15 +161,24 @@ final class GuideWindow: NSObject, NSWindowDelegate {
         done.keyEquivalent = "\r"
         done.target = self
         done.action = #selector(doneClicked(_:))
+    }
+
+    convenience init(runtime: InputMethodRuntime) {
+        self.init()
         reload(runtime)
     }
 
     /// Rebuild the text for the current scheme.
     func reload(_ runtime: InputMethodRuntime) {
         let id = runtime.settings.scheme
+        reload(scheme: id, schemeName: runtime.schemes.first { $0.id == id }?.name ?? id)
+    }
+
+    /// Rebuild the text for `id`; also used before the input method is
+    /// installed, when there is no runtime (M28).
+    func reload(scheme id: String, schemeName name: String) {
         guard id != scheme else { return }
         scheme = id
-        let name = runtime.schemes.first { $0.id == id }?.name ?? id
         let content = Self.makeContent(intro: UsageGuide.intro(scheme: id, schemeName: name),
                                        sections: UsageGuide.sections(scheme: id), done: done)
         window.contentView = content.view
@@ -189,10 +198,16 @@ final class GuideWindow: NSObject, NSWindowDelegate {
     @discardableResult
     static func show(runtime: InputMethodRuntime, returningTo host: NSRunningApplication?) -> GuideWindow {
         runtime.reloadSettings()
-        let guide = shown ?? GuideWindow(runtime: runtime)
+        let id = runtime.settings.scheme
+        return show(scheme: id, schemeName: runtime.schemes.first { $0.id == id }?.name ?? id, returningTo: host)
+    }
+
+    @discardableResult
+    static func show(scheme: String, schemeName: String, returningTo host: NSRunningApplication?) -> GuideWindow {
+        let guide = shown ?? GuideWindow()
         shown = guide
         if let host, host != NSRunningApplication.current { guide.host = host }
-        guide.reload(runtime)
+        guide.reload(scheme: scheme, schemeName: schemeName)
         if !guide.window.isVisible { guide.window.center() }
         guide.window.orderFrontRegardless()
         guide.window.makeKey()

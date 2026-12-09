@@ -58,11 +58,29 @@ if !arguments.isEmpty {
     }
 }
 
+let bundle = Bundle.main
+let application = NSApplication.shared
+let added = { bundle.bundleIdentifier.map(Welcome.inputModeAdded) ?? true }
+let welcome = Welcome.stage(bundle: bundle.bundleURL, added: added)
+if welcome == .notInstalled {
+    // Double-clicked outside an Input Methods folder, e.g. inside the dmg
+    // (M28): explain the install instead of serving input from here, where
+    // it would compete with an installed copy for the connection name.
+    let scheme = Welcome.guideScheme(file: InputMethodRuntime.settingsFile,
+                                     schemesURL: bundle.url(forResource: "shuangpin_schemes", withExtension: "json"))
+    let closing = Welcome.afterLastWindow { application.terminate(nil) }
+    DispatchQueue.main.async {
+        WelcomeWindow.show(stage: .notInstalled) {
+            GuideWindow.show(scheme: scheme.id, schemeName: scheme.name, returningTo: nil)
+        }
+    }
+    withExtendedLifetime(closing) { application.run() }
+    exit(EXIT_SUCCESS)
+}
+
 do {
     let runtime = try InputMethodRuntime()
     InputMethodRuntime.shared = runtime
-    let bundle = Bundle.main
-    let application = NSApplication.shared
     // Use the explicit Objective-C name from Info.plist.
     _ = FusionInputController.self
     guard let name = bundle.object(forInfoDictionaryKey: "InputMethodConnectionName") as? String,
@@ -77,6 +95,15 @@ do {
     signal(SIGTERM, SIG_IGN)
     terminateSignal.setEventHandler { application.terminate(nil) }
     terminateSignal.resume()
+    if welcome == .notAdded {
+        // Installed but not added yet, so the user opened the app (M28). Serve
+        // input anyway, so adding it while the window is open just works.
+        // Look again first, in case the system launched it while adding.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            guard !added() else { return }
+            WelcomeWindow.show(stage: .notAdded) { GuideWindow.show(runtime: runtime, returningTo: nil) }
+        }
+    }
     withExtendedLifetime((server, terminateSignal)) { application.run() }
 } catch {
     InputMethodRuntime.log(.serverStart)

@@ -422,10 +422,14 @@ final class UsageGuideTests: XCTestCase {
         XCTAssertNil(try activate(upgraded))
         XCTAssertNil(try stored(upgraded))
 
-        // Set to false by hand: shown again.
+        // Set to false by hand: shown again, without restarting.
         let again = try runtime("again")
+        try again.file.save(Settings())
+        XCTAssertNil(try activate(again))
         try again.file.setExtraField(InputMethodRuntime.guideHintKey, false)
         XCTAssertEqual(try activate(again), .guide)
+        XCTAssertEqual(try stored(again), true)
+        XCTAssertNil(try activate(again), "同一进程里只提示一次")
 
         // Not in a password field or in incognito mode; it waits for later.
         let secure = try runtime("secure")

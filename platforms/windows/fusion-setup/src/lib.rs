@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
+mod desktop;
 mod files;
 mod payload;
 mod system;
@@ -193,9 +194,13 @@ fn perform(options: Options) -> Result<()> {
         }
         Ok(())
     })?;
-    if !options.silent {
-        ui::complete(options.uninstall, reboot.load(Relaxed));
-    }
+    ui::complete(
+        &root,
+        options.uninstall,
+        options.silent,
+        real,
+        reboot.load(Relaxed),
+    );
     Ok(())
 }
 

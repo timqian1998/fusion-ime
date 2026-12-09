@@ -65,7 +65,7 @@ final class InputMethodRuntime {
         return home.appendingPathComponent("Library/Application Support/fusion-ime", isDirectory: true)
     }
 
-    private static let settingsFile = SettingsFile(url: supportDirectory(
+    static let settingsFile = SettingsFile(url: supportDirectory(
         override: ProcessInfo.processInfo.environment["FUSION_IME_SUPPORT_DIR"]
     ).appendingPathComponent("settings.json"))
     let file: SettingsFile
@@ -89,7 +89,7 @@ final class InputMethodRuntime {
     private var lastEdit: TimeInterval = 0
     private var boundaryMaintenancePending = false
     private var memoryTimer: Timer?
-    private var guideHintDone: Bool?
+    private var guideHintShownHere = false
 
     init(file: SettingsFile = InputMethodRuntime.settingsFile,
          dictionary: URL? = nil,
@@ -243,23 +243,17 @@ final class InputMethodRuntime {
     /// Whether the one-time 使用指南 hint is still due. A fresh install has no
     /// settings file yet. A file without the field comes from 1.0.0 or
     /// earlier, whose user has typed with the input method before, so only a
-    /// missing file or an explicit `false` shows the hint.
+    /// missing file or an explicit `false` shows the hint. Read on every
+    /// activation, like the settings on every key, so a `false` written by
+    /// hand works without restarting the input method.
     var guideHintPending: Bool {
-        if let guideHintDone { return !guideHintDone }
-        let done: Bool
-        if !FileManager.default.fileExists(atPath: file.url.path) {
-            done = false
-        } else if let value = try? file.extraField(Self.guideHintKey) as? Bool {
-            done = value
-        } else {
-            done = true
-        }
-        guideHintDone = done
-        return !done
+        guard !guideHintShownHere else { return false }
+        guard FileManager.default.fileExists(atPath: file.url.path) else { return true }
+        return (try? file.extraField(Self.guideHintKey) as? Bool) == false
     }
 
     func markGuideHintShown() {
-        guideHintDone = true
+        guideHintShownHere = true
         do { try file.setExtraField(Self.guideHintKey, true) } catch { Self.log(.settingsWrite) }
     }
 

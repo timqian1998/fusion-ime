@@ -47,15 +47,47 @@ const ACTIVATE: u32 = WM_APP + 1;
 const SLIDE_TIMER: usize = 1;
 const STYLE: WINDOW_STYLE = WS_OVERLAPPEDWINDOW;
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(usize)]
+enum PageRequest {
+    #[default]
+    Current = 0,
+    Guide = 1,
+    Input = 2,
+}
+
+impl PageRequest {
+    fn page(self) -> Option<Page> {
+        match self {
+            Self::Current => None,
+            Self::Guide => Some(Page::Guide),
+            Self::Input => Some(Page::Input),
+        }
+    }
+
+    fn from_message(value: WPARAM) -> Self {
+        match value.0 {
+            value if value == Self::Guide as usize => Self::Guide,
+            value if value == Self::Input as usize => Self::Input,
+            _ => Self::Current,
+        }
+    }
+}
+
 pub(super) fn launch_from_menu(guide: bool) -> Result<()> {
-    if activate_existing(CLASS, guide) {
+    let page = if guide {
+        PageRequest::Guide
+    } else {
+        PageRequest::Current
+    };
+    if activate_existing(CLASS, page) {
         return Ok(());
     }
     let dll = module_path()?;
     let root = install_root(&dll).ok_or(E_FAIL)?;
     let mut command = Command::new(root.join("fusion-settings.exe"));
     if guide {
-        command.arg("--guide");
+        command.args(["--page", "guide"]);
     }
     let child = command.spawn()?;
     // The shell's activation permission can be passed on when this host owns it.
@@ -123,19 +155,41 @@ impl Paths {
     }
 }
 
-fn start() -> Result<()> {
-    let mut arguments = std::env::args_os().skip(1);
-    let mut path = None;
-    let mut guide = false;
-    while let Some(flag) = arguments.next() {
-        if flag == "--settings" && path.is_none() {
-            path = Some(arguments.next().ok_or(E_INVALIDARG)?);
-        } else if flag == "--guide" && !guide {
-            guide = true;
-        } else {
-            return Err(E_INVALIDARG.into());
+#[derive(Debug, Default, PartialEq, Eq)]
+struct SettingsArguments {
+    path: Option<OsString>,
+    page: PageRequest,
+}
+
+impl SettingsArguments {
+    fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Self> {
+        let mut parsed = Self::default();
+        let mut arguments = arguments.into_iter().peekable();
+        while let Some(flag) = arguments.next() {
+            match flag.to_str() {
+                Some("--settings") if parsed.path.is_none() => {
+                    parsed.path = Some(arguments.next().ok_or(E_INVALIDARG)?);
+                }
+                Some("--settings") => return Err(E_INVALIDARG.into()),
+                Some("--guide") => parsed.page = PageRequest::Guide,
+                Some("--page") => {
+                    let name = arguments.next_if(|arg| !arg.as_encoded_bytes().starts_with(b"--"));
+                    parsed.page = if name.is_some_and(|name| name == "guide") {
+                        PageRequest::Guide
+                    } else {
+                        PageRequest::Input
+                    };
+                }
+                _ if parsed.page == PageRequest::Current => parsed.page = PageRequest::Input,
+                _ => {}
+            }
         }
+        Ok(parsed)
     }
+}
+
+fn start() -> Result<()> {
+    let SettingsArguments { path, page } = SettingsArguments::parse(std::env::args_os().skip(1))?;
     let paths = Paths::new(path.or_else(|| std::env::var_os("FUSION_IME_SETTINGS_PATH")))?;
     let mut hash = DefaultHasher::new();
     paths
@@ -149,15 +203,15 @@ fn start() -> Result<()> {
     } else {
         CLASS
     };
-    let Some(_instance) = single_instance(class, guide)? else {
+    let Some(_instance) = single_instance(class, page)? else {
         return Ok(());
     };
 
     let _apartment = Apartment::new()?;
     let form = Form::new(paths)?;
     let window = create_window(class, &form)?;
-    if guide {
-        form.open_page(window.hwnd, Page::Guide, false);
+    if let Some(page) = page.page() {
+        form.open_page(window.hwnd, page, false);
     }
     let foreground = unsafe { GetForegroundWindow() };
     let monitor = unsafe { MonitorFromWindow(foreground, MONITOR_DEFAULTTOPRIMARY) };
@@ -198,7 +252,7 @@ fn start() -> Result<()> {
     message_loop()
 }
 
-fn activate_existing(class: PCWSTR, guide: bool) -> bool {
+fn activate_existing(class: PCWSTR, page: PageRequest) -> bool {
     unsafe {
         let Ok(window) = FindWindowW(class, PCWSTR::null()) else {
             return false;
@@ -206,13 +260,7 @@ fn activate_existing(class: PCWSTR, guide: bool) -> bool {
         let mut pid = 0;
         GetWindowThreadProcessId(window, Some(&mut pid));
         let _ = AllowSetForegroundWindow(pid);
-        PostMessageW(
-            Some(window),
-            ACTIVATE,
-            WPARAM(usize::from(guide)),
-            LPARAM(0),
-        )
-        .is_ok()
+        PostMessageW(Some(window), ACTIVATE, WPARAM(page as usize), LPARAM(0)).is_ok()
     }
 }
 
@@ -227,14 +275,14 @@ impl Drop for Instance {
     }
 }
 
-fn single_instance(class: PCWSTR, guide: bool) -> Result<Option<Instance>> {
+fn single_instance(class: PCWSTR, page: PageRequest) -> Result<Option<Instance>> {
     // Wait briefly if the first process acquired the mutex and is still building its form.
     let name = HSTRING::from(format!(r"Local\{}", unsafe { class.to_string()? }));
     let handle = unsafe { CreateMutexW(None, false, &name) }?;
     for _ in 0..100 {
         match unsafe { WaitForSingleObject(handle, 25) } {
             WAIT_OBJECT_0 | WAIT_ABANDONED => return Ok(Some(Instance(handle))),
-            WAIT_TIMEOUT if !activate_existing(class, guide) => continue,
+            WAIT_TIMEOUT if !activate_existing(class, page) => continue,
             WAIT_TIMEOUT => {
                 unsafe { CloseHandle(handle)? };
                 return Ok(None);
@@ -911,8 +959,8 @@ extern "system" fn window_proc(
                 }
                 ACTIVATE => {
                     form.reload(hwnd);
-                    if wparam.0 != 0 {
-                        form.open_page(hwnd, Page::Guide, false);
+                    if let Some(page) = PageRequest::from_message(wparam).page() {
+                        form.open_page(hwnd, page, false);
                         invalidate(hwnd);
                     }
                     bring_forward(hwnd);
@@ -1038,5 +1086,60 @@ extern "system" fn window_proc(
             }
         }
         DefWindowProcW(hwnd, message, wparam, lparam)
+    }
+}
+
+#[cfg(test)]
+mod launch_tests {
+    use super::*;
+
+    fn parse(args: &[&str]) -> Result<SettingsArguments> {
+        SettingsArguments::parse(args.iter().map(OsString::from))
+    }
+
+    #[test]
+    fn settings_arguments_keep_the_default_or_select_the_guide() {
+        assert_eq!(parse(&[]).unwrap(), SettingsArguments::default());
+        for args in [&["--page", "guide"][..], &["--guide"]] {
+            assert_eq!(parse(args).unwrap().page.page(), Some(Page::Guide));
+        }
+        for args in [&["--page", "unknown"][..], &["--page"], &["--unknown"]] {
+            assert_eq!(parse(args).unwrap().page.page(), Some(Page::Input));
+        }
+    }
+
+    #[test]
+    fn page_selection_preserves_the_settings_path_option() {
+        let path = r"C:\Temp Folder\settings.json";
+        assert_eq!(
+            parse(&["--settings", path, "--page", "guide"]).unwrap(),
+            SettingsArguments {
+                path: Some(path.into()),
+                page: PageRequest::Guide
+            }
+        );
+        assert_eq!(
+            parse(&["--page", "--settings", path]).unwrap(),
+            SettingsArguments {
+                path: Some(path.into()),
+                page: PageRequest::Input
+            }
+        );
+        assert!(parse(&["--settings"]).is_err());
+        assert!(parse(&["--settings", path, "--settings", path]).is_err());
+    }
+
+    #[test]
+    fn activation_forwards_the_requested_page_to_the_existing_window() {
+        for (request, expected) in [
+            (PageRequest::Current, None),
+            (PageRequest::Input, Some(Page::Input)),
+            (PageRequest::Guide, Some(Page::Guide)),
+        ] {
+            assert_eq!(
+                PageRequest::from_message(WPARAM(request as usize)).page(),
+                expected
+            );
+        }
     }
 }

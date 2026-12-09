@@ -351,7 +351,15 @@ pub fn check_system() -> Result<()> {
     Ok(())
 }
 
-struct ComApartment;
+pub(crate) struct ComApartment;
+
+impl ComApartment {
+    pub(crate) fn new() -> windows::core::Result<Self> {
+        unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()? };
+        Ok(Self)
+    }
+}
+
 impl Drop for ComApartment {
     fn drop(&mut self) {
         unsafe { CoUninitialize() };
@@ -363,9 +371,8 @@ pub fn publish(root: &Path, size: u64) -> Result<()> {
     let settings = root.join("fusion-settings.exe");
     let path = shortcut_path()?;
     files::plain(&path, false)?;
+    let _com = ComApartment::new()?;
     unsafe {
-        CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
-        let _com = ComApartment;
         let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
         let settings = HSTRING::from(settings.as_os_str());
         link.SetPath(&settings)?;

@@ -5,7 +5,7 @@ use super::*;
 use crate::settings::{CandidateSize, tests::Scratch};
 
 #[test]
-fn guide_menu_activation_selects_existing_window_page() {
+fn guide_arguments_activate_the_existing_window_on_the_guide_page() {
     let scratch = Scratch::new();
     let path = scratch.store().ensure_file().unwrap().to_owned();
     let _apartment = Apartment::new().unwrap();
@@ -13,7 +13,8 @@ fn guide_menu_activation_selects_existing_window_page() {
     let class = w!("FusionIme.GuideActivationTest");
     let window = create_window(class, &form).unwrap();
     assert_eq!(form.ui.borrow().page, Page::Input);
-    assert!(activate_existing(class, true));
+    let arguments = SettingsArguments::parse(["--page".into(), "guide".into()]).unwrap();
+    assert!(activate_existing(class, arguments.page));
     let mut message = MSG::default();
     unsafe {
         assert!(
