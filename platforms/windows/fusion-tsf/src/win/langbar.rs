@@ -25,6 +25,7 @@ use crate::settings::PunctuationSetting;
 
 use super::dialogs::{self, launch};
 use super::memory_status::{export_summary, import_summary, issue_text};
+use super::popup::theme::taskbar_prefers_dark;
 use super::service::Runtime;
 use super::{
     CLSID, ModuleRef, NAME, boundary, install_root, log_error, module_handle, module_path,
@@ -71,6 +72,8 @@ pub struct Indicator {
     incognito: Cell<bool>,
     memory_error: Cell<Option<MemoryErrorCode>>,
     hidden: Cell<bool>,
+    // The taskbar mode the current icon was drawn for.
+    taskbar_dark: Cell<bool>,
     sink: RefCell<Option<(u32, ITfLangBarItemSink)>>,
     next_cookie: Cell<u32>,
 }
@@ -93,10 +96,14 @@ impl Indicator {
         let old_punctuation = self.punctuation.replace(punctuation);
         let old_english = self.english.replace(english);
         let old_incognito = self.incognito.replace(incognito);
+        // Mode updates follow focus and key handling, so a switch between the light
+        // and dark taskbar is picked up without listening for theme messages.
+        let theme_changed = self.taskbar_dark.get() != taskbar_prefers_dark();
         if old_forced != forced
             || old_punctuation != punctuation
             || old_english != english
             || old_incognito != incognito
+            || theme_changed
         {
             self.notify(TF_LBI_ICON | TF_LBI_TEXT | TF_LBI_TOOLTIP);
         }
@@ -320,11 +327,14 @@ impl ITfLangBarItemButton_Impl for LanguageButton_Impl {
 
     fn GetIcon(&self) -> Result<HICON> {
         boundary("LanguageBarGetIcon", || {
+            let dark = taskbar_prefers_dark();
+            self.indicator.taskbar_dark.set(dark);
             mode_icon(
                 self.indicator.icon_language(),
                 self.indicator.fullwidth(),
                 self.indicator.incognito.get(),
                 self.indicator.memory_error.get().is_some(),
+                dark,
             )
         })
     }
@@ -561,9 +571,37 @@ pub(super) fn mode_icon(
     fullwidth: bool,
     incognito: bool,
     memory_warning: bool,
+    dark_taskbar: bool,
 ) -> Result<HICON> {
-    // Center a 12x12 glyph in a 16x16 black-and-transparent icon.
+    let (and_mask, xor_bitmap) =
+        icon_bits(forced, fullwidth, incognito, memory_warning, dark_taskbar);
+    unsafe {
+        CreateIcon(
+            Some(HINSTANCE(module_handle()?.0)),
+            16,
+            16,
+            1,
+            32,
+            and_mask.as_ptr(),
+            xor_bitmap.as_ptr(),
+        )
+    }
+}
+
+fn icon_bits(
+    forced: Option<Language>,
+    fullwidth: bool,
+    incognito: bool,
+    memory_warning: bool,
+    dark_taskbar: bool,
+) -> ([u8; 32], [u8; 16 * 16 * 4]) {
+    // Center a 12x12 glyph in a 16x16 icon: black on a light taskbar, white on a dark one.
     // Supply both color and mask bitmaps for the language bar. The shell owns the handle.
+    let ink: [u8; 4] = if dark_taskbar {
+        [0xff, 0xff, 0xff, 0xff]
+    } else {
+        [0x00, 0x00, 0x00, 0xff]
+    };
     let glyph: [u16; 12] = match forced {
         Some(Language::Chinese) => [
             0x060, 0x060, 0x7fe, 0x666, 0x666, 0x666, 0x7fe, 0x060, 0x060, 0x060, 0x060, 0x060,
@@ -585,7 +623,8 @@ pub(super) fn mode_icon(
         and_mask[offset..offset + 2].copy_from_slice(&(!(bits << 2)).to_be_bytes());
         for column in 0..12 {
             if bits & (1 << (11 - column)) != 0 {
-                xor_bitmap[((row + 2) * 16 + column + 2) * 4 + 3] = 0xff;
+                let pixel = ((row + 2) * 16 + column + 2) * 4;
+                xor_bitmap[pixel..pixel + 4].copy_from_slice(&ink);
             }
         }
     }
@@ -593,7 +632,8 @@ pub(super) fn mode_icon(
         for row in 14..16 {
             and_mask[row * 2 + 1] &= !0b11;
             for column in 14..16 {
-                xor_bitmap[(row * 16 + column) * 4 + 3] = 0xff;
+                let pixel = (row * 16 + column) * 4;
+                xor_bitmap[pixel..pixel + 4].copy_from_slice(&ink);
             }
         }
     }
@@ -620,22 +660,29 @@ pub(super) fn mode_icon(
             }
         }
     }
-    unsafe {
-        CreateIcon(
-            Some(HINSTANCE(module_handle()?.0)),
-            16,
-            16,
-            1,
-            32,
-            and_mask.as_ptr(),
-            xor_bitmap.as_ptr(),
-        )
-    }
+    (and_mask, xor_bitmap)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn icon_glyph_contrasts_with_the_taskbar() {
+        // The first glyph row (0x060) of automatic mode is icon row 2; column 5 lands at 7.
+        let pixel = (2 * 16 + 7) * 4;
+        let (mask, light) = icon_bits(None, true, false, false, false);
+        assert_eq!(mask[4..6], (!(0x060u16 << 2)).to_be_bytes());
+        assert_eq!(light[pixel..pixel + 4], [0, 0, 0, 0xff]);
+        let (_, dark) = icon_bits(None, true, false, false, true);
+        assert_eq!(dark[pixel..pixel + 4], [0xff, 0xff, 0xff, 0xff]);
+        // The full-width dot uses the same ink as the glyph.
+        let dot = (15 * 16 + 15) * 4;
+        assert_eq!(light[dot..dot + 4], [0, 0, 0, 0xff]);
+        assert_eq!(dark[dot..dot + 4], [0xff, 0xff, 0xff, 0xff]);
+        // Transparent pixels stay transparent in both modes.
+        assert_eq!(dark[..4], [0, 0, 0, 0]);
+    }
     use crate::settings::{Edit, ShiftToggle, tests::Scratch};
     use windows::Win32::Graphics::Gdi::{DeleteObject, HBITMAP, HGDIOBJ};
     use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoUninitialize};
@@ -792,7 +839,8 @@ mod tests {
             assert_eq!(updates.get(), TF_LBI_STATUS);
             item.Show(true).unwrap();
 
-            assert_eq!(button.GetText().unwrap().to_string(), "自动");
+            // Before the service syncs, the indicator shows the default: always full width.
+            assert_eq!(button.GetText().unwrap().to_string(), "自动.");
             let icon = button.GetIcon().unwrap();
             let mut icon_info = ICONINFO::default();
             GetIconInfo(icon, &mut icon_info).unwrap();
@@ -909,7 +957,7 @@ mod tests {
         let menu: ITfMenu = TestMenu(items.clone()).into();
         indicator.update_memory(Some(MemoryErrorCode::LockTimeout));
         unsafe {
-            assert_eq!(button.GetText().unwrap().to_string(), "自动!");
+            assert_eq!(button.GetText().unwrap().to_string(), "自动.!");
             assert!(
                 item.GetTooltipString()
                     .unwrap()
@@ -932,7 +980,7 @@ mod tests {
             indicator.update_memory(None);
             items.borrow_mut().clear();
             button.InitMenu(&menu).unwrap();
-            assert_eq!(button.GetText().unwrap().to_string(), "自动");
+            assert_eq!(button.GetText().unwrap().to_string(), "自动.");
             assert!(
                 items
                     .borrow()

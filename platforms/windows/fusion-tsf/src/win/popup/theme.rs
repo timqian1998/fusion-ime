@@ -105,13 +105,22 @@ impl Palette {
 }
 
 pub(in crate::win) fn system_prefers_dark() -> bool {
+    personalize_is_dark(w!("AppsUseLightTheme"))
+}
+
+/// The taskbar and notification area follow the Windows mode, not the app mode.
+pub(in crate::win) fn taskbar_prefers_dark() -> bool {
+    personalize_is_dark(w!("SystemUsesLightTheme"))
+}
+
+fn personalize_is_dark(value: windows::core::PCWSTR) -> bool {
     let mut light = 1u32;
     let mut size = size_of::<u32>() as u32;
     let status = unsafe {
         RegGetValueW(
             HKEY_CURRENT_USER,
             w!(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"),
-            w!("AppsUseLightTheme"),
+            value,
             RRF_RT_REG_DWORD,
             None,
             Some((&mut light as *mut u32).cast()),

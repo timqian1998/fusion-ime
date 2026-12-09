@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "fusion-cli"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "fusion-core",
  "fusion-session",
@@ -30,7 +30,7 @@ dependencies = [
 
 [[package]]
 name = "fusion-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "encoding_rs",
  "serde",
@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "fusion-ffi"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "fusion-cli",
  "fusion-core",
@@ -50,7 +50,7 @@ dependencies = [
 
 [[package]]
 name = "fusion-playground"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "fusion-cli",
  "fusion-core",
@@ -60,21 +60,21 @@ dependencies = [
 
 [[package]]
 name = "fusion-session"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "fusion-core",
 ]
 
 [[package]]
 name = "fusion-setup"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "windows",
 ]
 
 [[package]]
 name = "fusion-tsf"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "fusion-cli",
  "fusion-core",
@@ -88,7 +88,7 @@ dependencies = [
 
 [[package]]
 name = "fusion-web"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "fusion-cli",
  "fusion-core",

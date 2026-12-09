@@ -160,7 +160,7 @@ fn render_incognito_indicator_screenshot() {
     unsafe {
         PatBlt(dc.0, 0, 0, 184, 88, WHITENESS).unwrap();
         for (left, incognito) in [(12, false), (108, true)] {
-            let icon = crate::win::langbar::mode_icon(None, true, incognito, false).unwrap();
+            let icon = crate::win::langbar::mode_icon(None, true, incognito, false, false).unwrap();
             let drawn = DrawIconEx(dc.0, left, 12, icon, 64, 64, 0, None, DI_NORMAL);
             DestroyIcon(icon).unwrap();
             drawn.unwrap();
@@ -252,7 +252,7 @@ fn render_memory_status_screenshots() {
         unsafe {
             PatBlt(dc.0, 0, 0, 568, 174, WHITENESS).unwrap();
             for (left, failed) in [(16, true), (344, false)] {
-                let icon = mode_icon(None, false, false, failed).unwrap();
+                let icon = mode_icon(None, false, false, failed, false).unwrap();
                 let drawn = DrawIconEx(dc.0, left, 48, icon, 64, 64, 0, None, DI_NORMAL);
                 DestroyIcon(icon).unwrap();
                 drawn.unwrap();

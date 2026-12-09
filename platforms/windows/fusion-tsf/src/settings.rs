@@ -60,9 +60,10 @@ impl CandidateSize {
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum PunctuationSetting {
-    #[default]
     #[serde(alias = "always_halfwidth")]
     FollowLanguage,
+    // The user chose full width as the default on 2026-12-10.
+    #[default]
     AlwaysFullwidth,
 }
 
@@ -495,13 +496,15 @@ pub mod tests {
         store.refresh().unwrap();
         assert_eq!(store.current().0.candidate_size, CandidateSize::Medium);
         assert_eq!(store.current().0.keys, KeySettings::default());
+        // A file without the field uses the default, always full width.
         assert_eq!(
             store.current().0.punctuation,
-            PunctuationSetting::FollowLanguage
+            PunctuationSetting::AlwaysFullwidth
         );
         store
             .save(Edit::CandidateSize(CandidateSize::ExtraLarge))
             .unwrap();
+        store.save(Edit::TogglePunctuation).unwrap();
         store.save(Edit::TogglePunctuation).unwrap();
 
         let mut second = scratch.store();
@@ -719,13 +722,24 @@ pub mod tests {
         assert_eq!(parsed["future"], json!({"标签":"中日英","items":[null,42]}));
     }
 
+    // The engine default follows the language; this IME defaults to full width.
+    fn default_engine_settings() -> Settings {
+        Settings {
+            punctuation_mode: PunctuationMode::AlwaysFullwidth,
+            ..Settings::default()
+        }
+    }
+
     #[test]
     fn neighboring_instances_reload_same_length_changes_and_keep_last_good_settings() {
         let scratch = Scratch::new();
         let mut writer = scratch.store();
         let mut reader = scratch.store();
         reader.refresh().unwrap();
-        assert_eq!(reader.current().0.engine_settings(), Settings::default());
+        assert_eq!(
+            reader.current().0.engine_settings(),
+            default_engine_settings()
+        );
 
         writer.save(Edit::Scheme("xiaohe")).unwrap();
         reader.refresh().unwrap();
@@ -767,7 +781,10 @@ pub mod tests {
         assert!(reader.current().0.aux);
         fs::remove_file(scratch.path()).unwrap();
         reader.refresh().unwrap();
-        assert_eq!(reader.current().0.engine_settings(), Settings::default());
+        assert_eq!(
+            reader.current().0.engine_settings(),
+            default_engine_settings()
+        );
     }
 
     #[test]
