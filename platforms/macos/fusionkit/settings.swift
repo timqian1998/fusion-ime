@@ -163,14 +163,33 @@ public struct SettingsFile {
     }
 
     public func save(_ settings: Settings) throws {
-        var fields: [String: Any] = [:]
-        if let data = try contents() {
-            guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                throw Error.invalidObject
-            }
-            fields = object
-        }
+        var fields = try object()
         settings.writeFields(to: &fields)
+        try write(fields)
+    }
+
+    /// A top-level field that `Settings` does not model, such as the macOS
+    /// one-time 使用指南 hint (M27). `save` keeps such fields. Nil when the
+    /// file or the field is missing.
+    public func extraField(_ key: String) throws -> Any? { try object()[key] }
+
+    /// Write one field that `Settings` does not model and keep the rest of
+    /// the file. Creates the file when it is missing.
+    public func setExtraField(_ key: String, _ value: Any) throws {
+        var fields = try object()
+        fields[key] = value
+        try write(fields)
+    }
+
+    private func object() throws -> [String: Any] {
+        guard let data = try contents() else { return [:] }
+        guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw Error.invalidObject
+        }
+        return object
+    }
+
+    private func write(_ fields: [String: Any]) throws {
         var data = try JSONSerialization.data(withJSONObject: fields, options: [.prettyPrinted, .sortedKeys])
         data.append(0x0a)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

@@ -1,5 +1,9 @@
-use crate::settings::FUZZY_GROUPS;
+use windows::Win32::Graphics::DirectWrite::IDWriteTextLayout;
+
+use crate::settings::{Config, FUZZY_GROUPS};
 use crate::settings_form::{Action, Card, Check, Dropdown, Edge, Icon, Page, Row, Widget};
+
+use super::paint::Graphics;
 
 pub const WIDTH: i32 = 920;
 pub const HEIGHT: i32 = 640;
@@ -76,12 +80,18 @@ pub struct Control {
     pub bounds: Rect,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Debug)]
 pub enum Item {
     Heading(&'static str, Rect),
     Card(Card, Rect, Rect),
     Preview(Rect),
     ChipPanel(&'static str, Rect),
+    Guide {
+        title: &'static str,
+        bounds: Rect,
+        body: IDWriteTextLayout,
+        font_size: f32,
+    },
 }
 
 pub struct Layout {
@@ -93,7 +103,7 @@ pub struct Layout {
 }
 
 impl Layout {
-    pub fn new(page: Page, width: f32, height: f32) -> Self {
+    pub fn new(page: Page, width: f32, height: f32, graphics: &Graphics, config: &Config) -> Self {
         let viewport = Rect::new(NAV_WIDTH, 0.0, (width - NAV_WIDTH).max(0.0), height);
         let x = NAV_WIDTH + 24.0;
         let w = (viewport.w - 64.0).max(0.0);
@@ -213,6 +223,21 @@ impl Layout {
                         .items
                         .push(Item::ChipPanel(note, Rect::new(x, y, w, bottom - y)));
                     y = bottom + 4.0;
+                }
+                Row::Guide(group) => {
+                    let font_size = 3.0 * config.candidate_size.quarters() as f32;
+                    if let Ok((body, body_height)) =
+                        graphics.guide_text(&group.body(config), font_size, (w - 32.0).max(1.0))
+                    {
+                        let height = 36.0 + font_size + body_height;
+                        layout.items.push(Item::Guide {
+                            title: group.title,
+                            bounds: Rect::new(x, y, w, height),
+                            body,
+                            font_size,
+                        });
+                        y += height + 10.0;
+                    }
                 }
             }
         }
@@ -353,17 +378,25 @@ mod tests {
 
     #[test]
     fn works_at_minimum_default_and_scaled_sizes() {
+        let graphics = Graphics::new().unwrap();
+        let config = Config::default();
         for page in Page::ALL {
             for (w, h) in [(704, 456), (904, 600), (1360, 800)] {
-                let layout = Layout::new(page, w as f32, h as f32);
-                let scaled =
-                    Layout::new(page, dips(pixels(w, 144), 144), dips(pixels(h, 144), 144));
+                let layout = Layout::new(page, w as f32, h as f32, &graphics, &config);
+                let scaled = Layout::new(
+                    page,
+                    dips(pixels(w, 144), 144),
+                    dips(pixels(h, 144), 144),
+                    &graphics,
+                    &config,
+                );
                 assert_eq!(layout.total, scaled.total);
                 assert_eq!(layout.title.y, 20.0);
                 assert_eq!(layout.title.h, 36.0);
                 assert_eq!(layout.title.y, scaled.title.y);
                 let first = match layout.items[0] {
                     Item::Heading(_, rect) | Item::Card(_, rect, _) => rect,
+                    Item::Guide { bounds, .. } => bounds,
                     _ => panic!("the first row should be a heading or a card"),
                 };
                 assert_eq!(first.y - layout.title.bottom(), 20.0);
@@ -393,8 +426,44 @@ mod tests {
     }
 
     #[test]
+    fn guide_cards_wrap_and_remain_reachable_at_the_minimum_size() {
+        let graphics = Graphics::new().unwrap();
+        let mut config = Config::default();
+        let mut previous_height = 0.0;
+        for (size, _) in crate::settings::CandidateSize::CHOICES {
+            config.candidate_size = size;
+            let layout = Layout::new(Page::Guide, 704.0, 452.0, &graphics, &config);
+            assert_eq!(layout.items.len(), Page::Guide.rows().len());
+            assert!(layout.scrollbar(0.0).is_some());
+            for (index, item) in layout.items.iter().enumerate() {
+                let Item::Guide {
+                    bounds,
+                    body,
+                    font_size,
+                    ..
+                } = item
+                else {
+                    panic!("expected a guide card");
+                };
+                let scroll = bounds.y.min(layout.max_scroll());
+                assert!(bounds.bottom() - scroll <= layout.viewport.bottom());
+                let mut metrics =
+                    windows::Win32::Graphics::DirectWrite::DWRITE_TEXT_METRICS::default();
+                unsafe { body.GetMetrics(&mut metrics) }.unwrap();
+                assert!(metrics.width <= bounds.w - 32.0);
+                assert!(metrics.height + font_size + 23.0 < bounds.h);
+                if index == 0 {
+                    assert!(bounds.h > previous_height);
+                    previous_height = bounds.h;
+                }
+            }
+        }
+    }
+
+    #[test]
     fn flyout_reveals_last_choice_at_minimum_size() {
-        let layout = Layout::new(Page::Input, 704.0, 456.0);
+        let graphics = Graphics::new().unwrap();
+        let layout = Layout::new(Page::Input, 704.0, 456.0, &graphics, &Config::default());
         let anchor = Rect::new(488.0, 420.0, 200.0, 32.0);
         for cursor in [0, 17] {
             let popup = Flyout::new(anchor, layout.viewport, 18, cursor, true);

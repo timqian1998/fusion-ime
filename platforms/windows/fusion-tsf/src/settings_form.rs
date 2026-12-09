@@ -1,5 +1,6 @@
 use fusion_core::auxiliary::Scheme;
 
+use crate::guide::{self, Group};
 use crate::menu::schemes;
 use crate::settings::{CandidateSize, Config, Edit, FUZZY_GROUPS, PunctuationSetting, ShiftToggle};
 
@@ -114,15 +115,17 @@ pub enum Page {
     Candidates,
     Fuzzy,
     Privacy,
+    Guide,
     About,
 }
 
 impl Page {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Input,
         Self::Candidates,
         Self::Fuzzy,
         Self::Privacy,
+        Self::Guide,
         Self::About,
     ];
 
@@ -132,6 +135,7 @@ impl Page {
             Self::Candidates => "候选",
             Self::Fuzzy => "模糊音",
             Self::Privacy => "隐私与词库",
+            Self::Guide => guide::TITLE,
             Self::About => "关于",
         }
     }
@@ -142,6 +146,7 @@ impl Page {
             Self::Candidates => CANDIDATES,
             Self::Fuzzy => FUZZY,
             Self::Privacy => PRIVACY,
+            Self::Guide => GUIDE,
             Self::About => ABOUT,
         }
     }
@@ -215,7 +220,19 @@ pub enum Row {
     Card(Card),
     Preview,
     Chips(&'static str, usize, usize),
+    Guide(&'static Group),
 }
+
+const GUIDE: &[Row] = &[
+    Row::Guide(&guide::START),
+    Row::Guide(&guide::LANGUAGES),
+    Row::Guide(&guide::PAGING),
+    Row::Guide(&guide::PUNCTUATION),
+    Row::Guide(&guide::PARTIAL),
+    Row::Guide(&guide::JAPANESE),
+    Row::Guide(&guide::AUXILIARY),
+    Row::Guide(&guide::PRIVACY),
+];
 
 const fn card(icon: Icon, title: &'static str, detail: Detail, widget: Widget, edge: Edge) -> Row {
     Row::Card(Card {
@@ -399,6 +416,7 @@ impl Page {
             Self::Candidates => Icon::Candidates,
             Self::Fuzzy => Icon::Switch,
             Self::Privacy => Icon::Shield,
+            Self::Guide => Icon::Document,
             Self::About => Icon::Info,
         }
     }
@@ -550,6 +568,7 @@ mod tests {
             vec![Widget::Size, Toggle(Check::Autocorrect)],
             vec![Widget::FuzzyAll],
             vec![Toggle(Check::Incognito)],
+            vec![],
             vec![
                 Button(Action::Notices, "第三方声明"),
                 Button(Action::OpenSettings, "打开"),
@@ -560,7 +579,12 @@ mod tests {
             assert!(!page.title().is_empty());
             assert!(matches!(
                 page.icon(),
-                Icon::Keyboard | Icon::Candidates | Icon::Switch | Icon::Shield | Icon::Info
+                Icon::Keyboard
+                    | Icon::Candidates
+                    | Icon::Switch
+                    | Icon::Shield
+                    | Icon::Document
+                    | Icon::Info
             ));
             let mut group = false;
             let mut actual = Vec::new();

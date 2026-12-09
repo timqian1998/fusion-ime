@@ -49,10 +49,16 @@ pub(super) struct Ui {
 }
 
 impl Ui {
-    pub(super) fn new() -> Self {
+    pub(super) fn new(graphics: &super::Graphics) -> Self {
         Self {
             page: Page::Input,
-            layout: Layout::new(Page::Input, WIDTH as f32, HEIGHT as f32),
+            layout: Layout::new(
+                Page::Input,
+                WIDTH as f32,
+                HEIGHT as f32,
+                graphics,
+                &Config::default(),
+            ),
             dpi: 96,
             scroll: 0.0,
             focus: Target::Nav(Page::Input),
@@ -65,9 +71,16 @@ impl Ui {
         }
     }
 
-    pub(super) fn relayout(&mut self, dpi: u32, width: f32, height: f32) {
+    pub(super) fn relayout(
+        &mut self,
+        dpi: u32,
+        width: f32,
+        height: f32,
+        graphics: &super::Graphics,
+        config: &Config,
+    ) {
         self.dpi = dpi;
-        self.layout = Layout::new(self.page, width, height);
+        self.layout = Layout::new(self.page, width, height, graphics, config);
         self.scroll_to(self.scroll);
     }
 

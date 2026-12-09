@@ -100,6 +100,81 @@ impl Graphics {
         Ok(format)
     }
 
+    fn text_layout(
+        &self,
+        s: &str,
+        r: Rect,
+        size: f32,
+        face: Face,
+        alignment: DWRITE_TEXT_ALIGNMENT,
+        wrap: bool,
+    ) -> Result<IDWriteTextLayout> {
+        let units: Vec<_> = s.encode_utf16().collect();
+        let format = self.format(size, face)?;
+        let layout = unsafe { self.write.CreateTextLayout(&units, &format, r.w, r.h)? };
+        unsafe {
+            let _ = layout.SetTextAlignment(alignment);
+            let _ = layout.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+            let _ = layout.SetWordWrapping(if wrap {
+                DWRITE_WORD_WRAPPING_EMERGENCY_BREAK
+            } else {
+                DWRITE_WORD_WRAPPING_NO_WRAP
+            });
+            if !wrap
+                && face != Face::Icon
+                && let Ok(sign) = self.write.CreateEllipsisTrimmingSign(&format)
+            {
+                let _ = layout.SetTrimming(
+                    &DWRITE_TRIMMING {
+                        granularity: DWRITE_TRIMMING_GRANULARITY_CHARACTER,
+                        ..Default::default()
+                    },
+                    &sign,
+                );
+            }
+            if face != Face::Icon {
+                let mut start = None;
+                for (i, unit) in units.iter().copied().chain([0]).enumerate() {
+                    if matches!(unit, 0x3000..=0x30ff | 0x3400..=0x9fff | 0xff00..=0xffef) {
+                        start.get_or_insert(i);
+                    } else if let Some(start) = start.take() {
+                        let _ = layout.SetFontFamilyName(
+                            w!("Microsoft YaHei UI"),
+                            DWRITE_TEXT_RANGE {
+                                startPosition: start as u32,
+                                length: (i - start) as u32,
+                            },
+                        );
+                    }
+                }
+            }
+        }
+        Ok(layout)
+    }
+
+    pub(super) fn guide_text(
+        &self,
+        text: &str,
+        font_size: f32,
+        width: f32,
+    ) -> Result<(IDWriteTextLayout, f32)> {
+        let body = self.text_layout(
+            text,
+            Rect::new(0.0, 0.0, width, 0.0),
+            font_size,
+            Face::Body,
+            DWRITE_TEXT_ALIGNMENT_LEADING,
+            true,
+        )?;
+        let mut metrics = DWRITE_TEXT_METRICS::default();
+        unsafe {
+            body.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR)?;
+            body.GetMetrics(&mut metrics)?;
+            body.SetMaxHeight(metrics.height.ceil())?;
+        }
+        Ok((body, metrics.height.ceil()))
+    }
+
     pub fn window_target(
         &self,
         hwnd: HWND,
@@ -286,59 +361,20 @@ impl Painter<'_> {
         if s.is_empty() || r.w <= 0.0 || r.h <= 0.0 {
             return;
         }
-        let units: Vec<_> = s.encode_utf16().collect();
-        let Ok(format) = self.graphics.format(size, face) else {
+        let Ok(layout) = self.graphics.text_layout(s, r, size, face, alignment, wrap) else {
             return;
         };
-        let Ok(layout) = (unsafe {
-            self.graphics
-                .write
-                .CreateTextLayout(&units, &format, r.w, r.h)
-        }) else {
-            return;
-        };
+        self.draw_text_layout(&layout, r.x, r.y, color);
+    }
+
+    fn draw_text_layout(&self, layout: &IDWriteTextLayout, x: f32, y: f32, color: D2D1_COLOR_F) {
         unsafe {
-            let _ = layout.SetTextAlignment(alignment);
-            let _ = layout.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-            let _ = layout.SetWordWrapping(if wrap {
-                DWRITE_WORD_WRAPPING_EMERGENCY_BREAK
-            } else {
-                DWRITE_WORD_WRAPPING_NO_WRAP
-            });
-            if !wrap
-                && face != Face::Icon
-                && let Ok(sign) = self.graphics.write.CreateEllipsisTrimmingSign(&format)
-            {
-                let _ = layout.SetTrimming(
-                    &DWRITE_TRIMMING {
-                        granularity: DWRITE_TRIMMING_GRANULARITY_CHARACTER,
-                        ..Default::default()
-                    },
-                    &sign,
-                );
-            }
-            if face != Face::Icon {
-                let mut start = None;
-                for (i, unit) in units.iter().copied().chain([0]).enumerate() {
-                    if matches!(unit, 0x3000..=0x30ff | 0x3400..=0x9fff | 0xff00..=0xffef) {
-                        start.get_or_insert(i);
-                    } else if let Some(start) = start.take() {
-                        let _ = layout.SetFontFamilyName(
-                            w!("Microsoft YaHei UI"),
-                            DWRITE_TEXT_RANGE {
-                                startPosition: start as u32,
-                                length: (i - start) as u32,
-                            },
-                        );
-                    }
-                }
-            }
             self.brush.SetColor(&color);
             let mut origin = D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES::default().startPoint;
-            origin.X = r.x;
-            origin.Y = r.y;
+            origin.X = x;
+            origin.Y = y;
             self.target
-                .DrawTextLayout(origin, &layout, &self.brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+                .DrawTextLayout(origin, layout, &self.brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
         }
     }
 
@@ -438,7 +474,7 @@ impl Painter<'_> {
                 t.text,
             );
             for (i, item) in v.layout.items.iter().enumerate() {
-                self.item(*item, v, v.hot.card == Some(i));
+                self.item(item, v, v.hot.card == Some(i));
             }
         });
         for control in &v.layout.controls {
@@ -471,10 +507,29 @@ impl Painter<'_> {
         }
     }
 
-    fn item(&self, item: Item, v: &View<'_>, hovered: bool) {
+    fn item(&self, item: &Item, v: &View<'_>, hovered: bool) {
         let t = v.theme;
         let visible = |r: Rect| r.bottom() > 0.0 && r.y < v.layout.viewport.bottom();
-        match item {
+        match *item {
+            Item::Guide {
+                title,
+                bounds,
+                ref body,
+                font_size,
+            } => {
+                let r = bounds.translate(-v.scroll);
+                if visible(r) {
+                    self.panel(r, Edge::Single, t, false);
+                    self.label(
+                        title,
+                        Rect::new(r.x + 16.0, r.y + 10.0, r.w - 32.0, font_size + 8.0),
+                        font_size + 2.0,
+                        Face::Strong,
+                        t.text,
+                    );
+                    self.draw_text_layout(body, r.x + 16.0, r.y + font_size + 23.0, t.secondary);
+                }
+            }
             Item::Heading(label, r) => {
                 self.label(label, r.translate(-v.scroll), 14.0, Face::Strong, t.text)
             }

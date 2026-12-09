@@ -327,6 +327,9 @@ impl Runtime {
         let punctuation = connection.resources.appearance().1;
         refresh(&connection.resources);
         let keys = connection.resources.key_settings();
+        if keys.incognito && !before.incognito {
+            self.mode_hint.take();
+        }
         if self.state.borrow().english_mode() != keys.english_mode {
             self.mode_hint.take();
             note_error(
@@ -387,6 +390,9 @@ impl Runtime {
     }
 
     fn refresh_after_menu(self: &Rc<Self>, connection: &Rc<Connection>) -> Result<()> {
+        if connection.resources.key_settings().incognito {
+            self.mode_hint.take();
+        }
         self.interrupt_gestures();
         if self.state.borrow().is_predicting() {
             self.interrupt_input();
@@ -591,6 +597,38 @@ impl Runtime {
         )
     }
 
+    fn show_guide_hint(&self, resources: &Resources, privacy: Privacy) -> Result<()> {
+        let allows_context = privacy.allows_context();
+        if !resources.guide_hint_pending(allows_context) {
+            return Ok(());
+        }
+        let position = self.popup.borrow().as_ref().and_then(|popup| {
+            popup
+                .guide_hint_anchor()
+                .map(|anchor| (popup.owner(), anchor))
+        });
+        let Some((owner, anchor)) = position else {
+            return Ok(());
+        };
+        let hint = Popup::new(owner, anchor, |_, _| Ok(()), || Ok(()))?;
+        if hint.prepare_hint(
+            anchor,
+            crate::guide::FIRST_USE_HINT,
+            resources.appearance().0,
+            3_000,
+        )? {
+            match resources.claim_guide_hint(allows_context) {
+                Ok(true) => {
+                    hint.show_prepared_hint();
+                    self.mode_hint.replace(Some(hint));
+                }
+                Ok(false) => {}
+                Err(kind) => log_error(kind, None),
+            }
+        }
+        Ok(())
+    }
+
     fn test_key(self: &Rc<Self>, context: &ITfContext, key: Key, stroke: Stroke) -> Result<bool> {
         if !self.handles(context, key) {
             return Ok(false);
@@ -745,6 +783,7 @@ impl Runtime {
         let privacy = composition::privacy(context, &selection, cookie);
         let current = self.current(context);
         if privacy == Privacy::Protected {
+            self.mode_hint.take();
             self.interrupt_gestures();
             self.interrupt_input();
             if let Some(composition) = current {
@@ -752,10 +791,11 @@ impl Runtime {
             }
             return Ok(false);
         }
-        if let Key::TogglePunctuation { repeat } = key {
+        if let Key::TogglePunctuation { .. } = key {
             self.interrupt_gestures();
-            if !repeat {
-                if let Err(kind) = connection.resources.save_setting(Edit::TogglePunctuation) {
+            let edit = self.state.borrow().punctuation_shortcut(key);
+            if let Some(edit) = edit {
+                if let Err(kind) = connection.resources.save_setting(edit) {
                     log_error(kind, None);
                 }
                 self.update_indicator();
@@ -900,6 +940,11 @@ impl Runtime {
                     });
                 }
                 self.show_candidates(context, cookie, &composition, next, revision);
+                if self.current(context).as_ref() == Some(&composition) {
+                    let _ = boundary("show-guide-hint", || {
+                        self.show_guide_hint(&connection.resources, privacy)
+                    });
+                }
             }
             Change::Cancel => {
                 let composition = current.ok_or(E_UNEXPECTED)?;
@@ -1894,6 +1939,7 @@ impl ITfThreadMgrEventSink_Impl for Service_Impl {
         boundary("OnPushContext", || {
             self.runtime.interrupt_gestures();
             self.runtime.interrupt_input();
+            self.runtime.mode_hint.take();
             let active = self
                 .runtime
                 .active
@@ -1921,6 +1967,7 @@ impl ITfThreadMgrEventSink_Impl for Service_Impl {
         boundary("OnPopContext", || {
             self.runtime.interrupt_gestures();
             self.runtime.interrupt_input();
+            self.runtime.mode_hint.take();
             if let Some(context) = context.as_ref()
                 && self.runtime.current(context).is_some()
             {
@@ -1948,6 +1995,61 @@ impl ITfDisplayAttributeProvider_Impl for Service_Impl {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn first_composition_hint_only_shows_in_normal_input_and_only_once() {
+        use crate::settings::tests::Scratch;
+        use windows::Win32::Foundation::{HWND, RECT};
+
+        let scratch = Scratch::new();
+        let path = scratch.store().ensure_file().unwrap().to_owned();
+        let runtime = Rc::new(Runtime::default());
+        let resources = Resources::load_from(
+            runtime.memory.clone(),
+            None,
+            Some(path.parent().unwrap().to_owned()),
+        );
+        let anchor = RECT {
+            left: 48,
+            top: 48,
+            right: 48,
+            bottom: 68,
+        };
+        let popup = Rc::new(Popup::new(HWND::default(), anchor, |_, _| Ok(()), || Ok(())).unwrap());
+        let mut state = State::default();
+        let (mut engine, _) = resources.engine(&None);
+        assert!(matches!(
+            state.apply(Key::Character('a'), &mut engine, ""),
+            Change::Preedit
+        ));
+        popup
+            .show(anchor, Content::from(&state), 0, resources.appearance().0)
+            .unwrap();
+        runtime.popup.replace(Some(popup));
+
+        for privacy in [Privacy::Protected, Privacy::Unknown] {
+            runtime.show_guide_hint(&resources, privacy).unwrap();
+            assert!(runtime.mode_hint.borrow().is_none());
+        }
+        resources.save_setting(Edit::ToggleIncognito).unwrap();
+        runtime
+            .show_guide_hint(&resources, Privacy::Normal)
+            .unwrap();
+        assert!(runtime.mode_hint.borrow().is_none());
+        resources.save_setting(Edit::ToggleIncognito).unwrap();
+
+        runtime
+            .show_guide_hint(&resources, Privacy::Normal)
+            .unwrap();
+        assert!(runtime.mode_hint.take().unwrap().is_visible());
+        runtime
+            .show_guide_hint(&resources, Privacy::Normal)
+            .unwrap();
+        assert!(runtime.mode_hint.borrow().is_none());
+        let mut reopened = scratch.store();
+        reopened.refresh().unwrap();
+        assert!(!reopened.guide_hint_pending(true));
+    }
 
     #[test]
     fn memory_timer_recovers_an_idle_runtime_without_a_keystroke() {
@@ -2010,6 +2112,52 @@ mod tests {
             );
             keyboard[VK_SHIFT.0 as usize] = 0x80;
             assert_eq!(translate_with_keyboard(wparam, LPARAM(0), keyboard), None);
+        }
+    }
+
+    #[test]
+    fn guide_paging_keys_turn_the_real_candidate_page() {
+        let pack = fusion_cli::DictionaryPack::fixtures().unwrap();
+        let mut engine = fusion_core::Engine::new(fusion_core::Settings {
+            input_mode: fusion_core::InputMode::Shuangpin {
+                scheme_id: "xiaohe".into(),
+            },
+            ..Default::default()
+        });
+        engine.attach_dictionaries(pack.views());
+        let mut state = State::default();
+        for c in "jpgz".chars() {
+            assert!(matches!(
+                state.apply(Key::Character(c), &mut engine, ""),
+                Change::Preedit
+            ));
+        }
+        assert!(state.page().has_next);
+        let keyboard_layout = unsafe { GetKeyboardLayout(0) };
+        let symbol = |c| {
+            let code = unsafe { VkKeyScanExW(c as u16, keyboard_layout) };
+            assert_ne!(code, -1);
+            let mut keyboard = [0; 256];
+            if code & 0x100 != 0 {
+                keyboard[VK_SHIFT.0 as usize] = 0x80;
+            }
+            (WPARAM(usize::from(code as u8)), keyboard)
+        };
+        let nav = |vk: VIRTUAL_KEY| (WPARAM(usize::from(vk.0)), [0; 256]);
+        for (next, previous) in [
+            (nav(VK_RIGHT), nav(VK_LEFT)),
+            (nav(VK_NEXT), nav(VK_PRIOR)),
+            (symbol('>'), symbol('<')),
+        ] {
+            for ((vk, keyboard), index) in [(next, 1), (previous, 0)] {
+                let key = translate_with_keyboard(vk, LPARAM(0), keyboard).unwrap();
+                assert!(matches!(
+                    state.apply(key, &mut engine, ""),
+                    Change::Candidates
+                ));
+                assert_eq!(state.page().index, index);
+                assert_eq!(state.preedit, "jpgz");
+            }
         }
     }
 
@@ -2129,6 +2277,33 @@ mod tests {
             let mut chord = keys;
             chord[modifier.0 as usize] = 0x80;
             assert_eq!(translate_with_keyboard(virtual_key, LPARAM(0), chord), None);
+        }
+
+        let scratch = crate::settings::tests::Scratch::new();
+        let mut store = scratch.store();
+        let state = State::default();
+        let pressed = translate_with_keyboard(virtual_key, LPARAM(0), keys).unwrap();
+        let repeated = translate_with_keyboard(virtual_key, LPARAM(1 << 30), keys).unwrap();
+        assert_eq!(state.punctuation_shortcut(repeated), None);
+        for expected in ["，", ",", "，"] {
+            let mut state = state.clone();
+            let mut engine = fusion_core::Engine::new(store.current().0.engine_settings());
+            if expected == "," {
+                assert!(!state.needs_idle_punctuation_edit(
+                    &engine,
+                    ',',
+                    Some("hello"),
+                    PunctuationRepeat::Disabled
+                ));
+            } else {
+                assert!(
+                    matches!(state.apply(Key::Character(','), &mut engine, "hello"),
+                    Change::Commit { ref text, .. } if text == expected)
+                );
+            }
+            store
+                .save(state.punctuation_shortcut(pressed).unwrap())
+                .unwrap();
         }
     }
 

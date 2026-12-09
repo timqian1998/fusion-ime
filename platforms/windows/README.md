@@ -117,6 +117,8 @@ cargo test --release -p fusion-tsf full_dictionary_wjyi_after_chinese_context --
 
 切到「融合输入法」后，在 Windows 11 任务栏找到输入法指示器旁的模式图标。**左键单击**在融合输入和英文直输之间切换，和单按 Shift 一样。**右键单击**打开浮出菜单。经典浮动语言栏的下拉箭头打开同样的常用选项。
 
+在菜单中选择「使用指南…」，可直接查看选字、切换候选语言和翻页等用法。
+
 自动识别时图标显示「自」，文字显示「自动」。图标的字跟着任务栏的深浅色走：浅色任务栏上是黑字，深色任务栏上是白字，切换 Windows 模式后，下次切换焦点或按键时更新。组字时按 **Tab** 强制语言，会显示「中」「日」或「英」。纯英文状态显示「英」，悬停说明为「英文直输」。融合状态的标点设为「总是全角」时，图标右下角会多一个点。
 
 | 菜单项 | 用法 |
@@ -135,7 +137,7 @@ cargo test --release -p fusion-tsf full_dictionary_wjyi_after_chinese_context --
 
 ### 设置窗口
 
-从任务栏输入法菜单最上方选择「设置…」。左侧导航有「输入」「候选」「模糊音」「隐私与词库」和「关于」五页。候选字号可以即时预览，辅助码在「输入」页末尾，「关于」显示版本和词典目录，可打开第三方声明、设置文件和日志目录。窗口可调整大小，并跟随 Windows 的深浅色和强调色。
+从任务栏输入法菜单选择「设置…」。左侧导航有「输入」「候选」「模糊音」「隐私与词库」「使用指南」和「关于」六页。候选字号可以即时预览，辅助码在「输入」页末尾，「关于」显示版本和词典目录，可打开第三方声明、设置文件和日志目录。窗口可调整大小，并跟随 Windows 的深浅色和强调色。
 
 用 Tab / Shift+Tab 移动焦点，空格或 Enter 操作控件，Ctrl+Tab / Ctrl+Shift+Tab 切换页面。方向键可切换导航和候选字号。下拉列表用上下键选项、Enter 确认，Esc 先关闭列表，再关闭窗口。
 
@@ -143,7 +145,7 @@ cargo test --release -p fusion-tsf full_dictionary_wjyi_after_chinese_context --
 
 注册脚本会把 `fusion-settings.exe` 和输入法 DLL 放在同一目录。开发时可用 `fusion-settings.exe --settings "<临时目录>\settings.json"` 或 `FUSION_IME_SETTINGS_PATH` 指定测试设置，形码表、词典和日志目录也从该临时目录定位。
 
-要生成五页的深浅色、150% DPI 和两种控件状态的离屏预览，可在仓库根目录运行以下命令。图片保存在 `FUSION_IME_HOME/screenshots/t49/`。
+要生成设置页的深浅色、150% DPI 和两种控件状态的离屏预览，可在仓库根目录运行以下命令。图片保存在 `FUSION_IME_HOME/screenshots/t49/`。
 
 ```powershell
 . scripts/env.ps1

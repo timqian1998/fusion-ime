@@ -4,7 +4,7 @@ import InputMethodKit
 import ObjectiveC
 
 enum MenuCommand {
-    case englishMode, scheme(String), autocorrect, settingsWindow
+    case englishMode, scheme(String), autocorrect, settingsWindow, guide
     case incognito, memory(MemoryCommand)
     case settingsFile, logs, about
 }
@@ -31,6 +31,7 @@ extension FusionInputController {
         menu.addItem(.separator())
         add("自动纠错", .autocorrect, to: menu, checked: settings.autocorrect)
         add("设置…", .settingsWindow, to: menu)
+        add(UsageGuide.menuTitle, .guide, to: menu)
 
         menu.addItem(.separator())
         add("无痕模式", .incognito, to: menu, checked: settings.incognito)
@@ -93,6 +94,11 @@ extension FusionInputController {
                     self?.menuSettingsChanged(runtime, client: client)
                 }
             }
+            return
+        case .guide:
+            let host = NSWorkspace.shared.frontmostApplication
+            // Let the input source menu close before requesting activation.
+            DispatchQueue.main.async { GuideWindow.show(runtime: runtime, returningTo: host) }
             return
         case .autocorrect:
             settings.autocorrect.toggle()

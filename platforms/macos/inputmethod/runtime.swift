@@ -89,6 +89,7 @@ final class InputMethodRuntime {
     private var lastEdit: TimeInterval = 0
     private var boundaryMaintenancePending = false
     private var memoryTimer: Timer?
+    private var guideHintDone: Bool?
 
     init(file: SettingsFile = InputMethodRuntime.settingsFile,
          dictionary: URL? = nil,
@@ -233,6 +234,33 @@ final class InputMethodRuntime {
             do { try engine.update(settings) } catch { Self.log(.settingsApply) }
         }
         revision += 1
+    }
+
+    /// The settings.json field behind the one-time 使用指南 hint (M27). It is
+    /// not part of `Settings`, which iOS shares; `SettingsFile.save` keeps it.
+    static let guideHintKey = "guide_hint_shown"
+
+    /// Whether the one-time 使用指南 hint is still due. A fresh install has no
+    /// settings file yet. A file without the field comes from 1.0.0 or
+    /// earlier, whose user has typed with the input method before, so only a
+    /// missing file or an explicit `false` shows the hint.
+    var guideHintPending: Bool {
+        if let guideHintDone { return !guideHintDone }
+        let done: Bool
+        if !FileManager.default.fileExists(atPath: file.url.path) {
+            done = false
+        } else if let value = try? file.extraField(Self.guideHintKey) as? Bool {
+            done = value
+        } else {
+            done = true
+        }
+        guideHintDone = done
+        return !done
+    }
+
+    func markGuideHintShown() {
+        guideHintDone = true
+        do { try file.setExtraField(Self.guideHintKey, true) } catch { Self.log(.settingsWrite) }
     }
 
     private func loadAuxiliaryTable() {

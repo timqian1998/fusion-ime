@@ -236,6 +236,17 @@ impl Popup {
         self.placed.get().map(|placement| placement.anchor)
     }
 
+    pub fn guide_hint_anchor(&self) -> Option<RECT> {
+        self.placed
+            .get()
+            .filter(|_| self.is_visible())
+            .map(|place| RECT {
+                top: place.anchor.top.min(place.rect.top),
+                bottom: place.anchor.bottom.max(place.rect.bottom),
+                ..place.anchor
+            })
+    }
+
     pub fn is_visible(&self) -> bool {
         self.data.visible.get()
     }
@@ -277,7 +288,7 @@ impl Popup {
         size: CandidateSize,
     ) -> Result<()> {
         let predicting = content.is_predicting();
-        self.show_layout(
+        if self.show_layout(
             anchor,
             generation,
             size,
@@ -293,17 +304,40 @@ impl Popup {
                 }
                 Layout::new(dc, fonts, width, previous, content, generation)
             },
-        )
+        )? {
+            self.set_visible(true);
+        }
+        Ok(())
     }
 
     pub fn show_hint(&self, anchor: RECT, label: &str, size: CandidateSize) -> Result<()> {
+        if self.prepare_hint(anchor, label, size, MODE_HINT_MS)? {
+            self.show_prepared_hint();
+        }
+        Ok(())
+    }
+
+    pub fn prepare_hint(
+        &self,
+        anchor: RECT,
+        label: &str,
+        size: CandidateSize,
+        millis: u32,
+    ) -> Result<bool> {
+        if !self.show_layout(anchor, 0, size, false, |dc, fonts, width, _| {
+            Layout::hint(dc, fonts, label, width)
+        })? {
+            return Ok(false);
+        }
         self.data.mode_hint.set(true);
-        if unsafe { SetTimer(Some(self.window), MODE_HINT_TIMER, MODE_HINT_MS, None) } == 0 {
+        if unsafe { SetTimer(Some(self.window), MODE_HINT_TIMER, millis, None) } == 0 {
             return Err(windows::core::Error::from_thread());
         }
-        self.show_layout(anchor, 0, size, false, |dc, fonts, width, _| {
-            Layout::hint(dc, fonts, label, width)
-        })
+        Ok(true)
+    }
+
+    pub fn show_prepared_hint(&self) {
+        self.set_visible(true);
     }
 
     fn show_layout(
@@ -313,7 +347,7 @@ impl Popup {
         size: CandidateSize,
         predicting: bool,
         layout: impl FnOnce(HDC, Rc<Fonts>, i32, LayoutHistory) -> Layout,
-    ) -> Result<()> {
+    ) -> Result<bool> {
         let _dpi = DpiContext::enter();
         let monitor = unsafe {
             MonitorFromPoint(
@@ -338,7 +372,7 @@ impl Popup {
         let frame = if self.data.dwm_frame.get() { 2 } else { 0 };
         let max_width = Placement::max_width(previous, work) - frame;
         if max_width <= 0 {
-            return Ok(());
+            return Ok(false);
         }
         let reload_fonts = self.data.refresh_fonts.replace(false);
         let (cached, history, changed) = {
@@ -372,7 +406,7 @@ impl Popup {
                 size.pixels(dpi, 3),
                 layout.width / 3,
             ) else {
-                return Ok(());
+                return Ok(false);
             };
             let diameter = layout.corner_diameter();
             self.data.pressed.set(None);
@@ -385,8 +419,7 @@ impl Popup {
                 let _ = InvalidateRect(Some(self.window), None, false);
             }
         }
-        self.set_visible(true);
-        Ok(())
+        Ok(true)
     }
 
     fn apply_placement(&self, next: Placement, diameter: i32) -> Result<()> {

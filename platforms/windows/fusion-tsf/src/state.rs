@@ -116,6 +116,12 @@ impl State {
         }
     }
 
+    #[cfg(windows)]
+    pub fn punctuation_shortcut(&self, key: Key) -> Option<crate::settings::Edit> {
+        (matches!(key, Key::TogglePunctuation { repeat: false }) && self.handles(key))
+            .then_some(crate::settings::Edit::TogglePunctuation)
+    }
+
     pub fn needs_idle_punctuation_edit(
         &self,
         engine: &Engine<'_>,
@@ -600,9 +606,14 @@ mod tests {
         let rendered = state.candidates().to_vec();
         assert_eq!(rendered.len(), fusion_session::PAGE_SIZE);
         for (index, candidate) in rendered.iter().enumerate() {
-            let mut attempt = state.clone();
-            let change = attempt.apply(Key::Select(index), &mut engine, "");
-            check_selection(&attempt, change, candidate, "shi");
+            for key in [
+                Key::Character(char::from(b'1' + index as u8)),
+                Key::Select(index),
+            ] {
+                let mut attempt = state.clone();
+                let change = attempt.apply(key, &mut engine, "");
+                check_selection(&attempt, change, candidate, "shi");
+            }
         }
         let mut attempt = state.clone();
         let change = attempt.apply(Key::Character(' '), &mut engine, "");
@@ -890,6 +901,12 @@ mod tests {
         ));
         assert_eq!(state.preedit, "小he");
         assert!(state.candidates().iter().all(|c| c.covered_keys <= 2));
+        type_keys(&mut state, &mut engine, "a", "");
+        assert!(matches!(
+            state.apply(Key::Backspace, &mut engine, ""),
+            Change::Preedit
+        ));
+        assert_eq!(state.preedit, "小he");
         assert!(matches!(
             state.apply(Key::Backspace, &mut engine, ""),
             Change::Preedit
@@ -976,6 +993,26 @@ mod tests {
             Change::Candidates
         ));
         assert!(!second.candidates().iter().any(|entry| entry.text == "小和"));
+    }
+
+    #[test]
+    fn guide_auxiliary_keys_promote_the_matching_candidate() {
+        let pack = DictionaryPack::fixtures().unwrap();
+        for (scheme, keys) in [("quanpin", "yao[j"), ("xiaohe", "ycj"), ("weiruan", "ykj")] {
+            let config: crate::settings::Config =
+                serde_json::from_value(serde_json::json!({ "scheme": scheme, "aux": true }))
+                    .unwrap();
+            let mut engine = Engine::new(config.engine_settings());
+            engine.attach_dictionaries(pack.views());
+            let mut state = State::default();
+            type_keys(&mut state, &mut engine, keys, "");
+            assert_eq!(
+                state.candidates()[0].text,
+                "钥",
+                "{scheme}: {:?}",
+                state.candidates()
+            );
+        }
     }
 
     #[test]

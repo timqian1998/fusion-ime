@@ -25,7 +25,9 @@ final class FusionInputController: IMKInputController {
         super.activateServer(sender)
         shiftTap.cancel()
         resetSession()
-        InputMethodRuntime.shared?.activeController = self
+        guard let runtime = InputMethodRuntime.shared else { return }
+        runtime.activeController = self
+        showGuideHintIfDue(runtime, client: (sender as? IMKTextInput) ?? client())
     }
 
     override func deactivateServer(_ sender: Any!) {
@@ -208,6 +210,17 @@ final class FusionInputController: IMKInputController {
     func showPrivacyHint(_ runtime: InputMethodRuntime, client: IMKTextInput?) {
         guard let client, !secureInputEnabled() else { return }
         showStatusHint(runtime.settings.incognito ? .incognito : .memory, runtime: runtime, client: client)
+    }
+
+    /// M27: after a fresh install, point at the 使用指南 once, beside the
+    /// caret. Never in a password field or in incognito mode: the hint then
+    /// waits for a later activation. Any key hides it.
+    func showGuideHintIfDue(_ runtime: InputMethodRuntime, client: IMKTextInput?) {
+        guard let client, runtime.guideHintPending, !secureInputEnabled() else { return }
+        runtime.reloadSettings()
+        guard !runtime.settings.incognito else { return }
+        showStatusHint(.guide, runtime: runtime, client: client)
+        if statusHintPanel?.displayedHint == .guide { runtime.markGuideHintShown() }
     }
 
     func syncMemoryStatus(_ runtime: InputMethodRuntime, client: IMKTextInput?) {

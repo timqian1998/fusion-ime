@@ -47,13 +47,17 @@ const ACTIVATE: u32 = WM_APP + 1;
 const SLIDE_TIMER: usize = 1;
 const STYLE: WINDOW_STYLE = WS_OVERLAPPEDWINDOW;
 
-pub(super) fn launch_from_menu() -> Result<()> {
-    if activate_existing(CLASS) {
+pub(super) fn launch_from_menu(guide: bool) -> Result<()> {
+    if activate_existing(CLASS, guide) {
         return Ok(());
     }
     let dll = module_path()?;
     let root = install_root(&dll).ok_or(E_FAIL)?;
-    let child = Command::new(root.join("fusion-settings.exe")).spawn()?;
+    let mut command = Command::new(root.join("fusion-settings.exe"));
+    if guide {
+        command.arg("--guide");
+    }
+    let child = command.spawn()?;
     // The shell's activation permission can be passed on when this host owns it.
     let _ = unsafe { AllowSetForegroundWindow(child.id()) };
     Ok(())
@@ -121,18 +125,18 @@ impl Paths {
 
 fn start() -> Result<()> {
     let mut arguments = std::env::args_os().skip(1);
-    let path = match arguments.next() {
-        None => std::env::var_os("FUSION_IME_SETTINGS_PATH"),
-        Some(flag) if flag == "--settings" => {
-            let value = arguments.next().ok_or(E_INVALIDARG)?;
-            if arguments.next().is_some() {
-                return Err(E_INVALIDARG.into());
-            }
-            Some(value)
+    let mut path = None;
+    let mut guide = false;
+    while let Some(flag) = arguments.next() {
+        if flag == "--settings" && path.is_none() {
+            path = Some(arguments.next().ok_or(E_INVALIDARG)?);
+        } else if flag == "--guide" && !guide {
+            guide = true;
+        } else {
+            return Err(E_INVALIDARG.into());
         }
-        _ => return Err(E_INVALIDARG.into()),
-    };
-    let paths = Paths::new(path)?;
+    }
+    let paths = Paths::new(path.or_else(|| std::env::var_os("FUSION_IME_SETTINGS_PATH")))?;
     let mut hash = DefaultHasher::new();
     paths
         .settings
@@ -145,13 +149,16 @@ fn start() -> Result<()> {
     } else {
         CLASS
     };
-    let Some(_instance) = single_instance(class)? else {
+    let Some(_instance) = single_instance(class, guide)? else {
         return Ok(());
     };
 
     let _apartment = Apartment::new()?;
     let form = Form::new(paths)?;
     let window = create_window(class, &form)?;
+    if guide {
+        form.open_page(window.hwnd, Page::Guide, false);
+    }
     let foreground = unsafe { GetForegroundWindow() };
     let monitor = unsafe { MonitorFromWindow(foreground, MONITOR_DEFAULTTOPRIMARY) };
     let mut work = MONITORINFO {
@@ -191,7 +198,7 @@ fn start() -> Result<()> {
     message_loop()
 }
 
-fn activate_existing(class: PCWSTR) -> bool {
+fn activate_existing(class: PCWSTR, guide: bool) -> bool {
     unsafe {
         let Ok(window) = FindWindowW(class, PCWSTR::null()) else {
             return false;
@@ -199,7 +206,13 @@ fn activate_existing(class: PCWSTR) -> bool {
         let mut pid = 0;
         GetWindowThreadProcessId(window, Some(&mut pid));
         let _ = AllowSetForegroundWindow(pid);
-        PostMessageW(Some(window), ACTIVATE, WPARAM(0), LPARAM(0)).is_ok()
+        PostMessageW(
+            Some(window),
+            ACTIVATE,
+            WPARAM(usize::from(guide)),
+            LPARAM(0),
+        )
+        .is_ok()
     }
 }
 
@@ -214,14 +227,14 @@ impl Drop for Instance {
     }
 }
 
-fn single_instance(class: PCWSTR) -> Result<Option<Instance>> {
+fn single_instance(class: PCWSTR, guide: bool) -> Result<Option<Instance>> {
     // Wait briefly if the first process acquired the mutex and is still building its form.
     let name = HSTRING::from(format!(r"Local\{}", unsafe { class.to_string()? }));
     let handle = unsafe { CreateMutexW(None, false, &name) }?;
     for _ in 0..100 {
         match unsafe { WaitForSingleObject(handle, 25) } {
             WAIT_OBJECT_0 | WAIT_ABANDONED => return Ok(Some(Instance(handle))),
-            WAIT_TIMEOUT if !activate_existing(class) => continue,
+            WAIT_TIMEOUT if !activate_existing(class, guide) => continue,
             WAIT_TIMEOUT => {
                 unsafe { CloseHandle(handle)? };
                 return Ok(None);
@@ -390,16 +403,17 @@ struct Form {
 
 impl Form {
     fn new(paths: Paths) -> Result<Self> {
+        let graphics = Graphics::new()?;
         Ok(Self {
             settings: RefCell::new(SettingsStore::new(paths.settings.clone())),
             auxiliary: RefCell::new(TableFile::new(paths.auxiliary.clone())),
             dictionary: RefCell::new(String::new()),
             paths,
-            ui: RefCell::new(Ui::new()),
+            ui: RefCell::new(Ui::new(&graphics)),
             theme: RefCell::new(Theme::standard(false)),
             mica: Cell::new(false),
             animations: Cell::new(false),
-            graphics: Graphics::new()?,
+            graphics,
             icons: RefCell::default(),
             render_target: RefCell::default(),
             active: Cell::new(false),
@@ -415,11 +429,16 @@ impl Form {
 
     fn reload(&self, hwnd: HWND) {
         let mut store = self.settings.borrow_mut();
+        let revision = store.current().1;
         if let Err(kind) = store.refresh() {
             self.paths.report(kind, None);
         }
         let config = store.current().0;
         let mut ui = self.ui.borrow_mut();
+        if ui.page == Page::Guide && revision != store.current().1 {
+            let (dpi, viewport) = (ui.dpi, ui.layout.viewport);
+            ui.relayout(dpi, viewport.right(), viewport.h, &self.graphics, config);
+        }
         if !enabled(ui.focus, config) {
             let (page, show_focus) = (ui.page, ui.show_focus);
             ui.focus(Target::Nav(page), show_focus);
@@ -489,7 +508,13 @@ impl Form {
         if changed {
             ui.page = page;
             ui.scroll = 0.0;
-            ui.layout = Layout::new(page, ui.layout.viewport.right(), ui.layout.viewport.h);
+            ui.layout = Layout::new(
+                page,
+                ui.layout.viewport.right(),
+                ui.layout.viewport.h,
+                &self.graphics,
+                self.settings.borrow().current().0,
+            );
         }
         ui.focus(Target::Nav(page), keyboard);
         drop(ui);
@@ -760,9 +785,13 @@ impl Form {
         {
             return;
         }
-        self.ui
-            .borrow_mut()
-            .relayout(dpi, dips(area.right, dpi), dips(area.bottom, dpi));
+        self.ui.borrow_mut().relayout(
+            dpi,
+            dips(area.right, dpi),
+            dips(area.bottom, dpi),
+            &self.graphics,
+            self.settings.borrow().current().0,
+        );
         let mut target = self.render_target.borrow_mut();
         if let Some(current) = target.as_ref() {
             let size = D2D_SIZE_U {
@@ -882,6 +911,10 @@ extern "system" fn window_proc(
                 }
                 ACTIVATE => {
                     form.reload(hwnd);
+                    if wparam.0 != 0 {
+                        form.open_page(hwnd, Page::Guide, false);
+                        invalidate(hwnd);
+                    }
                     bring_forward(hwnd);
                     return LRESULT(0);
                 }

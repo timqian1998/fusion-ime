@@ -45,7 +45,7 @@ pub(super) fn draw(graphics: &Graphics, target: &ID2D1RenderTarget, view: View<'
         painter.fill(bounds, 8.0, view.theme.flyout);
     }
     painter.stroke(bounds, 8.0, view.theme.divider);
-    let settings_layout = Layout::new(Page::Input, 0.0, 0.0);
+    let settings_layout = Layout::new(Page::Input, 0.0, 0.0, graphics, view.config);
     for element in &view.panel.elements {
         draw_element(&painter, &view, &settings_layout, element);
     }

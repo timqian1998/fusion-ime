@@ -5,6 +5,40 @@ use super::*;
 use crate::settings::{CandidateSize, tests::Scratch};
 
 #[test]
+fn guide_menu_activation_selects_existing_window_page() {
+    let scratch = Scratch::new();
+    let path = scratch.store().ensure_file().unwrap().to_owned();
+    let _apartment = Apartment::new().unwrap();
+    let form = Form::new(Paths::new(Some(path.into_os_string())).unwrap()).unwrap();
+    let class = w!("FusionIme.GuideActivationTest");
+    let window = create_window(class, &form).unwrap();
+    assert_eq!(form.ui.borrow().page, Page::Input);
+    assert!(activate_existing(class, true));
+    let mut message = MSG::default();
+    unsafe {
+        assert!(
+            PeekMessageW(
+                &mut message,
+                Some(window.hwnd),
+                ACTIVATE,
+                ACTIVATE,
+                PM_REMOVE
+            )
+            .as_bool()
+        );
+        DispatchMessageW(&message);
+    }
+    assert_eq!(form.ui.borrow().page, Page::Guide);
+    assert!(unsafe { IsWindowVisible(window.hwnd) }.as_bool());
+    let mut title = [0; 64];
+    let written = unsafe { GetWindowTextW(window.hwnd, &mut title) } as usize;
+    assert_eq!(
+        String::from_utf16_lossy(&title[..written]),
+        "融合输入法设置 — 使用指南"
+    );
+}
+
+#[test]
 fn settings_window_keyboard_saves_and_reloads_on_activation() {
     let scratch = Scratch::new();
     scratch.external_save(r#"{"candidate_size":"large","future":42}"#, 1);
@@ -16,7 +50,7 @@ fn settings_window_keyboard_saves_and_reloads_on_activation() {
     let key = |key| assert!(form.keyboard(hwnd, key, false, false, false));
 
     // Select a different scheme with the popup, then cancel a second change.
-    for _ in 0..5 {
+    for _ in 0..Page::ALL.len() {
         key(VK_TAB);
     }
     assert_eq!(form.ui.borrow().focus, Target::Select(Dropdown::Scheme));
@@ -45,7 +79,7 @@ fn settings_window_keyboard_saves_and_reloads_on_activation() {
         String::from_utf16_lossy(&title[..written]),
         "融合输入法设置 — 候选"
     );
-    for _ in 0..4 {
+    for _ in 1..Page::ALL.len() {
         key(VK_TAB);
     }
     assert_eq!(form.ui.borrow().focus, Target::Size(2));
@@ -78,7 +112,13 @@ fn settings_window_pointer_and_scrollbar_reach_the_last_control() {
     let form = Form::new(Paths::new(Some(path.into_os_string())).unwrap()).unwrap();
     let window = create_window(w!("FusionIme.SettingsPointerTest"), &form).unwrap();
     let hwnd = window.hwnd;
-    form.ui.borrow_mut().relayout(144, 704.0, 452.0);
+    form.ui.borrow_mut().relayout(
+        144,
+        704.0,
+        452.0,
+        &form.graphics,
+        form.settings.borrow().current().0,
+    );
     let (x, y, bottom) = {
         let ui = form.ui.borrow();
         let (track, thumb) = ui.layout.scrollbar(0.0).unwrap();
@@ -150,6 +190,112 @@ fn save_png(factory: &IWICImagingFactory, path: &Path, bitmap: &IWICBitmap, dpi:
     }
 }
 
+fn render_view(factory: &IWICImagingFactory, graphics: &Graphics, view: &View<'_>, path: &Path) {
+    let viewport = view.layout.viewport;
+    let bitmap = unsafe {
+        factory.CreateBitmap(
+            pixels(viewport.right() as i32, view.dpi) as u32,
+            pixels(viewport.h as i32, view.dpi) as u32,
+            &GUID_WICPixelFormat32bppPBGRA,
+            WICBitmapCacheOnLoad,
+        )
+    }
+    .unwrap();
+    let target = unsafe {
+        graphics
+            .factory
+            .CreateWicBitmapRenderTarget(&bitmap, &paint::target_properties(view.dpi))
+    }
+    .unwrap();
+    graphics.draw(&target, view).unwrap();
+    save_png(factory, path, &bitmap, view.dpi);
+}
+
+#[test]
+#[ignore = "renders the guide to FUSION_IME_HOME/screenshots/t67"]
+fn render_usage_guide_screenshots() {
+    use super::super::popup::theme::Palette;
+
+    let root = PathBuf::from(std::env::var_os("FUSION_IME_HOME").expect("load scripts/env.ps1"));
+    let dir = root.join("screenshots/t67");
+    fs::create_dir_all(&dir).unwrap();
+    let _apartment = Apartment::new().unwrap();
+    let factory: IWICImagingFactory =
+        unsafe { CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER) }.unwrap();
+    let graphics = Graphics::new().unwrap();
+    let page = Page::Guide;
+    let contrast = Theme::high_contrast(Palette {
+        background: COLORREF(0x0),
+        text: COLORREF(0xffffff),
+        disabled: COLORREF(0xaaaaaa),
+        accent: COLORREF(0x00ffff),
+        accent_text: COLORREF(0x0),
+        high_contrast: true,
+        ..Palette::standard(true, COLORREF(0x00ffff))
+    });
+    for (name, theme, dpi, (width, height), scheme, size) in [
+        (
+            "light-100",
+            Theme::standard(false),
+            96,
+            (920, 600),
+            "quanpin",
+            "medium",
+        ),
+        (
+            "dark-100",
+            Theme::standard(true),
+            96,
+            (920, 600),
+            "xiaohe",
+            "medium",
+        ),
+        (
+            "high-contrast-min-150",
+            contrast,
+            144,
+            (704, 452),
+            "weiruan",
+            "extra_large",
+        ),
+    ] {
+        let config = serde_json::from_value(serde_json::json!({
+            "scheme": scheme, "candidate_size": size
+        }))
+        .unwrap();
+        let layout = Layout::new(page, width as f32, height as f32, &graphics, &config);
+        let mut view = View {
+            dpi,
+            mica: false,
+            theme: &theme,
+            page,
+            layout: &layout,
+            config: &config,
+            scroll: 0.0,
+            hot: Hot::default(),
+            focus: None,
+            list: None,
+            slide: None,
+            auxiliary_loaded: false,
+            dictionary: "",
+        };
+        for (name_suffix, scroll) in [
+            ("top", 0.0),
+            ("middle", layout.max_scroll() / 2.0),
+            ("bottom", layout.max_scroll()),
+        ] {
+            view.scroll = scroll;
+            render_view(
+                &factory,
+                &graphics,
+                &view,
+                &dir.join(format!("{name}-{name_suffix}.png")),
+            );
+        }
+    }
+    println!("{}", dir.display());
+}
+
 #[test]
 fn settings_window_sets_both_icons_and_reloads_them_for_dpi_changes() {
     use windows::Win32::UI::HiDpi::GetSystemMetricsForDpi;
@@ -200,13 +346,13 @@ fn settings_window_sets_both_icons_and_reloads_them_for_dpi_changes() {
 }
 
 #[test]
-#[ignore = "renders the five pages and interaction states to FUSION_IME_HOME/screenshots/t49"]
+#[ignore = "renders the settings pages and interaction states to FUSION_IME_HOME/screenshots/t49"]
 fn render_settings_window_screenshots() {
     render_settings_screenshots("screenshots/t49", true);
 }
 
 #[test]
-#[ignore = "renders the five pages to FUSION_IME_HOME/screenshots/t53/after"]
+#[ignore = "renders the settings pages to FUSION_IME_HOME/screenshots/t53/after"]
 fn render_t53_settings_screenshots() {
     render_settings_screenshots("screenshots/t53/after", false);
 }
@@ -241,27 +387,12 @@ fn render_settings_screenshots(folder: &str, interactions: bool) {
     let render = |page, dark, dpi, name: &str, focus, list| {
         // Render the client area. The caption, frame, and Mica are DWM surfaces.
         let (width, height) = (WIDTH, HEIGHT - 40);
-        let bitmap = unsafe {
-            factory.CreateBitmap(
-                pixels(width, dpi) as u32,
-                pixels(height, dpi) as u32,
-                &GUID_WICPixelFormat32bppPBGRA,
-                WICBitmapCacheOnLoad,
-            )
-        }
-        .unwrap();
-        let target = unsafe {
-            graphics
-                .factory
-                .CreateWicBitmapRenderTarget(&bitmap, &paint::target_properties(dpi))
-        }
-        .unwrap();
         let view = View {
             dpi,
             mica: false,
             theme: &Theme::standard(dark),
             page,
-            layout: &Layout::new(page, width as f32, height as f32),
+            layout: &Layout::new(page, width as f32, height as f32, &graphics, config),
             config,
             scroll: 0.0,
             hot: Hot::default(),
@@ -271,11 +402,10 @@ fn render_settings_screenshots(folder: &str, interactions: bool) {
             auxiliary_loaded: false,
             dictionary: &dictionary,
         };
-        graphics.draw(&target, &view).unwrap();
-        save_png(&factory, &dir.join(format!("{name}.png")), &bitmap, dpi);
+        render_view(&factory, &graphics, &view, &dir.join(format!("{name}.png")));
     };
 
-    let names = ["input", "candidates", "fuzzy", "privacy", "about"];
+    let names = ["input", "candidates", "fuzzy", "privacy", "guide", "about"];
     for (page, name) in Page::ALL.into_iter().zip(names) {
         render(page, false, 96, &format!("{name}-light-100"), None, None);
         render(page, true, 96, &format!("{name}-dark-100"), None, None);

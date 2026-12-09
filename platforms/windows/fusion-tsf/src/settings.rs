@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
 const SETTINGS_LIMIT: u64 = 64 * 1024;
+const GUIDE_SEEN: &str = "usage_guide_seen";
 static NEXT_TEMP: AtomicUsize = AtomicUsize::new(0);
 type Fields = Map<String, Value>;
 type Result<T> = std::result::Result<T, &'static str>;
@@ -55,6 +56,16 @@ impl CandidateSize {
         (Self::Large, "大"),
         (Self::ExtraLarge, "特大"),
     ];
+
+    #[cfg(windows)]
+    pub fn quarters(self) -> i32 {
+        match self {
+            Self::Small => 4,
+            Self::Medium => 6,
+            Self::Large => 7,
+            Self::ExtraLarge => 8,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
@@ -338,11 +349,16 @@ fn read_fields(path: &Path, observed: Option<Stamp>) -> Result<Fields> {
     serde_json::from_slice(&bytes).map_err(|_| "settings-json")
 }
 
+fn guide_pending(fields: &Fields) -> bool {
+    fields.is_empty() || fields.get(GUIDE_SEEN) == Some(&Value::Bool(false))
+}
+
 pub struct SettingsStore {
     path: PathBuf,
     observed: Option<Stamp>,
     config: Config,
     revision: u64,
+    guide_pending: bool,
 }
 
 impl SettingsStore {
@@ -352,6 +368,7 @@ impl SettingsStore {
             observed: None,
             config: Config::default(),
             revision: 0,
+            guide_pending: true,
         }
     }
 
@@ -379,18 +396,45 @@ impl SettingsStore {
         if !force && observed == self.observed {
             return Ok(());
         }
-        let config =
-            read_fields(&self.path, observed).and_then(|fields| Config::from_fields(&fields));
+        let snapshot = read_fields(&self.path, observed).and_then(|fields| {
+            let config = Config::from_fields(&fields)?;
+            Ok((config, guide_pending(&fields)))
+        });
         // If an editor saved again during the read, retry against its next complete snapshot.
         if stamp(&self.path)? != observed {
             return Ok(());
         }
-        if !matches!(config, Err("settings-open" | "settings-read")) {
+        if !matches!(snapshot, Err("settings-open" | "settings-read")) {
             // Remember a malformed version so it is logged once, then retry on the next change.
             self.observed = observed;
         }
-        self.accept(config?);
+        self.guide_pending = snapshot.as_ref().is_ok_and(|(_, pending)| *pending);
+        self.accept(snapshot?.0);
         Ok(())
+    }
+
+    pub fn guide_hint_pending(&self, allows_context: bool) -> bool {
+        let keys = self.config.keys;
+        allows_context && self.guide_pending && !keys.incognito && !keys.english_mode
+    }
+
+    pub fn claim_guide_hint(&mut self, allows_context: bool) -> Result<bool> {
+        if !self.guide_hint_pending(allows_context) {
+            return Ok(false);
+        }
+        let _lock = lock_writer(&self.path)?;
+        let before = stamp(&self.path)?;
+        let mut fields = read_fields(&self.path, before)?;
+        let config = Config::from_fields(&fields)?;
+        self.guide_pending = guide_pending(&fields);
+        if !self.guide_pending || config.keys.incognito || config.keys.english_mode {
+            return Ok(false);
+        }
+        fields.insert(GUIDE_SEEN.into(), json!(true));
+        // Leave the cached configuration to refresh normally if another process edited it.
+        write_fields(&self.path, before, &fields)?;
+        self.guide_pending = false;
+        Ok(true)
     }
 
     pub fn save(&mut self, edit: Edit) -> Result<()> {
@@ -415,6 +459,10 @@ impl SettingsStore {
         let mut fields = read_fields(&self.path, before)?;
         let mut config = Config::from_fields(&fields)?;
         if let Some(edit) = select_edit(&config) {
+            if fields.is_empty() {
+                // New users can configure the IME before their first composition.
+                fields.insert(GUIDE_SEEN.into(), json!(false));
+            }
             edit.apply(&config, &mut fields);
             if let Some(mode) = fields.get_mut("punctuation")
                 && *mode == "always_halfwidth"
@@ -425,6 +473,7 @@ impl SettingsStore {
             config = Config::from_fields(&fields)?;
             self.observed = Some(write_fields(&self.path, before, &fields)?);
         }
+        self.guide_pending = guide_pending(&fields);
         self.accept(config);
         Ok(())
     }
@@ -646,6 +695,56 @@ pub mod tests {
         assert_eq!(store.current().0.scheme(), "quanpin");
         store.refresh_from_disk().unwrap();
         assert_eq!(store.current().0.scheme(), "weiruan");
+    }
+
+    #[test]
+    fn guide_hint_is_claimed_once_across_writers_and_restarts() {
+        let scratch = Scratch::new();
+        let mut first = scratch.store();
+        let second = scratch.store();
+        first.ensure_file().unwrap();
+        first.save(Edit::Scheme("weiruan")).unwrap();
+        assert!(first.guide_hint_pending(true));
+        let barrier = std::sync::Barrier::new(2);
+        let claimed = std::thread::scope(|scope| {
+            let claim = |mut store: SettingsStore| {
+                barrier.wait();
+                store.claim_guide_hint(true).unwrap()
+            };
+            let thread = scope.spawn(move || claim(second));
+            [claim(first), thread.join().unwrap()]
+        });
+        assert_ne!(claimed[0], claimed[1]);
+
+        let mut restarted = scratch.store();
+        restarted.refresh().unwrap();
+        assert!(!restarted.claim_guide_hint(true).unwrap());
+        assert_eq!(restarted.current().0.scheme(), "weiruan");
+        assert_eq!(
+            read_fields(&restarted.path, restarted.observed).unwrap()[GUIDE_SEEN],
+            true
+        );
+    }
+
+    #[test]
+    fn guide_hint_skips_upgrade_and_defers_private_and_english_input() {
+        let old = Scratch::new();
+        old.external_save(r#"{"future":42}"#, 1);
+        let mut upgrade = old.store();
+        assert!(!upgrade.claim_guide_hint(true).unwrap());
+        assert_eq!(fs::read(&upgrade.path).unwrap(), br#"{"future":42}"#);
+
+        let fresh = Scratch::new();
+        let mut store = fresh.store();
+        assert!(!store.claim_guide_hint(false).unwrap());
+        assert!(!store.path.exists());
+        for edit in [Edit::ToggleIncognito, Edit::ToggleEnglishMode] {
+            store.save(edit).unwrap();
+            assert!(!fresh.store().claim_guide_hint(true).unwrap());
+            store.save(edit).unwrap();
+        }
+        assert!(store.claim_guide_hint(true).unwrap());
+        assert!(!store.claim_guide_hint(true).unwrap());
     }
 
     #[test]

@@ -326,6 +326,25 @@ impl Resources {
         })
     }
 
+    pub fn guide_hint_pending(&self, allows_context: bool) -> bool {
+        !self.read_only
+            && self
+                .settings
+                .borrow()
+                .as_ref()
+                .is_some_and(|store| store.guide_hint_pending(allows_context))
+    }
+
+    pub fn claim_guide_hint(&self, allows_context: bool) -> Result<bool, &'static str> {
+        if self.read_only {
+            return Ok(false);
+        }
+        self.settings
+            .borrow_mut()
+            .as_mut()
+            .map_or(Ok(false), |store| store.claim_guide_hint(allows_context))
+    }
+
     pub fn save_setting(&self, edit: Edit) -> Result<(), &'static str> {
         {
             let mut settings = self.settings.borrow_mut();
@@ -864,6 +883,8 @@ mod tests {
         assert_eq!(state.page().index, 0);
         assert_eq!(state.candidates(), first);
         let mut japanese = state.clone();
+        japanese.apply(Key::Tab, &mut engine, "");
+        assert_eq!(japanese.forced_language(), Some(Language::Chinese));
         japanese.apply(Key::Tab, &mut engine, "");
         assert_eq!(japanese.forced_language(), Some(Language::Japanese));
         assert!(

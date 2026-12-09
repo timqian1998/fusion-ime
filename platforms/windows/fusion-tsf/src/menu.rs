@@ -19,6 +19,7 @@ pub enum Action {
     Edit(Edit),
     InputMode(bool),
     OpenSettingsWindow,
+    OpenUsageGuide,
     ExportMemory,
     ImportMemory,
     ClearMemory,
@@ -271,6 +272,7 @@ impl Menu {
             Item::Submenu(DICTIONARY, dictionary),
             Item::Separator,
             menu.command("设置…", Mark::None, Action::OpenSettingsWindow),
+            menu.command(crate::guide::MENU_LABEL, Mark::None, Action::OpenUsageGuide),
             menu.command("关于", Mark::None, Action::About),
         ];
         menu.items.extend(items);
@@ -348,6 +350,7 @@ mod tests {
                 Item::Submenu(DICTIONARY, dictionary),
                 Item::Separator,
                 settings,
+                guide,
                 about,
             ] = menu.items.as_slice()
             else {
@@ -404,6 +407,7 @@ mod tests {
                 Mark::None,
                 Some(Action::OpenSettingsWindow),
             );
+            check_entry(guide, "使用指南…", Mark::None, Some(Action::OpenUsageGuide));
             check_entry(about, "关于", Mark::None, Some(Action::About));
             assert_eq!(schemes.len(), 5);
             for (item, (label, id)) in schemes.iter().zip([

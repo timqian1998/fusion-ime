@@ -20,15 +20,6 @@ use fusion_session::{Page, candidate_shape_note};
 use crate::state::State;
 
 impl CandidateSize {
-    fn quarters(self) -> i32 {
-        match self {
-            Self::Small => 4,
-            Self::Medium => 6,
-            Self::Large => 7,
-            Self::ExtraLarge => 8,
-        }
-    }
-
     pub(super) fn pixels(self, dpi: u32, px: i32) -> i32 {
         (dpi as i32 * px * self.quarters() + 192) / 384
     }

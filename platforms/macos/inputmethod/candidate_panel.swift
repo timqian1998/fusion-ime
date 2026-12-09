@@ -70,7 +70,7 @@ final class CandidatePanel: NSPanel {
         ignoresMouseEvents = true
         present(CandidateRenderer.modeHintSize(mode, size: size), anchor: anchor,
                 available: available, clientLevel: clientLevel)
-        hintTimer = Timer.scheduledTimer(withTimeInterval: 0.8, repeats: false) { [weak self] _ in
+        hintTimer = Timer.scheduledTimer(withTimeInterval: mode.duration, repeats: false) { [weak self] _ in
             self?.endComposition()
         }
     }

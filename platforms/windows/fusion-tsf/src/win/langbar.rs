@@ -434,8 +434,10 @@ fn dispatch(runtime: &Rc<Runtime>, action: Action) -> Result<()> {
                 runtime.toggle_english(None)?;
             }
         }
-        Action::OpenSettingsWindow => {
-            if let Err(error) = super::settings_window::launch_from_menu() {
+        Action::OpenSettingsWindow | Action::OpenUsageGuide => {
+            if let Err(error) =
+                super::settings_window::launch_from_menu(action == Action::OpenUsageGuide)
+            {
                 log_error("settings-window-launch", Some(error.code()));
                 notice("无法打开设置窗口。请检查输入法安装是否完整。", true);
             }

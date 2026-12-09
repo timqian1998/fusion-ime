@@ -85,39 +85,46 @@ impl Theme {
         }
     }
 
+    pub(super) fn high_contrast(system: Palette) -> Self {
+        let mut theme = Self::standard(false);
+        let rgb = |c: windows::Win32::Foundation::COLORREF| {
+            color(
+                ((c.0 & 0xff) << 16) | (c.0 & 0xff00) | ((c.0 >> 16) & 0xff),
+                1.0,
+            )
+        };
+        theme.high_contrast = true;
+        theme.backdrop = rgb(system.background);
+        theme.text = rgb(system.text);
+        theme.secondary = theme.text;
+        theme.tertiary = rgb(system.disabled);
+        theme.card = theme.backdrop;
+        theme.card_hover = theme.backdrop;
+        theme.card_border = theme.text;
+        theme.control = theme.backdrop;
+        theme.control_hover = theme.backdrop;
+        theme.control_border = theme.text;
+        theme.control_bottom = theme.text;
+        theme.hover = theme.backdrop;
+        theme.press = theme.backdrop;
+        theme.accent = rgb(system.accent);
+        theme.accent_hover = theme.accent;
+        theme.on_accent = rgb(system.accent_text);
+        theme.track_border = theme.text;
+        theme.knob = theme.text;
+        theme.divider = theme.text;
+        theme.flyout = theme.backdrop;
+        theme.shadow = 0.0;
+        theme
+    }
+
     pub fn system() -> Self {
         let system = Palette::system();
-        let mut theme = Self::standard(!system.high_contrast && system_prefers_dark());
         if system.high_contrast {
-            let rgb = |c: windows::Win32::Foundation::COLORREF| {
-                color(
-                    ((c.0 & 0xff) << 16) | (c.0 & 0xff00) | ((c.0 >> 16) & 0xff),
-                    1.0,
-                )
-            };
-            theme.high_contrast = true;
-            theme.backdrop = rgb(system.background);
-            theme.text = rgb(system.text);
-            theme.secondary = theme.text;
-            theme.tertiary = rgb(system.disabled);
-            theme.card = theme.backdrop;
-            theme.card_hover = theme.backdrop;
-            theme.card_border = theme.text;
-            theme.control = theme.backdrop;
-            theme.control_hover = theme.backdrop;
-            theme.control_border = theme.text;
-            theme.control_bottom = theme.text;
-            theme.hover = theme.backdrop;
-            theme.press = theme.backdrop;
-            theme.accent = rgb(system.accent);
-            theme.accent_hover = theme.accent;
-            theme.on_accent = rgb(system.accent_text);
-            theme.track_border = theme.text;
-            theme.knob = theme.text;
-            theme.divider = theme.text;
-            theme.flyout = theme.backdrop;
-            theme.shadow = 0.0;
-        } else if let Ok(accent) = UISettings::new().and_then(|settings| {
+            return Self::high_contrast(system);
+        }
+        let mut theme = Self::standard(system_prefers_dark());
+        if let Ok(accent) = UISettings::new().and_then(|settings| {
             settings.GetColorValue(if theme.dark {
                 UIColorType::AccentLight2
             } else {

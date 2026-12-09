@@ -52,6 +52,11 @@ enum ModeHint: String {
     case incognito = "无痕"
     case memory = "记忆"
     case unsaved = "学习记录未保存"
+    /// Shown once after a fresh install (M27); the text is `UsageGuide.hint`.
+    case guide = "组字时按 Tab 切换中日英 · 菜单里有使用指南"
+
+    /// The one-time guide hint is a sentence, so it stays long enough to read.
+    var duration: TimeInterval { self == .guide ? 6 : 0.8 }
 }
 
 struct CandidateLayout {
@@ -383,7 +388,9 @@ enum CandidateRenderer {
     }
 
     static func modeHintSize(_ mode: ModeHint, size: CandidateSize) -> CGSize {
-        CGSize(width: ceil((1.4 + CGFloat(mode.rawValue.count)) * size.pointSize), height: ceil(2.0 * size.pointSize))
+        // Measured, not counted: the guide hint mixes Latin letters with CJK.
+        let text = width(line(mode.rawValue, font: font(.chinese, size.pointSize)))
+        return CGSize(width: ceil(text + 1.4 * size.pointSize), height: ceil(2.0 * size.pointSize))
     }
 
     static func drawModeHint(_ mode: ModeHint, size: CandidateSize, palette: CandidatePalette, in context: CGContext) {

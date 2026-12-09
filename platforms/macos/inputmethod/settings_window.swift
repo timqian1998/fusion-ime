@@ -37,6 +37,7 @@ final class SettingsForm: NSObject, NSWindowDelegate {
     let fuzzy: [NSButton]
     let allFuzzy = NSButton(title: "全开", target: nil, action: nil)
     let noFuzzy = NSButton(title: "全关", target: nil, action: nil)
+    let guide = NSButton(title: UsageGuide.menuTitle, target: nil, action: nil)
     let done = NSButton(title: "完成", target: nil, action: nil)
 
     init(runtime: InputMethodRuntime) {
@@ -73,7 +74,7 @@ final class SettingsForm: NSObject, NSWindowDelegate {
             (japanese, #selector(japaneseChanged(_:))), (english, #selector(englishChanged(_:))),
             (autocorrect, #selector(autocorrectChanged(_:))),
             (allFuzzy, #selector(allFuzzyClicked(_:))), (noFuzzy, #selector(noFuzzyClicked(_:))),
-            (done, #selector(doneClicked(_:))),
+            (guide, #selector(guideClicked(_:))), (done, #selector(doneClicked(_:))),
         ] + fuzzy.map { ($0, #selector(fuzzyChanged(_:))) }
         for (control, action) in actions {
             control.target = self
@@ -231,6 +232,8 @@ final class SettingsForm: NSObject, NSWindowDelegate {
 
     @objc private func noFuzzyClicked(_ sender: NSButton) { update { $0.fuzzy = [] } }
 
+    @objc private func guideClicked(_ sender: NSButton) { GuideWindow.show(runtime: runtime, returningTo: nil) }
+
     @objc private func doneClicked(_ sender: NSButton) { window.close() }
 
     private func makeContent() -> NSView {
@@ -270,11 +273,13 @@ final class SettingsForm: NSObject, NSWindowDelegate {
         grid.setContentCompressionResistancePriority(.required, for: .horizontal)
         grid.setContentCompressionResistancePriority(.required, for: .vertical)
 
-        let buttons = row(NSView(), done)
+        // 使用指南… on the left, 完成 on the right (M27).
+        let buttons = row(guide, NSView(), done)
         let stack = NSStackView(views: [grid, buttons])
         stack.orientation = .vertical
         stack.alignment = .trailing
         stack.spacing = 18
+        buttons.widthAnchor.constraint(equalTo: grid.widthAnchor).isActive = true
         return stack
     }
 }
