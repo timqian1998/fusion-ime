@@ -360,6 +360,11 @@
     const schemes = [...bar.querySelectorAll("[data-scheme]")];
     const text = (name, vars = {}) =>
       (bar.dataset[name] || "").replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
+    // Shuangpin layouts get examples typed in that layout (data-ready-xiaohe, data-ready-weiruan).
+    const readyText = () => {
+      const own = "ready" + scheme.charAt(0).toUpperCase() + scheme.slice(1);
+      return bar.dataset[own] ? text(own) : text("ready");
+    };
 
     bar.hidden = false;
     // Phones and tablets have no key events worth the name: offer it on a computer instead.
@@ -493,7 +498,7 @@
       if (!trying) return;
       apply(ime.setScheme(scheme));
       ime.setContext(typed);
-      say(document.activeElement === box ? text("ready") : text("blur"));
+      say(document.activeElement === box ? readyText() : text("blur"));
     }
 
     function leave() {
@@ -520,7 +525,7 @@
     box.addEventListener("click", () => (trying ? focusBox() : enter()));
     bar.querySelector("[data-try-stop]").addEventListener("click", leave);
 
-    box.addEventListener("focus", () => trying && ime && say(text("ready")));
+    box.addEventListener("focus", () => trying && ime && say(readyText()));
     box.addEventListener("blur", () => trying && ime && say(text("blur")));
 
     box.addEventListener("keydown", (event) => {
@@ -579,7 +584,10 @@
       button.addEventListener("click", () => {
         scheme = button.dataset.scheme;
         for (const other of schemes) other.setAttribute("aria-checked", String(other === button));
-        if (ime && trying) apply(ime.setScheme(scheme));
+        if (ime && trying) {
+          apply(ime.setScheme(scheme));
+          say(readyText());
+        }
         focusBox();
       });
     }

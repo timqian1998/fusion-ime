@@ -47,6 +47,41 @@ final class KeyboardTests: XCTestCase {
         }
     }
 
+    func testMicrosoftShuangpinAddsSemicolonKeyForIng() throws {
+        let size = KeyboardLayout.fittingSize(width: 402, compactHeight: false)
+        for scheme in ["weiruan", "xiaohe", "quanpin"] {
+            let layout = KeyboardLayout(size: size, state: KeyState(), english: false, globe: false,
+                                        returnTitle: "", comma: "，", scheme: scheme)
+            let home = layout.keys.filter { $0.hit.minY == layout.keys.first { $0.key == .letter("a") }?.hit.minY }
+            guard scheme == "weiruan" else {
+                XCTAssertNil(layout.keys.first { $0.key == .letter(";") }, scheme)
+                XCTAssertEqual(home.count, 9, scheme)
+                continue
+            }
+            // Ten home-row keys as wide as the top row, ";" right of L reaching the edge.
+            XCTAssertEqual(home.map(\.label), ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"])
+            let q = try XCTUnwrap(layout.keys.first { $0.key == .letter("q") })
+            let semicolon = try XCTUnwrap(home.last)
+            XCTAssertEqual(semicolon.cap.width, q.cap.width, accuracy: 0.001)
+            XCTAssertEqual(semicolon.hit.maxX, layout.keyArea.maxX, accuracy: 0.001)
+            XCTAssertEqual(layout.frame(at: CGPoint(x: semicolon.cap.midX, y: semicolon.cap.midY))?.key, .letter(";"))
+        }
+    }
+
+    func testMicrosoftShuangpinSemicolonTypesIngWhileComposing() throws {
+        var settings = Settings()
+        settings.scheme = "weiruan"
+        let harness = Harness(dictionary: try dictionary(), settings: settings)
+        harness.type("m;tm")
+        XCTAssertEqual(harness.candidates.first?.text, "明天")
+        harness.press(.space)
+        XCTAssertEqual(harness.host.text, "明天")
+        // Outside a composition the same key still types punctuation.
+        harness.reset()
+        harness.press(.letter(";"))
+        XCTAssertEqual(harness.host.text, "；")
+    }
+
     func testPhoneFittingSizeKeepsCandidateBarAndRowsNearSystemHeight() throws {
         for (width, compact, keyHeight) in [(393.0, false, 215.0), (852, true, 160), (1024, false, 215)] {
             let size = KeyboardLayout.fittingSize(width: width, compactHeight: compact)

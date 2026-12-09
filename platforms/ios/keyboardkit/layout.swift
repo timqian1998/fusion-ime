@@ -79,7 +79,9 @@ public struct KeyboardLayout {
         case .letters:
             let shift = state.shift == .locked ? "⇪" : "⇧"
             frames = row(letters("qwertyuiop"), at: 0)
-            frames += row(letters("asdfghjkl"), at: 1)
+            // Microsoft Shuangpin types the ing final on ";", so its letters panel
+            // gets a tenth home-row key, as the system and Sogou keyboards do.
+            frames += row(letters(scheme == "weiruan" ? "asdfghjkl;" : "asdfghjkl"), at: 1)
             frames += row([(.shift, shift, 1.5)] + letters("zxcvbnm") + [(.backspace, "⌫", 1.5)], at: 2)
         case .numbers, .symbols:
             let numbers = state.panel == .numbers

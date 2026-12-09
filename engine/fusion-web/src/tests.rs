@@ -131,6 +131,19 @@ fn commit_scheme_change_and_in_memory_learning() {
         assert_eq!(type_keys(&mut trial, keys)["candidates"][0]["text"], "融合");
         assert_eq!(type_keys(&mut trial, " ")["commit"], "融合");
     }
+    // `rshe` is the same in both layouts, so also check keys only one of them reads this way:
+    // ing is K in Xiaohe and the semicolon in Microsoft; zero-initial a is aa and oa.
+    for (scheme, keys, composition) in [
+        (Scheme::Xiaohe, "mktm", "ming tian"),
+        (Scheme::Weiruan, "m;tm", "ming tian"),
+        (Scheme::Xiaohe, "aa", "a"),
+        (Scheme::Weiruan, "oa", "a"),
+        (Scheme::Weiruan, "lyse", "lv se"),
+    ] {
+        apply(&mut trial, Action::SetScheme { scheme });
+        assert_eq!(type_keys(&mut trial, keys)["composition"], composition);
+        apply(&mut trial, Action::Clear);
+    }
     assert!(!trial.engine.ranking_memory().learning_entries().is_empty());
     let mut fresh = Trial::new(pack.views(), Scheme::Quanpin);
     assert!(fresh.engine.ranking_memory().learning_entries().is_empty());

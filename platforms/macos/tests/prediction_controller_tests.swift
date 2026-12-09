@@ -596,6 +596,45 @@ final class PredictionControllerTests: XCTestCase {
         }
     }
 
+    func testMicrosoftShuangpinSemicolonComposesIng() throws {
+        // Microsoft shuangpin puts the final ing on ";" (m; = ming). The key
+        // reaches the session through the punctuation path, which must keep
+        // composing; when idle it is punctuation again.
+        try withController(realSchemes: true, predictionAfterCommit: false) { controller, host in
+            controller.makePanel = { CandidatePanel(visibleFrame: { _ in CGRect(x: 0, y: 0, width: 1024, height: 768) }) }
+            let runtime = try XCTUnwrap(InputMethodRuntime.shared)
+            var settings = runtime.settings
+            settings.scheme = "weiruan"
+            runtime.save(settings)
+            XCTAssertEqual(runtime.settings.scheme, "weiruan")
+            func compose(_ keys: String) throws -> Composition {
+                for character in keys {
+                    let code = character == ";" ? UInt16(kVK_ANSI_Semicolon) : 0
+                    XCTAssertTrue(try key(String(character), controller, host, keyCode: code), "\(keys): \(character)")
+                }
+                return try XCTUnwrap(controller.panel?.visibleComposition)
+            }
+            func commit() throws { XCTAssertTrue(try key(" ", controller, host, keyCode: UInt16(kVK_Space))) }
+
+            var composition = try compose("m;tm")
+            XCTAssertEqual(composition.remaining, "m;tm")
+            XCTAssertEqual(composition.candidates.first?.text, "明天")
+            try commit()
+            XCTAssertEqual(host.text, "明天")
+            composition = try compose("oa")
+            XCTAssertEqual(composition.candidates.first?.text, "啊")
+            try commit()
+            XCTAssertEqual(host.text, "明天啊")
+            composition = try compose("ly")
+            XCTAssertEqual(composition.candidates.first?.reading, "lv")
+            XCTAssertTrue(composition.candidates.contains { $0.text == "绿" })
+            XCTAssertTrue(try key("\u{1b}", controller, host, keyCode: UInt16(kVK_Escape)))
+            XCTAssertEqual(host.text, "明天啊")
+            XCTAssertTrue(try key(";", controller, host, keyCode: UInt16(kVK_ANSI_Semicolon)))
+            XCTAssertEqual(host.text, "明天啊；")
+        }
+    }
+
     func testControlPeriodSavesAlwaysFullwidth() throws {
         try withController { controller, host in
             let runtime = try XCTUnwrap(InputMethodRuntime.shared)
