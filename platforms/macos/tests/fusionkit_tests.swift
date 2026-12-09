@@ -148,7 +148,7 @@ final class FusionKitTests: XCTestCase {
         XCTAssertEqual(settings.punctuationRepeatMS, 600)
         settings.auxiliary = true
         settings.candidateSize = .extraLarge
-        settings.punctuation = .alwaysFullwidth
+        settings.punctuation = .followLanguage
         settings.japanese = false
         settings.english = false
         settings.autocorrect = false
@@ -163,7 +163,7 @@ final class FusionKitTests: XCTestCase {
         let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? NSDictionary)
         XCTAssertEqual(json["aux"] as? Bool, true)
         XCTAssertEqual(json["candidate_size"] as? String, "extra_large")
-        XCTAssertEqual(json["punctuation"] as? String, "always_fullwidth")
+        XCTAssertEqual(json["punctuation"] as? String, "follow_language")
         XCTAssertEqual(json["japanese"] as? Bool, false)
         XCTAssertEqual(json["english"] as? Bool, false)
         XCTAssertEqual(json["autocorrect"] as? Bool, false)
@@ -196,6 +196,12 @@ final class FusionKitTests: XCTestCase {
         json = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? NSDictionary)
         XCTAssertEqual(json["punctuation"] as? String, "always_fullwidth")
         XCTAssertEqual(PunctuationMode.allCases.map(\.title), ["跟着语言", "总是全角"])
+        // User 2026-12-10: files without the field default to always fullwidth;
+        // an explicit follow_language stays.
+        try Data(#"{"scheme":"xiaohe"}"#.utf8).write(to: url)
+        XCTAssertEqual(try file.load().punctuation, .alwaysFullwidth)
+        try Data(#"{"punctuation":"follow_language"}"#.utf8).write(to: url)
+        XCTAssertEqual(try file.load().punctuation, .followLanguage)
         try Data(#"{"punctuation":"sometimes"}"#.utf8).write(to: url)
         XCTAssertThrowsError(try file.load())
     }
@@ -308,14 +314,19 @@ final class FusionKitTests: XCTestCase {
         XCTAssertEqual(try session.key(Key(.enter)).commit, "Xnhe")
         let context = InputContext(before: "你好")
         XCTAssertEqual(try session.key(Key(character: ","), context: context).commit, "，")
-        // T64: Ctrl+. toggles between following the language and always fullwidth.
-        XCTAssertEqual(try session.key(Key(character: ".", modifiers: .control)).punctuation, .alwaysFullwidth)
+        // Always fullwidth is the default (2026-12-10); Ctrl+. toggles it with
+        // following the language (T64).
+        XCTAssertEqual(try session.key(Key(character: "a")).punctuation, .alwaysFullwidth)
+        try session.clear()
         XCTAssertEqual(try session.key(Key(character: ","), context: InputContext(before: "hello")).commit, "，")
         XCTAssertFalse(try session.key(Key(character: ","), context: InputContext(before: "3")).handled)
-        XCTAssertEqual(try session.key(Key(character: ".", modifiers: [.control, .repeating])).punctuation, .alwaysFullwidth)
         XCTAssertEqual(try session.key(Key(character: ".", modifiers: .control)).punctuation, .followLanguage)
-        XCTAssertEqual(try Engine(settings: { var settings = Settings(); settings.punctuation = .alwaysFullwidth
-            return settings }()).makeSession().key(Key(character: "a")).punctuation, .alwaysFullwidth)
+        XCTAssertEqual(try session.key(Key(character: ".", modifiers: [.control, .repeating])).punctuation, .followLanguage)
+        XCTAssertEqual(try session.key(Key(character: ".", modifiers: .control)).punctuation, .alwaysFullwidth)
+        var followLanguage = Settings()
+        followLanguage.punctuation = .followLanguage
+        XCTAssertEqual(try Engine(settings: followLanguage).makeSession().key(Key(character: "a")).punctuation,
+                       .followLanguage)
     }
 
     func testPanelPlacementFollowsLayoutWidthHoldsAnchorAndFitsSecondaryDisplay() {

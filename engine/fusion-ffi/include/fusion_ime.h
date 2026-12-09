@@ -477,7 +477,7 @@ typedef struct {
  * wrong-type tokens (including repeated destruction) return INVALID_HANDLE.
  * Serialize session calls with one another and with calls on their engine.
  *
- * Text views are borrowed until the next key, mode change, select, clear,
+ * Text views are borrowed until the next key, mode change, select, clear, prediction publication,
  * refresh or destroy call on that session. Candidate reads can be repeated during this
  * lifetime. Copy bytes before retaining them or passing them to a mutating
  * call on the same session. The caller owns the output structs.
@@ -488,6 +488,14 @@ typedef struct {
  * ordinary composition to enable feedback as selections complete.
  */
 fusion_ime_status fusion_ime_session_create(fusion_ime_engine engine, fusion_ime_session *out);
+/* Opt-in staged commits. For each nonempty edit, accept it once after applying
+ * the text to the host, before sending the next event. Acceptance records learning
+ * and writes 1 if a prediction query is pending. Publish that query only if the
+ * document and caret are unchanged. A subsequent session edit cancels the pending
+ * query. The published view is for candidates only, with no new host edit. */
+fusion_ime_status fusion_ime_session_create_staged(fusion_ime_engine engine, fusion_ime_session *out);
+fusion_ime_status fusion_ime_session_accept_commit(fusion_ime_session session, uint8_t *out);
+fusion_ime_status fusion_ime_session_publish_prediction(fusion_ime_session session, fusion_ime_session_view *out);
 fusion_ime_status fusion_ime_session_destroy(fusion_ime_session session);
 fusion_ime_status fusion_ime_session_key(fusion_ime_session session, fusion_ime_key_event event, fusion_ime_utf8 before, uint32_t flags, fusion_ime_session_view *out);
 /* ABI 7. Pass TRACK to start a punctuation cycle. Pass CONTINUE only after

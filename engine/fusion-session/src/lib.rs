@@ -146,6 +146,8 @@ pub struct Session {
     selected: String,
     current: CandidatePage,
     prediction: Option<PredictionOrigin>,
+    staged_commit: bool,
+    pending_prediction: Option<Language>,
     forced: Option<Language>,
     commit: String,
     punctuation: punctuation::State,
@@ -163,6 +165,14 @@ pub struct Session {
 }
 
 impl Session {
+    /// Stage feedback until the host accepts the edit, then allow prediction on a later frame.
+    pub fn with_staged_commits() -> Self {
+        Self {
+            staged_commit: true,
+            ..Self::default()
+        }
+    }
+
     pub fn candidates(&self) -> &[Candidate] {
         self.current.entries.as_deref().map_or(&[], Vec::as_slice)
     }
@@ -217,6 +227,7 @@ impl Session {
         self.commit_history.clear();
         self.consecutive_commit = false;
         self.dismiss_prediction();
+        self.pending_prediction = None;
     }
 
     /// Check whether an event may need host processing. Plain idle punctuation needs
@@ -286,6 +297,7 @@ impl Session {
         engine.clear_composition_cache();
         *self = Self {
             english_mode: self.english_mode,
+            staged_commit: self.staged_commit,
             memory_status_revision: self.memory_status_revision.clone(),
             ..Self::default()
         };
@@ -339,7 +351,9 @@ impl Session {
         repeat: PunctuationRepeat,
     ) -> View<'_> {
         let handled = self.prepare_key(engine, key, modifiers, context, repeat);
-        self.learn(engine);
+        if !self.staged_commit {
+            self.learn(engine);
+        }
         self.view(engine, handled)
     }
 
@@ -431,8 +445,32 @@ impl Session {
         if !self.prepare_select(engine, index, context) {
             return None;
         }
-        self.learn(engine);
+        if !self.staged_commit {
+            self.learn(engine);
+        }
         Some(self.view(engine, true))
+    }
+
+    pub fn accept_commit(&mut self, engine: &mut Engine<'_>) -> bool {
+        if !self.staged_commit || self.commit.is_empty() {
+            return false;
+        }
+        self.learn(engine);
+        self.pending_prediction.is_some()
+    }
+
+    pub fn publish_prediction(&mut self, engine: &Engine<'_>) -> View<'_> {
+        if self.learning.is_none()
+            && let Some(language) = self.pending_prediction.take()
+        {
+            self.query_prediction(engine, language, true);
+        }
+        View {
+            commit: "",
+            delete_before: 0,
+            punctuation_suffix: None,
+            ..self.view(engine, false)
+        }
     }
 
     /// Compute a mouse selection. Call learn only after a successful host insertion.
@@ -498,6 +536,7 @@ impl Session {
 
     fn begin_event(&mut self) {
         self.commit.clear();
+        self.pending_prediction = None;
         self.delete_before = 0;
         if self.learning.take().is_some() {
             // The host did not confirm the previous edit.
@@ -798,6 +837,14 @@ impl Session {
     }
 
     fn start_prediction(&mut self, engine: &Engine<'_>, language: Language, allow_learning: bool) {
+        if self.staged_commit {
+            self.pending_prediction = allow_learning.then_some(language);
+        } else {
+            self.query_prediction(engine, language, allow_learning);
+        }
+    }
+
+    fn query_prediction(&mut self, engine: &Engine<'_>, language: Language, allow_learning: bool) {
         let committed = self.commit.trim_start();
         let entries = engine.predict(PredictionOrigin::query(committed, language, allow_learning));
         if entries.is_empty() {

@@ -1,0 +1,30 @@
+融合输入法宣传片 fusion-ime-promo.mp4：素材来源与许可
+====================================================
+
+配音      由 ElevenLabs 文字转语音生成。
+字体      Noto Sans SC、Noto Sans JP，SIL Open Font License 1.1
+          https://openfontlicense.org
+乐器采样  Versilian Community Sample Library（VCSL：马林巴、颤音琴、钢片琴）、
+          FreePats（电贝斯），CC0。
+鼓采样    「MuldjordKit」，作者 Lars Muldjord（https://drumgizmo.org/），使用 FreePats 版，
+          许可 CC BY 4.0（https://creativecommons.org/licenses/by/4.0/deed.zh-hans）。
+          在配乐里经过剪辑和混音。
+音效      用代码合成。
+
+画面里的每一组候选，都是融合输入法引擎的真实输出。
+
+
+Fusion IME promo film (fusion-ime-promo.mp4): credits and licences
+==================================================================
+
+Voice              Generated with ElevenLabs text to speech.
+Fonts              Noto Sans SC and Noto Sans JP, SIL Open Font License 1.1
+                   https://openfontlicense.org
+Instrument samples Versilian Community Sample Library (VCSL: marimba, vibraphone,
+                   glockenspiel) and FreePats (electric bass), CC0.
+Drums              "MuldjordKit" by Lars Muldjord (https://drumgizmo.org/), FreePats version,
+                   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+                   Edited and mixed in the score.
+Sound effects      Synthesised in code.
+
+Every candidate list on screen is real output of the Fusion IME engine.

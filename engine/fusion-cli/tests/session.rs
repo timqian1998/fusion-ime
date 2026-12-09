@@ -1121,6 +1121,35 @@ fn committed_words_offer_one_page_in_their_language() {
 }
 
 #[test]
+fn staged_commit_records_learning_once_and_drops_prediction_on_the_next_key() {
+    let mut input = Typist::new(prediction_settings());
+    input.session = Session::with_staged_commits();
+    let edit = commit_word(&mut input, "women", "我们");
+    assert_eq!(edit.commit, "我们");
+    assert!(edit.candidates.is_empty());
+    assert!(input.engine.ranking_memory().learning_entries().is_empty());
+    assert!(input.session.accept_commit(&mut input.engine));
+    let learned = input.engine.ranking_memory().learning_entries();
+    assert_eq!(learned.len(), 1);
+    assert!(input.session.accept_commit(&mut input.engine));
+    let repeated = input.engine.ranking_memory().learning_entries();
+    assert_eq!(repeated.len(), 1);
+    assert_eq!(repeated[0].count, learned[0].count);
+
+    let view = input.session.publish_prediction(&input.engine);
+    assert!(view.predicting && view.candidates.iter().any(|item| item.text == "的"));
+
+    input.session.clear(&input.engine);
+    let edit = commit_word(&mut input, "women", "我们");
+    assert!(!edit.predicting);
+    assert!(input.session.accept_commit(&mut input.engine));
+    input.key(Key::Character('n'), Some("我们"));
+    let view = input.session.publish_prediction(&input.engine);
+    assert_eq!(view.remaining, "n");
+    assert!(!view.predicting);
+}
+
+#[test]
 fn split_selection_predicts_once_complete_and_number_keys_chain_and_learn() {
     use fusion_core::prediction::PredictionQuery;
 

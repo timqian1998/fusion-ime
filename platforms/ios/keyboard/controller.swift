@@ -68,12 +68,51 @@ final class KeyboardController: UIInputViewController {
     private var panelIdle: Timer?
     private var readingUpdate: Timer?
     private var readingKey: Int?
+    private var commitSamples: [Double] = []
+    private var drawingCommit = false
+    private var commitBarTime: TimeInterval?
+    private var predictionFrame: CADisplayLink?
+    private var pendingCommit: CommitSample?
+
+    private enum CommitMethod: String {
+        case space, candidate, digit, punctuation, enter
+
+        init?(_ key: KeyboardKey) {
+            switch key {
+            case .space: self = .space
+            case .digit: self = .digit
+            case .comma, .symbol: self = .punctuation
+            case .letter(let scalar) where Key(character: scalar).isPunctuation: self = .punctuation
+            case .enter: self = .enter
+            default: return nil
+            }
+        }
+    }
+
+    private struct CommitEvent {
+        let method: CommitMethod
+        let started: TimeInterval
+    }
+
+    private struct CommitSample {
+        let event: CommitEvent
+        let hostAt: TimeInterval
+        let insertAt: TimeInterval?
+        let engine: TimeInterval
+        let learning: TimeInterval
+        let insert: TimeInterval
+        let mark: TimeInterval
+        var prediction: TimeInterval = 0
+        var predictionDrawnAt: TimeInterval?
+        var barTime: TimeInterval?
+    }
 
     deinit {
         typingIdle?.invalidate()
         maintenance?.invalidate()
         panelIdle?.invalidate()
         readingUpdate?.invalidate()
+        predictionFrame?.invalidate()
         os_log("Keyboard controller deinit instance=%{public}@", log: keyboardLog, type: .default, instance)
     }
 
@@ -102,7 +141,7 @@ final class KeyboardController: UIInputViewController {
             self?.tap(key, at: time, repeating: repeating, heldShift: heldShift)
         }
         surface.onBar = { [weak self] in self?.bar($0) }
-        surface.onCandidate = { [weak self] in self?.selectCandidate($0) }
+        surface.onCandidate = { [weak self] in self?.selectCandidate($0, at: $1) }
         surface.onMoreCandidates = { [weak self] in self?.loadMoreCandidates() }
         surface.onFrameDrawn = { [weak self] in
             self?.frameDidDraw($0, drawn: $1, rebuilt: $2, barDrawnAt: $3, barTime: $4)
@@ -194,6 +233,7 @@ final class KeyboardController: UIInputViewController {
         pendingKeys.removeAll()
         logKeySamples()
         keySamples.removeAll()
+        logCommitSamples()
         logFootprint("before-hidden")
         surface.suspendDrawing()
         logFootprint("hidden-cleared")
@@ -267,6 +307,7 @@ final class KeyboardController: UIInputViewController {
 
     private func tap(_ key: KeyboardKey, at time: TimeInterval, repeating: Bool, heldShift: Bool) {
         guard visible else { return }
+        cancelPrediction()
         let started = ProcessInfo.processInfo.systemUptime
         let first = !reportedFirstPress
         reportedFirstPress = true
@@ -274,13 +315,17 @@ final class KeyboardController: UIInputViewController {
         let action = state.tap(key, at: time, repeating: repeating, heldShift: heldShift)
         keyNumber += 1
         pendingKeys.append(KeyDraw(number: keyNumber, started: started, first: first, measured: action != nil))
-        if let action { send(action, keyNumber: keyNumber) }
+        if let action {
+            let commit = CommitMethod(key).map { CommitEvent(method: $0, started: time) }
+            send(action, keyNumber: keyNumber, commit: commit)
+        }
         else { render() }
         if reportedTypingFootprint { scheduleTypingIdle() }
     }
 
     private func bar(_ action: BarAction) {
         guard visible else { return }
+        cancelPrediction()
         checkHostChange()
         guard let typing = input.typing, let proxy = connectedProxy else { return }
         switch action {
@@ -331,18 +376,20 @@ final class KeyboardController: UIInputViewController {
         render()
     }
 
-    private func selectCandidate(_ index: Int) {
-        if overlay == .keys { send(.select(index)); return }
+    private func selectCandidate(_ index: Int, at time: TimeInterval) {
+        let commit = CommitEvent(method: .candidate, started: time)
+        if overlay == .keys { send(.select(index), commit: commit); return }
+        cancelPrediction()
         checkHostChange()
         guard overlay == .candidates, let typing = input.typing, let proxy = connectedProxy else { return }
         var item = index
         for page in expandedPages {
             if page.candidates.indices.contains(item) {
-                withHost(proxy) { host in
+                let host = withHost(proxy, measureCommit: true) { host in
                     if typing.goToPage(page.page.index, host: host),
                        let candidates = typing.composition?.candidates, candidates.indices.contains(item),
                        candidates[item] == page.candidates[item] {
-                        input.send(.select(item), to: host)
+                        input.send(.select(item), to: host, deferPrediction: true)
                     }
                     if host.edited, typing.composition?.commit.isEmpty == false {
                         closeCandidates()
@@ -351,7 +398,7 @@ final class KeyboardController: UIInputViewController {
                         resetCandidatePages(typing.composition)
                     }
                 }
-                render()
+                renderAfterInput(commit: commit, host: host)
                 scheduleMaintenance()
                 return
             }
@@ -359,21 +406,79 @@ final class KeyboardController: UIInputViewController {
         }
     }
 
-    private func send(_ action: InputAction, keyNumber: Int? = nil) {
+    private func send(_ action: InputAction, keyNumber: Int? = nil, commit: CommitEvent? = nil) {
         guard visible, Self.sharedTyping.owns(input) else { return }
         checkHostChange()
+        var host: ProxyHost?
         if let proxy = connectedProxy {
-            withHost(proxy, keyNumber: keyNumber) { input.send(action, to: $0, deferReading: keyNumber != nil) }
+            host = withHost(proxy, keyNumber: keyNumber, measureCommit: commit != nil) {
+                input.send(action, to: $0, deferReading: keyNumber != nil, deferPrediction: true)
+            }
             if let keyNumber, let index = pendingKeys.indices.last, pendingKeys[index].number == keyNumber {
                 pendingKeys[index].engineTime = input.typing?.lastEngineKeyTime
             }
         } else if input.typing == nil {
             input.send(action, to: ProxyHost(nil))
         }
-        render()
+        renderAfterInput(commit: commit, host: host)
         if input.typing?.hasPendingReading != true { cancelReadingUpdate() }
         else if let keyNumber { scheduleReadingUpdate(keyNumber: keyNumber) }
         scheduleMaintenance()
+    }
+
+    private func renderAfterInput(commit: CommitEvent?, host: ProxyHost?) {
+        guard let commit, let typing = input.typing, typing.didCommit,
+              let host, let hostAt = host.commitReturnedAt else { render(); return }
+        var sample = CommitSample(event: commit, hostAt: hostAt, insertAt: host.insertReturnedAt,
+                                  engine: typing.lastEngineKeyTime ?? 0, learning: typing.lastLearningTime,
+                                  insert: host.insertTime, mark: host.markTime + host.unmarkTime)
+        sample.barTime = drawCommitBar()
+        if typing.hasPendingPrediction {
+            pendingCommit = sample
+            let target = PredictionFrameTarget(self)
+            let link = CADisplayLink(target: target, selector: #selector(PredictionFrameTarget.tick(_:)))
+            predictionFrame = link
+            link.add(to: .main, forMode: .common)
+        } else {
+            logCommit(sample, prediction: "none")
+        }
+    }
+
+    private func drawCommitBar() -> TimeInterval? {
+        commitBarTime = nil
+        drawingCommit = true
+        render()
+        drawingCommit = false
+        return commitBarTime
+    }
+
+    fileprivate func publishPrediction(on frame: CADisplayLink) {
+        guard predictionFrame === frame else { return }
+        frame.invalidate()
+        predictionFrame = nil
+        checkHostChange()
+        guard var sample = pendingCommit, let typing = input.typing, connectedProxy != nil else {
+            cancelPrediction()
+            return
+        }
+        pendingCommit = nil
+        sample.prediction = typing.publishPendingPrediction() ?? 0
+        let available = typing.composition?.isPredicting == true
+        if available, let duration = drawCommitBar() {
+            sample.barTime = (sample.barTime ?? 0) + duration
+            sample.predictionDrawnAt = ProcessInfo.processInfo.systemUptime
+        }
+        logCommit(sample, prediction: available ? "available" : "empty")
+    }
+
+    private func cancelPrediction() {
+        predictionFrame?.invalidate()
+        predictionFrame = nil
+        input.typing?.discardPendingPrediction()
+        if let sample = pendingCommit {
+            pendingCommit = nil
+            logCommit(sample, prediction: "cancelled")
+        }
     }
 
     private func scheduleReadingUpdate(keyNumber: Int) {
@@ -411,12 +516,13 @@ final class KeyboardController: UIInputViewController {
         }
     }
 
+    @discardableResult
     private func withHost(_ proxy: UITextDocumentProxy, keyNumber: Int? = nil, coalesced: Bool = false,
-                          _ body: (ProxyHost) -> Void) {
+                          measureCommit: Bool = false, _ body: (ProxyHost) -> Void) -> ProxyHost {
         let before = documentPosition(proxy)
         let uptime = ProcessInfo.processInfo.systemUptime
         let initial = pendingEdit(at: uptime) ?? before
-        let host = ProxyHost(proxy, expected: initial, markedStart: markedStart)
+        let host = ProxyHost(proxy, expected: initial, markedStart: markedStart, measureCommit: measureCommit)
         applyingHostEdits = true
         body(host)
         applyingHostEdits = false
@@ -441,6 +547,7 @@ final class KeyboardController: UIInputViewController {
         } else {
             remember(proxy, at: before)
         }
+        return host
     }
 
     private func pendingEdit(at time: TimeInterval) -> DocumentPosition? {
@@ -550,6 +657,7 @@ final class KeyboardController: UIInputViewController {
     }
 
     private func finishForHostChange(_ proxy: UITextDocumentProxy?, preservingPendingReading: Bool = false) {
+        cancelPrediction()
         cancelReadingUpdate()
         expectedEdit = nil
         if let proxy, let current = connectedProxy, proxy === current {
@@ -614,6 +722,7 @@ final class KeyboardController: UIInputViewController {
                               rebuilt: KeyboardView.Regions, barDrawnAt: TimeInterval, barTime: TimeInterval) {
         guard visible else { return }
         let now = ProcessInfo.processInfo.systemUptime
+        if drawingCommit { commitBarTime = barTime }
         let previous = lastDrawnFrame
         lastDrawnFrame = frame
         if rebuilt.contains([.area, .bar]) {
@@ -713,6 +822,31 @@ final class KeyboardController: UIInputViewController {
         keySamples.removeAll(keepingCapacity: true)
     }
 
+    private func logCommit(_ sample: CommitSample, prediction: String) {
+        let elapsed = max(0, sample.hostAt - sample.event.started) * 1000
+        let toInsert = sample.insertAt.map { max(0, $0 - sample.event.started) * 1000 } ?? -1
+        let toPrediction = sample.predictionDrawnAt.map { max(0, $0 - sample.event.started) * 1000 } ?? -1
+        let slow = elapsed > 16 || sample.learning > 0.016 || sample.prediction > 0.016
+            || (sample.barTime ?? 0) > 0.016
+        os_log("Keyboard %{public}@ method=%{public}@ event_to_host_ms=%{public}.3f event_to_insert_ms=%{public}.3f engine_ms=%{public}.3f learning_ms=%{public}.3f insert_ms=%{public}.3f marked_ms=%{public}.3f prediction_ms=%{public}.3f candidate_draw_ms=%{public}.3f prediction_ready_ms=%{public}.3f prediction=%{public}@ instance=%{public}@",
+               log: keyboardLog, type: slow ? .default : .info, slow ? "slow commit" : "commit",
+               sample.event.method.rawValue, elapsed, toInsert, sample.engine * 1000, sample.learning * 1000,
+               sample.insert * 1000, sample.mark * 1000, sample.prediction * 1000,
+               sample.barTime.map { $0 * 1000 } ?? -1, toPrediction, prediction, instance)
+        commitSamples.append(elapsed)
+        if commitSamples.count == 32 { logCommitSamples() }
+    }
+
+    private func logCommitSamples() {
+        guard !commitSamples.isEmpty else { return }
+        commitSamples.sort()
+        let count = commitSamples.count
+        os_log("Keyboard commit event_to_host_ms p50=%{public}.3f p95=%{public}.3f max=%{public}.3f n=%{public}d instance=%{public}@",
+               log: keyboardLog, type: .default, commitSamples[(count - 1) / 2],
+               commitSamples[Int(ceil(Double(count) * 0.95)) - 1], commitSamples[count - 1], count, instance)
+        commitSamples.removeAll(keepingCapacity: true)
+    }
+
     private func sampleAfterDrawing(_ event: String) {
         let number = appearanceNumber
         guard let frame = lastDrawnFrame else { return }
@@ -746,6 +880,18 @@ final class KeyboardController: UIInputViewController {
     }
 }
 
+@MainActor
+private final class PredictionFrameTarget: NSObject {
+    weak var controller: KeyboardController?
+
+    init(_ controller: KeyboardController) { self.controller = controller }
+
+    @objc func tick(_ frame: CADisplayLink) {
+        if let controller { controller.publishPrediction(on: frame) }
+        else { frame.invalidate() }
+    }
+}
+
 private final class ProxyHost: InputHost {
     let proxy: UITextDocumentProxy?
     private(set) var expected: DocumentPosition?
@@ -753,11 +899,18 @@ private final class ProxyHost: InputHost {
     private(set) var markedStart: DocumentPosition?
     private(set) var markTime: TimeInterval = 0
     private(set) var markCalls = 0
+    private(set) var insertTime: TimeInterval = 0
+    private(set) var unmarkTime: TimeInterval = 0
+    private(set) var insertReturnedAt: TimeInterval?
+    private(set) var commitReturnedAt: TimeInterval?
+    private let measureCommit: Bool
 
-    init(_ proxy: UITextDocumentProxy?, expected: DocumentPosition? = nil, markedStart: DocumentPosition? = nil) {
+    init(_ proxy: UITextDocumentProxy?, expected: DocumentPosition? = nil, markedStart: DocumentPosition? = nil,
+         measureCommit: Bool = false) {
         self.proxy = proxy
         self.expected = expected
         self.markedStart = markedStart
+        self.measureCommit = measureCommit
     }
 
     var beforeInput: String? {
@@ -775,7 +928,17 @@ private final class ProxyHost: InputHost {
     func insertText(_ text: String) {
         expected = expected?.inserting(text)
         edited = true
-        proxy?.insertText(text)
+        guard let proxy else { return }
+        if measureCommit {
+            let started = ProcessInfo.processInfo.systemUptime
+            proxy.insertText(text)
+            let finished = ProcessInfo.processInfo.systemUptime
+            insertTime += finished - started
+            insertReturnedAt = finished
+            commitReturnedAt = finished
+        } else {
+            proxy.insertText(text)
+        }
     }
 
     func setMarkedText(_ text: String, selectedRange: NSRange) {
@@ -792,7 +955,16 @@ private final class ProxyHost: InputHost {
     func unmarkText() {
         markedStart = nil
         edited = true
-        proxy?.unmarkText()
+        guard let proxy else { return }
+        if measureCommit {
+            let started = ProcessInfo.processInfo.systemUptime
+            proxy.unmarkText()
+            let finished = ProcessInfo.processInfo.systemUptime
+            unmarkTime += finished - started
+            commitReturnedAt = finished
+        } else {
+            proxy.unmarkText()
+        }
     }
 
     func deleteBackward() {

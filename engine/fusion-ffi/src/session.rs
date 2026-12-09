@@ -141,17 +141,59 @@ unsafe fn context<'a>(before: Utf8, flags: u32) -> Result<Context<'a>, Status> {
 /// The caller supplies a writable token slot.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn fusion_ime_session_create(engine: u64, out: *mut u64) -> Status {
+    // SAFETY: The caller supplies the writable token slot.
+    unsafe { create_session(engine, Session::default(), out) }
+}
+
+/// # Safety
+/// The caller supplies a writable token slot.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fusion_ime_session_create_staged(engine: u64, out: *mut u64) -> Status {
+    // SAFETY: The caller supplies the writable token slot.
+    unsafe { create_session(engine, Session::with_staged_commits(), out) }
+}
+
+unsafe fn create_session(engine: u64, session: Session, out: *mut u64) -> Status {
     guard(|| unsafe {
         output(out, || {
             with_engine(engine, |state| {
                 let count = state.sessions.checked_add(1).ok_or(Status::InternalError)?;
                 let session = SESSIONS.insert(Arc::new(Mutex::new(SessionState {
                     engine,
-                    session: Session::default(),
+                    session,
                     memory_status_revision: 0,
                 })))?;
                 state.sessions = count;
                 Ok(session)
+            })
+        })
+    })
+}
+
+/// # Safety
+/// The caller supplies a writable output slot.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fusion_ime_session_accept_commit(session: u64, out: *mut u8) -> Status {
+    guard(|| unsafe {
+        output(out, || {
+            with_session(session, |session, engine| {
+                Ok(u8::from(session.accept_commit(engine)))
+            })
+        })
+    })
+}
+
+/// # Safety
+/// The caller supplies a writable output slot and follows the view lifetime in fusion_ime.h.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fusion_ime_session_publish_prediction(
+    session: u64,
+    out: *mut SessionView,
+) -> Status {
+    guard(|| unsafe {
+        output(out, || {
+            with_session(session, |session, engine| {
+                Ok(session.publish_prediction(engine).into())
             })
         })
     })

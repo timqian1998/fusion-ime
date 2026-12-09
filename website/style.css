@@ -859,12 +859,9 @@ button.text-link {
   line-height: 1.7;
 }
 
-.film-note p + p {
-  margin-top: 4px;
-}
-
 .film-note a {
   color: var(--ink-2);
+  white-space: nowrap;
 }
 
 /* Sections */

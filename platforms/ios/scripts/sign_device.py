@@ -83,13 +83,14 @@ def select_profile(profiles, bundle_id, team, udid, now):
         if profile.app_identifier.split(".", 1)[1] == bundle_id
         and profile.team == team
         and profile.created <= now < profile.expires
-        and udid.casefold() in profile.devices
+        and (udid is None or udid.casefold() in profile.devices)
     )
     result = max(matches, key=lambda profile: (profile.created, profile.expires), default=None)
     if result is None:
         raise ValueError(
-            f"No matching development profile for {bundle_id} (team, expiry, App Group, and device UDID). "
-            "Run the provisioning project build in platforms/ios/README.md first and check the target UDID."
+            f"No matching development profile for {bundle_id} (team, expiry, App Group"
+            f"{', and device UDID' if udid is not None else ''}). "
+            "See the provisioning project steps in platforms/ios/README.md."
         )
     return result
 
@@ -123,7 +124,7 @@ def local_profiles():
                     continue
 
 
-def sign(app, team, udid):
+def sign(app, team, udid=None):
     keyboard_path = Path("PlugIns/FusionKeyboard.appex")
     bundles = (("app", app), ("keyboard", app / keyboard_path))
     bundle_ids = {}

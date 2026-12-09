@@ -112,6 +112,10 @@ final class PredictionControllerTests: XCTestCase {
             controller.secureInputEnabled = { false }
             controller.makePanel = { CandidatePanel(visibleFrame: { _ in CGRect(x: 0, y: 0, width: 1024, height: 768) }) }
             let runtime = try XCTUnwrap(InputMethodRuntime.shared)
+            // English passthrough of <> is the follow-language behaviour.
+            var followLanguage = runtime.settings
+            followLanguage.punctuation = .followLanguage
+            runtime.save(followLanguage)
             func bracket(_ characters: String, in host: RecordingClient) throws -> Bool {
                 try key(characters, controller, host, modifiers: .shift,
                         keyCode: UInt16(characters == "<" ? kVK_ANSI_Comma : kVK_ANSI_Period))
@@ -635,15 +639,15 @@ final class PredictionControllerTests: XCTestCase {
         }
     }
 
-    func testControlPeriodSavesAlwaysFullwidth() throws {
+    func testControlPeriodTogglesAndSavesPunctuation() throws {
         try withController { controller, host in
             let runtime = try XCTUnwrap(InputMethodRuntime.shared)
-            XCTAssertEqual(runtime.settings.punctuation, .followLanguage)
-            _ = try key(".", controller, host, modifiers: .control, keyCode: UInt16(kVK_ANSI_Period))
             XCTAssertEqual(runtime.settings.punctuation, .alwaysFullwidth)
-            XCTAssertEqual(try runtime.file.load().punctuation, .alwaysFullwidth)
             _ = try key(".", controller, host, modifiers: .control, keyCode: UInt16(kVK_ANSI_Period))
+            XCTAssertEqual(runtime.settings.punctuation, .followLanguage)
             XCTAssertEqual(try runtime.file.load().punctuation, .followLanguage)
+            _ = try key(".", controller, host, modifiers: .control, keyCode: UInt16(kVK_ANSI_Period))
+            XCTAssertEqual(try runtime.file.load().punctuation, .alwaysFullwidth)
         }
     }
 

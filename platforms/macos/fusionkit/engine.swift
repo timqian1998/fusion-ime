@@ -155,7 +155,11 @@ public final class Engine {
     }
 
     public func makeSession(afterEvent: ((Session) -> Void)? = nil) throws -> Session {
-        try Session(engine: self, afterEvent: afterEvent)
+        try Session(engine: self, stagedCommits: false, afterEvent: afterEvent)
+    }
+
+    public func makeStagedCommitSession() throws -> Session {
+        try Session(engine: self, stagedCommits: true, afterEvent: nil)
     }
 
     fileprivate func commitsPunctuation(_ scalar: Unicode.Scalar, keys: String) throws -> Bool {
@@ -190,15 +194,27 @@ public final class Session {
     private let afterEvent: ((Session) -> Void)?
     public private(set) var englishMode = false
 
-    fileprivate init(engine: Engine, afterEvent: ((Session) -> Void)?) throws {
+    fileprivate init(engine: Engine, stagedCommits: Bool, afterEvent: ((Session) -> Void)?) throws {
         var handle: fusion_ime_session = 0
-        try check(fusion_ime_session_create(engine.handle, &handle))
+        try check(stagedCommits ? fusion_ime_session_create_staged(engine.handle, &handle)
+                  : fusion_ime_session_create(engine.handle, &handle))
         self.engine = engine
         self.handle = handle
         self.afterEvent = afterEvent
     }
 
     deinit { _ = fusion_ime_session_destroy(handle) }
+
+    /// Record feedback after insertion. Returns whether there is a prediction to publish.
+    public func acceptCommit() throws -> Bool {
+        var pending: UInt8 = 0
+        try check(fusion_ime_session_accept_commit(handle, &pending))
+        return pending != 0
+    }
+
+    public func publishPrediction() throws -> Composition {
+        try snapshot { try check(fusion_ime_session_publish_prediction(handle, $0)) }
+    }
 
     public func key(_ key: Key, context: InputContext = InputContext()) throws -> Composition {
         try snapshot { view in

@@ -1,4 +1,5 @@
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 import os.log
 import FusionKit
 import KeyboardKit
@@ -38,7 +39,7 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
 
     var onKey: ((KeyboardKey, TimeInterval, Bool, Bool) -> Void)?
     var onBar: ((BarAction) -> Void)?
-    var onCandidate: ((Int) -> Void)?
+    var onCandidate: ((Int, TimeInterval) -> Void)?
     var onMoreCandidates: (() -> Void)?
     var onFrameDrawn: ((Frame, Regions, Regions, TimeInterval, TimeInterval) -> Void)?
     let globeButton = UIButton(type: .custom)
@@ -361,7 +362,7 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
         scroll.layer.insertSublayer(content, at: 0)
         scroll.delegate = self
         let action = panel ? #selector(tapPanel(_:)) : #selector(tapStrip(_:))
-        scroll.addGestureRecognizer(UITapGestureRecognizer(target: self, action: action))
+        scroll.addGestureRecognizer(CandidateTap(target: self, action: action))
         insertSubview(scroll, belowSubview: globeButton)
         return scroll
     }
@@ -411,16 +412,16 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
         if scrollView === panelScroll { requestMoreIfNeeded() }
     }
 
-    @objc private func tapStrip(_ gesture: UITapGestureRecognizer) {
+    @objc private func tapStrip(_ gesture: CandidateTap) {
         guard let stripScroll else { return }
         let point = gesture.location(in: stripScroll)
-        if let cell = strip?.cells.first(where: { $0.frame.contains(point) }) { onCandidate?(cell.index) }
+        if let cell = strip?.cells.first(where: { $0.frame.contains(point) }) { onCandidate?(cell.index, gesture.endedAt) }
     }
 
-    @objc private func tapPanel(_ gesture: UITapGestureRecognizer) {
+    @objc private func tapPanel(_ gesture: CandidateTap) {
         guard let panelScroll else { return }
         let point = gesture.location(in: panelScroll)
-        if let cell = grid?.cells.first(where: { $0.frame.contains(point) }) { onCandidate?(cell.index) }
+        if let cell = grid?.cells.first(where: { $0.frame.contains(point) }) { onCandidate?(cell.index, gesture.endedAt) }
     }
 
     // A punctuation menu floats above the scrollers and can receive the next tap.
@@ -534,5 +535,14 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
         layers.updatePopup(pressed: pressed, layout: layout, choices: alternatives, selected: alternative, shift: keyState.shift, theme: theme)
         popupStyle = next
         return true
+    }
+}
+
+private final class CandidateTap: UITapGestureRecognizer {
+    private(set) var endedAt: TimeInterval = 0
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        endedAt = touches.max(by: { $0.timestamp < $1.timestamp })?.timestamp ?? event.timestamp
+        super.touchesEnded(touches, with: event)
     }
 }

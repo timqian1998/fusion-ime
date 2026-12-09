@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy · Fusion IME</title>
+  <meta name="description" content="Fusion IME privacy policy: it runs fully offline, collects and uploads no data, and keeps learning records only on your own device.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#534AB7">
+  <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://fusionime.com/en/privacy">
+  <link rel="alternate" hreflang="zh-Hans" href="https://fusionime.com/privacy">
+  <link rel="alternate" hreflang="en" href="https://fusionime.com/en/privacy">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./" aria-label="Fusion IME home">
+        <img src="../images/icon.svg" width="32" height="32" alt="">
+        <span>Fusion IME</span>
+      </a>
+      <nav class="nav" aria-label="Site">
+        <a href="./#features">Features</a>
+        <a href="./#download">Download</a>
+        <a href="./#open-source">Open source</a>
+      </nav>
+      <a class="nav-lang" href="../privacy.html" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      <a class="nav-gh" href="https://github.com/timqian1998/fusion-ime">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="wrap narrow">
+        <h1>Privacy Policy</h1>
+        <p class="section-lead">Effective December 10, 2026. This policy covers Fusion IME for Windows, macOS and iOS, and the online demo on this website.</p>
+        <p><strong>In short: Fusion IME runs fully offline and does not collect or upload any data. Learning records stay on your own device.</strong></p>
+
+        <h2>No collection, no uploads</h2>
+        <ul>
+          <li>The input method makes no network connections. There are no cloud suggestions, analytics or update checks.</li>
+          <li>What you type, the words you choose, your settings and logs never leave your device and are never shared with third parties.</li>
+          <li>There are no accounts, ads, tracking or telemetry.</li>
+          <li>Raw keystrokes are not stored. Logs contain only operation names and error codes, never your text.</li>
+          <li>The online demo on this website runs in your browser and sends nothing you type. This site uses no cookies, analytics scripts or external fonts. The website’s hosting and delivery services may keep standard access logs, such as IP addresses, under their own policies.</li>
+        </ul>
+
+        <h2>Data kept on your device</h2>
+        <ul>
+          <li><strong>Learning records:</strong> words you chose, how often and how recently, and words built from step-by-step selections, used to improve suggestion order. On Windows in <code>%APPDATA%\fusion-ime\memory.log</code>, on macOS in <code>~/Library/Application Support/fusion-ime/memory.log</code>, and on iOS in the keyboard extension’s own storage.</li>
+          <li><strong>Settings:</strong> pinyin layout, language switches, candidate size and so on, in the same folder as the learning records. On iOS, in storage shared by the app and the keyboard.</li>
+          <li><strong>Imported shape tables:</strong> a Xiaohe shape table you import yourself.</li>
+          <li><strong>Logs:</strong> operation names and error codes only, for troubleshooting. On iOS, only startup, memory and error categories in the system log.</li>
+          <li><strong>Dictionaries:</strong> public dictionaries shipped with the software, containing no personal data.</li>
+        </ul>
+        <p>You can view, export, import or delete this data at any time. Choose “Clear Learning History” in the menu or settings to erase learning records; on iOS the keyboard finishes clearing the next time it opens. Settings and learning records are kept after uninstalling so a reinstall can pick up where you left off; delete the folders above if you no longer need them.</p>
+
+        <h2>When nothing is learned</h2>
+        <ul>
+          <li><strong>Password fields:</strong> the input method does not read surrounding text or record choices. The same applies while macOS Secure Input is on; on iOS, password fields switch to the system keyboard.</li>
+          <li><strong>Fields an app marks as private:</strong> for example, fields marked private on Windows.</li>
+          <li><strong>Incognito Mode:</strong> stops recording new learning data immediately. Existing records still help order suggestions.</li>
+        </ul>
+
+        <h2>“Allow Full Access” on iOS</h2>
+        <p>The iOS keyboard works fully, including learning, <strong>without</strong> Allow Full Access. We recommend keeping it off, which also prevents the keyboard from using the network.</p>
+
+        <h2>Using several devices</h2>
+        <p>You can export learning records to a text file and import it on another device. You do this yourself; nothing passes through our servers.</p>
+
+        <h2>Changes to this policy</h2>
+        <p>If we ever add a feature that needs the network, such as downloading dictionary updates, it will be off by default, explained separately, and will never upload what you type. When this policy changes, we update this page and the effective date above.</p>
+
+        <h2>Contact</h2>
+        <p>For privacy questions, open an issue on <a class="text-link" href="https://github.com/timqian1998/fusion-ime/issues">GitHub Issues</a>. Please do not post learning records or other personal content there.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>© 2026 timqian1998 · GPL-3.0-only</span>
+      <span>This site uses no cookies, analytics scripts or external fonts.</span>
+    </div>
+  </footer>
+</body>
+</html>

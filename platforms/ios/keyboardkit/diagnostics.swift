@@ -1,6 +1,9 @@
 import Darwin
 import Foundation
 import FusionKit
+#if os(macOS)
+import QuartzCore
+#endif
 
 public enum KeyboardDiagnostics {
     public struct Failure: Error, CustomStringConvertible {
@@ -34,7 +37,9 @@ public enum KeyboardDiagnostics {
         var settings = Settings()
         settings.incognito = true
         settings.predictAfterCommit = true
-        let harness = Harness(dictionary: dictionary, settings: settings)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let harness = Harness(dictionary: dictionary, settings: settings, directory: directory)
         guard !harness.typing.dictionaryFailed else { throw Failure("dictionary unavailable") }
         let ready = ProcessInfo.processInfo.systemUptime
         let loaded = footprint()
@@ -136,19 +141,145 @@ public enum KeyboardDiagnostics {
         for (stage, sample) in [("before_load", baseline), ("after_load", loaded), ("after_typing", afterTyping)] {
             print("memory stage=\(stage) phys_footprint_bytes=\(sample.bytes) ledger_phys_footprint_peak_bytes=\(sample.peakBytes)")
         }
+        try commitTiming(harness, settings: settings, directory: directory)
         print("M14 self-test PASS")
+    }
+
+    private static func commitTiming(_ harness: Harness, settings: Settings, directory: URL) throws {
+        #if os(macOS)
+        let size = KeyboardLayout.fittingSize(width: 402, compactHeight: false)
+        let viewport = KeyboardViewport(size: size, hostWidth: size.width, targetHeight: size.height, scale: 3)!
+        let layers = KeyboardLayers(viewport: viewport)
+        let theme = KeyboardTheme(dark: false)
+        func draw() {
+            autoreleasepool {
+                let composition = harness.typing.composition
+                let items = composition?.candidates.map(CandidateItem.init) ?? []
+                let bar = BarLayout(width: size.width, hasCandidates: !items.isEmpty, overlay: .keys)
+                let strip = CandidateLayout(items: items, width: bar.content.width, theme: theme,
+                                            highlightFirst: composition?.isActive == true)
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                layers.updateBar(bar, expanded: false, warning: nil, theme: theme)
+                layers.updateCandidates(strip, visible: CGRect(origin: .zero, size: bar.content.size),
+                                        expanded: false, theme: theme)
+                CATransaction.commit()
+            }
+        }
+        #else
+        func draw() {}
+        #endif
+
+        let learningFile = directory.appendingPathComponent("memory.log").path
+        func journalSize() -> UInt64 {
+            ((try? FileManager.default.attributesOfItem(atPath: learningFile)[.size]) as? NSNumber)?.uint64Value ?? 0
+        }
+        for (learning, predict) in [(false, false), (true, false), (true, true)] {
+            var mode = settings
+            mode.incognito = !learning
+            mode.predictAfterCommit = predict
+            guard harness.typing.replaceSettings(mode), harness.typing.memoryAttached else {
+                throw Failure("commit timing: temporary learning store unavailable")
+            }
+            let previousSize = journalSize()
+            for (method, keys) in [("space", "zhongguo"), ("candidate", "nihongo")] {
+                var commit: [Double] = []
+                var ready: [Double] = []
+                var drawing: [Double] = []
+                var selection: [Double] = []
+                var writes: [Double] = []
+                var queries: [Double] = []
+                var hostCalls = 0
+                for sample in 0..<44 {
+                    let warm = sample >= 4
+                    harness.reset()
+                    // Alternate a published mark with a commit inside the coalescing window.
+                    if sample.isMultiple(of: 2) { harness.type(keys) }
+                    else { for key in keys.unicodeScalars { harness.type(key, deferReading: true) } }
+                    let action: InputAction
+                    if method == "space" { action = .key(Key(character: " "), 0) }
+                    else {
+                        guard let index = harness.candidates.dropFirst().indices.first(where: {
+                            harness.candidates[$0].coveredKeys == keys.utf8.count
+                        }) else { throw Failure("commit timing: no alternative full candidate") }
+                        action = .select(index)
+                    }
+                    draw()
+                    harness.host.editCount = 0
+                    harness.host.committedAt = nil
+                    let before = ProcessInfo.processInfo.systemUptime
+                    harness.send(action, deferPrediction: true)
+                    guard let committedAt = harness.host.committedAt, !harness.host.text.isEmpty else {
+                        throw Failure("commit timing: no host commit")
+                    }
+                    let drawingAt = ProcessInfo.processInfo.systemUptime
+                    draw()
+                    var drawTime = ProcessInfo.processInfo.systemUptime - drawingAt
+                    let predictionTime = harness.typing.publishPendingPrediction()
+                    if harness.typing.composition?.isPredicting == true {
+                        let started = ProcessInfo.processInfo.systemUptime
+                        draw()
+                        drawTime += ProcessInfo.processInfo.systemUptime - started
+                    }
+                    let drawnAt = ProcessInfo.processInfo.systemUptime
+                    if predict, method == "space" {
+                        guard harness.typing.composition?.isPredicting == true else {
+                            throw Failure("commit timing: no prediction after 中国")
+                        }
+                        if warm { ready.append((drawnAt - before) * 1000) }
+                    }
+                    if warm {
+                        commit.append((committedAt - before) * 1000)
+                        drawing.append(drawTime * 1000)
+                        selection.append((harness.typing.lastEngineKeyTime ?? 0) * 1000)
+                        if learning { writes.append(harness.typing.lastLearningTime * 1000) }
+                        if let predictionTime { queries.append(predictionTime * 1000) }
+                        hostCalls += harness.host.editCount
+                    }
+                }
+                let labels = "method=\(method) learning=\(learning ? 1 : 0) prediction=\(predict ? 1 : 0)"
+                printPercentiles("commit_ms", commit, labels: "\(labels) host_calls=\(hostCalls)")
+                if !ready.isEmpty { printPercentiles("prediction_ready_ms", ready, labels: labels) }
+                printPercentiles("commit_engine_ms", selection, labels: labels)
+                if !writes.isEmpty { printPercentiles("commit_learning_ms", writes, labels: labels) }
+                if !queries.isEmpty { printPercentiles("prediction_query_ms", queries, labels: labels) }
+                #if os(macOS)
+                printPercentiles("candidate_draw_ms", drawing, labels: labels)
+                #endif
+            }
+            if learning, journalSize() <= previousSize {
+                throw Failure("commit timing: learning journal did not grow")
+            }
+        }
+    }
+
+    private static func printPercentiles(_ name: String, _ samples: [Double], labels: String) {
+        let sorted = samples.sorted()
+        let p50 = sorted[Int(ceil(Double(sorted.count) * 0.50)) - 1]
+        let p95 = sorted[Int(ceil(Double(sorted.count) * 0.95)) - 1]
+        print(String(format: "%@ p50=%.3f p95=%.3f n=%d %@", name, p50, p95, sorted.count, labels))
     }
 }
 
 final class DiagnosticHost: InputHost {
     var text = ""
     var marked: String?
+    var committedAt: TimeInterval?
+    var editCount = 0
     var beforeInput: String? { text }
     var hasSelection: Bool { false }
-    func insertText(_ text: String) { self.text += text }
-    func setMarkedText(_ text: String, selectedRange: NSRange) { marked = text }
+    func insertText(_ text: String) {
+        editCount += 1
+        self.text += text
+        committedAt = ProcessInfo.processInfo.systemUptime
+    }
+    func setMarkedText(_ text: String, selectedRange: NSRange) { editCount += 1; marked = text }
     func unmarkText() {
-        if let marked { text += marked }
+        editCount += 1
+        if let marked, !marked.isEmpty {
+            text += marked
+            committedAt = ProcessInfo.processInfo.systemUptime
+        }
         marked = nil
     }
     func deleteBackward() { if !text.isEmpty { text.removeLast() } }
@@ -160,18 +291,24 @@ final class Harness {
     private(set) var keys = KeyState()
     var candidates: [Candidate] { typing.composition?.candidates ?? [] }
 
-    init(dictionary: URL, settings: Settings) {
-        typing = Typing(dictionary: dictionary, settings: settings)
+    init(dictionary: URL, settings: Settings, directory: URL? = nil) {
+        typing = Typing(dictionary: dictionary, directory: directory, settings: settings)
     }
 
     func press(_ key: KeyboardKey) {
         if let action = keys.tap(key, at: ProcessInfo.processInfo.systemUptime) { send(action) }
     }
 
-    func send(_ action: InputAction) { typing.send(action, to: host) }
+    func send(_ action: InputAction, deferPrediction: Bool = false) {
+        typing.send(action, to: host, deferPrediction: deferPrediction)
+    }
 
     func type(_ text: String) {
         for scalar in text.unicodeScalars { press(.letter(scalar)) }
+    }
+
+    func type(_ scalar: Unicode.Scalar, deferReading: Bool) {
+        typing.send(.key(Key(character: scalar), 0), to: host, deferReading: deferReading)
     }
 
     func reset() {

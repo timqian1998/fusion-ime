@@ -112,6 +112,9 @@ public enum InputIssue: String {
 public final class Typing {
     public static let markedReadingInterval: TimeInterval = 0.032
     public private(set) var lastEngineKeyTime: TimeInterval?
+    public private(set) var lastLearningTime: TimeInterval = 0
+    public private(set) var didCommit = false
+    public private(set) var hasPendingPrediction = false
     public private(set) var settings: Settings
     public private(set) var composition: Composition?
     public private(set) var dictionaryFailed = false
@@ -151,7 +154,7 @@ public final class Typing {
         do {
             let loaded = try Engine(settings: settings)
             try loaded.attachDictionaries(at: dictionary)
-            let created = try loaded.makeSession()
+            let created = try loaded.makeStagedCommitSession()
             _ = try created.setEnglishMode(settings.englishMode)
             engine = loaded
             session = created
@@ -281,8 +284,12 @@ public final class Typing {
         }
     }
 
-    public func send(_ action: InputAction, to host: InputHost, deferReading: Bool = false) {
+    public func send(_ action: InputAction, to host: InputHost, deferReading: Bool = false,
+                     deferPrediction: Bool = false) {
         lastEngineKeyTime = nil
+        lastLearningTime = 0
+        didCommit = false
+        discardPendingPrediction()
         if action == .finish {
             finish(host)
             return
@@ -314,7 +321,8 @@ public final class Typing {
                 guard composition?.candidates.indices.contains(index) == true else { return }
                 lastPunctuation = nil
                 let candidate = composition?.candidates[index]
-                if let result = try? session.select(index, context: context(host)) {
+                let context = context(host)
+                if let result = try? measureEngine({ try session.select(index, context: context) }) {
                     apply(result, to: host, candidate: candidate)
                 } else {
                     // A prediction can become stale if the host changed its context.
@@ -328,11 +336,36 @@ public final class Typing {
             case .finish, .toggleEnglish:
                 break
             }
+            if !deferPrediction { _ = publishPendingPrediction() }
         } catch {
             diagnostic(.session)
             finish(host)
             Self.sendVerbatim(action, to: host)
         }
+    }
+
+    public func discardPendingPrediction() {
+        hasPendingPrediction = false
+    }
+
+    /// The host owns the idle deadline and must discard this work on a new edit or caret move.
+    @discardableResult
+    public func publishPendingPrediction() -> TimeInterval? {
+        guard hasPendingPrediction, let session else { return nil }
+        discardPendingPrediction()
+        let started = ProcessInfo.processInfo.systemUptime
+        do { composition = try session.publishPrediction() }
+        catch { diagnostic(.session) }
+        return ProcessInfo.processInfo.systemUptime - started
+    }
+
+    private func measureEngine<Result>(_ edit: () throws -> Result) rethrows -> Result {
+        let started = ProcessInfo.processInfo.systemUptime
+        defer {
+            let elapsed = ProcessInfo.processInfo.systemUptime - started
+            lastEngineKeyTime = (lastEngineKeyTime ?? 0) + elapsed
+        }
+        return try edit()
     }
 
     /// Flush pending keystrokes as text if the host moves before loading finishes.
@@ -448,9 +481,7 @@ public final class Typing {
                     mode = .continued
                 }
             }
-            let started = ProcessInfo.processInfo.systemUptime
-            let edit = try session.punctuation(key, context: context, repeatMode: mode)
-            lastEngineKeyTime = ProcessInfo.processInfo.systemUptime - started
+            let edit = try measureEngine { try session.punctuation(key, context: context, repeatMode: mode) }
             for _ in 0..<edit.deleteBefore { host.deleteBackward() }
             apply(edit.composition, to: host, candidate: candidate, deferReading: deferReading)
             lastPunctuation = nil
@@ -461,9 +492,7 @@ public final class Typing {
             if !edit.composition.handled { Self.fallback(key, to: host) }
         } else {
             lastPunctuation = nil
-            let started = ProcessInfo.processInfo.systemUptime
-            let result = try session.key(key, context: context)
-            lastEngineKeyTime = ProcessInfo.processInfo.systemUptime - started
+            let result = try measureEngine { try session.key(key, context: context) }
             apply(result, to: host, candidate: key.scalar == " " ? candidate : nil, deferReading: deferReading)
             if !result.handled { Self.fallback(key, to: host) }
         }
@@ -472,11 +501,15 @@ public final class Typing {
     private func flushForLiteral(_ session: Session, to host: InputHost) throws {
         if composition?.isActive == true {
             let candidate = composition?.candidates.first
-            apply(try session.key(Key(character: " "), context: context(host)), to: host, candidate: candidate)
+            let before = context(host)
+            apply(try measureEngine { try session.key(Key(character: " "), context: before) }, to: host,
+                  candidate: candidate)
             if composition?.isActive == true {
                 // A partial first candidate leaves keys. Finish them before inserting the literal.
-                apply(try session.key(Key(.enter), context: context(host)), to: host)
+                let before = context(host)
+                apply(try measureEngine { try session.key(Key(.enter), context: before) }, to: host)
             }
+            discardPendingPrediction()
         }
         if composition?.isPredicting == true {
             // Dismiss the prediction before inserting a literal.
@@ -486,6 +519,7 @@ public final class Typing {
     }
 
     func resetSession() {
+        discardPendingPrediction()
         composition = nil
         markedText = nil
         pendingReading = nil
@@ -529,8 +563,7 @@ public final class Typing {
             }
         }
         if !result.commit.isEmpty {
-            // If a mark already exists, replace it directly with the commit.
-            if markedText == nil { flushPendingReading(to: host) }
+            // A queued reading that has never reached the host needs no replacement.
             pendingReading = nil
             if let candidate { lastCommitLanguage = candidate.language }
             if markedText != nil {
@@ -541,6 +574,13 @@ public final class Typing {
                 host.insertText(result.commit)
             }
             markedText = nil
+            didCommit = true
+            if let session {
+                let started = ProcessInfo.processInfo.systemUptime
+                do { hasPendingPrediction = try session.acceptCommit() }
+                catch { diagnostic(.session) }
+                lastLearningTime += ProcessInfo.processInfo.systemUptime - started
+            }
         }
         if result.isActive {
             // Paging and filtering candidates should not move the host caret or rewrite the reading.
@@ -553,7 +593,6 @@ public final class Typing {
                 markReading(reading, to: host)
             }
         } else {
-            if markedText == nil { flushPendingReading(to: host) }
             pendingReading = nil
             if markedText != nil {
                 host.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
@@ -604,8 +643,9 @@ public final class StartupInput {
 
     public init() {}
 
-    public func send(_ action: InputAction, to host: InputHost, deferReading: Bool = false) {
-        if let typing { typing.send(action, to: host, deferReading: deferReading) }
+    public func send(_ action: InputAction, to host: InputHost, deferReading: Bool = false,
+                     deferPrediction: Bool = false) {
+        if let typing { typing.send(action, to: host, deferReading: deferReading, deferPrediction: deferPrediction) }
         else { pending.append(action) }
     }
 

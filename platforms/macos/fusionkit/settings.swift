@@ -65,7 +65,8 @@ public struct Settings: Equatable, Decodable {
     public var auxiliaryScheme = AuxiliaryScheme.radical
     public var showShapeCodes = false
     public var candidateSize = CandidateSize.medium
-    public var punctuation = PunctuationMode.followLanguage
+    // User 2026-12-10: 「可以把标点默认改成总是全角吗？」 Only files without the field change.
+    public var punctuation = PunctuationMode.alwaysFullwidth
     public var japanese = true
     public var english = true
     public var autocorrect = true

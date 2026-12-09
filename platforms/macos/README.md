@@ -60,9 +60,9 @@ M15 起包标识从占位的 `local.fusionime.inputmethod.Fusion` 换成 `io.git
 
 默认左右 Shift 都支持，和 Mac 上其他中文输入法一样：按下再松开须在 500 毫秒内，期间按了别的键（包括另一个 Shift 或 Command 等修饰键）、点了鼠标或换了输入框就不切换。有些宿主会把同一次 Shift 的按下、松开各送两次，第二份会被忽略（M13）。排查时可以运行 `log stream --level debug --predicate 'subsystem == "io.github.timqian1998.fusionime" AND category == "shift"'`，看每次 Shift 是左还是右、按下还是松开、有没有切换。日志只在调试级别输出，不落盘，也不含输入内容。切换后光标附近显示「英」或「中」约 0.8 秒，字号跟随「候选字号」。纯英文模式下，字母、标点及 Control + . 都直接交给宿主。Caps Lock 开着时，两种模式都让宿主直接接收字母。
 
-「总是全角」时英文后面也出全角中文标点，例如 `hello,` → `hello，`，引号出“”。只有数字后的 `.` `,` `:`（如 3.14、12:30）和纯英文模式出半角。
+标点默认「总是全角」（2026-12-10 起）：英文后面也出全角中文标点，例如 `hello,` → `hello，`，引号出“”。只有数字后的 `.` `,` `:`（如 3.14、12:30）和纯英文模式出半角。选「跟着语言」时，英文后面出半角标点。
 
-光标留在刚上屏的标点后时，默认在 600 毫秒内再按同一个键会切换标点。逗号在「，」「、」「,」之间循环，例如 `like,` → `like，` → `like、` → `like,`；其他键在全角和半角之间切换。移动光标、切换输入框或点击鼠标会结束这次连按。按住键触发的系统自动重复照常插入。在「设置…」窗口的「标点」一行可以关闭连按切换，纯英文模式下连按照常插入。宿主明确拒绝替换时，输入法会在当前光标处直接插入。
+光标留在刚上屏的标点后时，默认在 600 毫秒内再按同一个键会切换标点。逗号在「，」「、」「,」之间循环，例如 `like，` → `like、` → `like,` → `like，`；「跟着语言」时英文后面从半角开始，`like,` → `like，` → `like、` → `like,`；其他键在全角和半角之间切换。移动光标、切换输入框或点击鼠标会结束这次连按。按住键触发的系统自动重复照常插入。在「设置…」窗口的「标点」一行可以关闭连按切换，纯英文模式下连按照常插入。宿主明确拒绝替换时，输入法会在当前光标处直接插入。
 
 候选窗横排，灰色假名标注纯汉字日语候选，外来语附词典提供的原词和来源语言。多页时右上角显示页码，按 Tab 后还会显示当前筛选语言。窗口跟随系统浅色和深色，在同一次组字中按需加宽，靠近屏幕底边时可显示在输入位置上方。
 
@@ -98,13 +98,13 @@ macOS 没有上屏后联想（M23，用户：「去掉，手机保留」）：�
 | 拼音方案 | 全拼和全部受支持的双拼。 |
 | 候选字号 | 小、中、大、特大。 |
 | 辅助码 | 「关」「部首（内置）」或「小鹤形」。勾选「显示形码」后，当前组字的中文单字候选旁立即出现灰色形码；辅助码关闭时该项置灰并保留勾选状态。用「导入小鹤形码表…」选择本机文件，导入后显示格式、单字数和跳过原因。 |
-| 标点 | 「跟着语言」或「总是全角」，另可勾选「连按切换中英文标点」。 |
+| 标点 | 「总是全角」（默认）或「跟着语言」，另可勾选「连按切换中英文标点」。 |
 | Shift 切换中英文 | 「左右都可以」「只用左 Shift」「只用右 Shift」或「关闭」。 |
 | 语言 | 中文固定开启。日语和英文默认开启，可分别取消勾选。 |
 | 输入 | 自动纠错，和菜单里的同名项是同一个设置。 |
 | 模糊音 | 逐组勾选，也可以全开或全关。 |
 
-从菜单可直接打开 `~/Library/Application Support/fusion-ime/settings.json`。默认全拼、模糊音和辅助码关闭、字号中、标点跟着语言。下面的配置启用了小鹤双拼和两组模糊音。
+从菜单可直接打开 `~/Library/Application Support/fusion-ime/settings.json`。默认全拼、模糊音和辅助码关闭、字号中、标点总是全角。下面的配置启用了小鹤双拼和两组模糊音。
 
 ```json
 {
@@ -118,7 +118,7 @@ macOS 没有上屏后联想（M23，用户：「去掉，手机保留」）：�
   "japanese": true,
   "english": true,
   "candidate_size": "medium",
-  "punctuation": "follow_language",
+  "punctuation": "always_fullwidth",
   "english_mode": false,
   "shift_toggle": "both",
   "punctuation_repeat": true,
@@ -133,7 +133,7 @@ macOS 没有上屏后联想（M23，用户：「去掉，手机保留」）：�
 - `autocorrect` 控制自动纠错，`japanese` 和 `english` 分别控制日语和英文的候选、联想及词典。三项默认开启，关闭某语言后，相应前文的标点回落到中文标点。
 - macOS 不读 `predict_after_commit`：旧文件里是 `true` 也按关闭处理，下次保存写成 `false`。iOS 共用这个字段，默认开启。
 - `incognito` 默认 `false`，字段名和 Windows 版相同。设为 `true` 时暂停学习，导出、导入和清除菜单置灰。
-- `candidate_size` 接受 `small`、`medium`、`large`、`extra_large`，`punctuation` 接受 `follow_language`、`always_fullwidth`。旧版本的 `always_halfwidth` 按 `follow_language` 读取，下次保存写成新值。
+- `candidate_size` 接受 `small`、`medium`、`large`、`extra_large`，`punctuation` 接受 `always_fullwidth`（默认）、`follow_language`；文件里没有这个字段时按 `always_fullwidth` 处理，写明 `follow_language` 的保持不变。旧版本的 `always_halfwidth` 按 `follow_language` 读取，下次保存写成新值。
 - `english_mode` 默认 `false`。Shift 和菜单切换会保存此字段，`true` 时启用纯英文直输。
 - `shift_toggle` 接受 `both`、`left`、`right`、`off`，默认 `both`。
 - `punctuation_repeat` 默认 `true`，`punctuation_repeat_ms` 的默认窗口为 600 毫秒。

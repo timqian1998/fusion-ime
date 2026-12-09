@@ -164,7 +164,7 @@ final class MarkedTextTests: XCTestCase {
             type("guo", input: input, host: host, deferReading: true)
             input.send(.select(0), to: host)
             typing.flushPendingReading(to: host)
-            XCTAssertEqual(host.calls, [mark(flushFirst ? "zhong" : "zhong guo"), mark("中国"), .unmark])
+            XCTAssertEqual(host.calls, flushFirst ? [mark("zhong"), mark("中国"), .unmark] : [.insert("中国")])
             XCTAssertEqual(host.committed, "中国")
             XCTAssertNil(host.marked)
         }
@@ -177,7 +177,7 @@ final class MarkedTextTests: XCTestCase {
         XCTAssertTrue(host.calls.isEmpty)
         input.send(.key(Key(.backspace), 2), to: host, deferReading: true)
         typing.flushPendingReading(to: host)
-        XCTAssertEqual(host.calls, [mark("a"), mark(""), .unmark])
+        XCTAssertTrue(host.calls.isEmpty)
         XCTAssertEqual(host.committed, "")
     }
 

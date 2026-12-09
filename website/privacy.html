@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隐私政策 · 融合输入法</title>
+  <meta name="description" content="融合输入法的隐私政策：完全离线，不收集、不上传任何数据，学习记录只存在你自己的设备上。">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#534AB7">
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://fusionime.com/privacy">
+  <link rel="alternate" hreflang="zh-Hans" href="https://fusionime.com/privacy">
+  <link rel="alternate" hreflang="en" href="https://fusionime.com/en/privacy">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./" aria-label="融合输入法 首页">
+        <img src="images/icon.svg" width="32" height="32" alt="">
+        <span>融合输入法</span>
+      </a>
+      <nav class="nav" aria-label="网站导航">
+        <a href="./#features">特点</a>
+        <a href="./#download">下载</a>
+        <a href="./#open-source">开源</a>
+      </nav>
+      <a class="nav-lang" href="en/privacy.html" hreflang="en" lang="en">English</a>
+      <a class="nav-gh" href="https://github.com/timqian1998/fusion-ime">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="wrap narrow">
+        <h1>隐私政策</h1>
+        <p class="section-lead">生效日期：2026 年 12 月 10 日。适用于融合输入法的 Windows 版、macOS 版、iOS 版，以及本网站上的在线试打。</p>
+        <p><strong>一句话：融合输入法完全离线运行，不收集、不上传任何数据。学习记录只存在你自己的设备上。</strong></p>
+
+        <h2>不收集、不上传</h2>
+        <ul>
+          <li>输入法本身不发起任何网络连接，没有云候选、统计或自动更新检查。</li>
+          <li>你打的字、选过的词、设置和日志都不会离开你的设备，也不会分享给任何第三方。</li>
+          <li>没有账号、广告、追踪或遥测。</li>
+          <li>不保存原始按键记录。日志只记操作名和错误码，不记打的字。</li>
+          <li>网站上的在线试打在你的浏览器里运行，打的字不会发送出去。本站不使用 Cookie、统计脚本或外部字体。网站托管和分发服务可能按各自的政策记录常规访问日志，例如 IP 地址。</li>
+        </ul>
+
+        <h2>存在你设备上的数据</h2>
+        <ul>
+          <li><strong>学习记录：</strong>你选过的词、次数、最近使用时间，以及分步选字组成的词，用来改进候选的顺序。Windows 在 <code>%APPDATA%\fusion-ime\memory.log</code>，macOS 在 <code>~/Library/Application Support/fusion-ime/memory.log</code>，iOS 在键盘扩展自己的存储空间里。</li>
+          <li><strong>设置：</strong>拼音方案、语言开关、候选字号等，和学习记录放在同一个目录。iOS 版放在 App 和键盘共用的存储空间里。</li>
+          <li><strong>导入的形码表：</strong>你自己导入的小鹤形码表。</li>
+          <li><strong>日志：</strong>只有操作名和错误码，用来排查问题。iOS 只在系统日志里记录启动、内存和错误类别。</li>
+          <li><strong>词典：</strong>随软件提供的公开词典，不含个人数据。</li>
+        </ul>
+        <p>这些数据随时可以查看、导出、导入或删除。在菜单或设置里选「清除学习记录」，就会清空学习记录；iOS 版会在键盘下次弹出时完成清除。卸载后设置和学习记录会保留，方便重装后继续使用，不需要的话可以直接删除上面的目录。</p>
+
+        <h2>什么时候不学习</h2>
+        <ul>
+          <li><strong>密码框：</strong>不读取前文，不记录选词。macOS 开启「安全输入」时同样不学习；iOS 遇到密码框会自动换成系统键盘。</li>
+          <li><strong>应用标为隐私的输入框：</strong>例如 Windows 上标记为隐私的输入框。</li>
+          <li><strong>无痕模式：</strong>打开后立即停止记录新的学习数据。已有的学习记录仍参与排序。</li>
+        </ul>
+
+        <h2>iOS 的「允许完全访问」</h2>
+        <p>iOS 键盘<strong>不需要</strong>打开「允许完全访问」就能正常使用，学习记录也能保存。建议保持关闭，这样 iOS 不允许键盘联网。</p>
+
+        <h2>多台设备之间</h2>
+        <p>可以把学习记录导出成文本文件，拿到另一台设备上导入。整个过程由你自己完成，不经过我们的服务器。</p>
+
+        <h2>本政策的变更</h2>
+        <p>如果以后提供任何需要联网的功能，例如下载词库更新，一定默认关闭、单独说明，并且不上传你的输入。本政策有变更时，会更新本页和上面的生效日期。</p>
+
+        <h2>联系我们</h2>
+        <p>对隐私有疑问，请在 <a class="text-link" href="https://github.com/timqian1998/fusion-ime/issues">GitHub Issues</a> 提出。请不要在里面贴学习记录或其他个人内容。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>© 2026 timqian1998 · GPL-3.0-only</span>
+      <span>本站不使用 Cookie、统计脚本或外部字体。</span>
+    </div>
+  </footer>
+</body>
+</html>

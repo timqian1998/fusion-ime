@@ -103,6 +103,7 @@ class ProfileTests(unittest.TestCase):
             parsed(sample(devices=("device-2",)), "other-device"),
         ]
         self.assertEqual(select_profile(profiles, APP, TEAM, UDID.upper(), NOW).path.stem, "new")
+        self.assertEqual(select_profile(profiles, APP, TEAM, None, NOW).path.stem, "other-device")
         self.assertEqual(select_profile(profiles, KEYBOARD, TEAM, UDID, NOW).path.stem, "keyboard")
 
     def test_missing_profile_points_to_provisioning_step(self):

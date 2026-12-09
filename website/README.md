@@ -15,6 +15,7 @@
 | `images/*.png` | Windows 版和 macOS 版截图，来源见下表 |
 | `media/fusion-ime-promo.mp4` | 宣传片，50 秒，1920×1080，H.264 + AAC，中文配音、字幕在画面里，见下文「宣传片」 |
 | `media/fusion-ime-promo-poster.webp` | 宣传片封面，取片中一帧，1280×720 |
+| `media/fusion-ime-promo-credits.txt` | 宣传片的素材来源与许可（中英文），视频下方的「素材来源」链接指向它 |
 
 ## 本机预览
 
@@ -57,14 +58,14 @@ python tools/build_web_try.py --out website/try
 
 首页英雄区下面的「50 秒看一遍」，英文页同一位置。视频不自动播放（片子有配音），`preload="none"`，点播放之前只加载约 20 KB 的封面。
 
-片子是用代码做的动态排版短片，工程不在本仓库，这里只放成片。画面里每一组候选都是引擎（`fusion-cli session --dict full`）的真实输出。第三方素材和许可（网页上视频下方写了同样的署名）：
+片子是用代码做的动态排版短片，工程不在本仓库，这里只放成片。画面里每一组候选都是引擎（`fusion-cli session --dict full`）的真实输出。第三方素材和许可。完整署名写在 `media/fusion-ime-promo-credits.txt`，视频下方那行小字里的「素材来源」（英文页 Credits）链接到它：
 
 | 素材 | 来源和许可 |
 |---|---|
 | 配音 | ElevenLabs 生成 |
 | 字体 | Noto Sans SC、Noto Sans JP，SIL Open Font License 1.1 |
 | 乐器采样 | VCSL（马林巴、颤音琴、钢片琴）、FreePats（电贝斯），CC0 |
-| 鼓采样 | 「MuldjordKit」，作者 Lars Muldjord（drumgizmo.org），FreePats 版，CC BY 4.0，**要求署名**：网页上的署名不能删 |
+| 鼓采样 | 「MuldjordKit」，作者 Lars Muldjord（drumgizmo.org），FreePats 版，CC BY 4.0，**要求署名**：署名文件和指向它的链接都不能删 |
 | 音效 | 代码合成 |
 
 换新版成片时，去掉元数据并把索引放到文件开头，浏览器才能边下边播：

@@ -8,10 +8,19 @@ if [ "$(uname -s)" != Darwin ] || [ "$(uname -m)" != arm64 ]; then
     echo "FusionIME for iOS requires an Apple Silicon Mac to build." >&2
     exit 1
 fi
+device=false
+archive=false
 case "$#:${1:-}" in
-    0:) device=false ;;
+    0:) ;;
     1:--device) device=true ;;
-    *) echo "Usage: $0 [--device]" >&2; exit 2 ;;
+    1:--archive) archive=true ;;
+    *) echo "Usage: $0 [--device | --archive]" >&2; exit 2 ;;
+esac
+build_number=${FUSION_IME_BUILD_NUMBER-1}
+case "$build_number" in
+    ''|0*|*[!0123456789]*)
+        echo "FUSION_IME_BUILD_NUMBER must be a positive decimal integer without leading zeros." >&2
+        exit 2 ;;
 esac
 
 ios=platforms/ios
@@ -24,6 +33,14 @@ trap 'exit 1' HUP INT TERM
 # Build host tools before exporting the iOS minimum for the cross builds.
 dictionary=${FUSION_IME_BUNDLE_DICT:-}
 source=full
+if "$archive"; then
+    dictionary=${dictionary:-$FUSION_IME_HOME/dict}
+    archive_path="$output/FusionIME-$build_number.xcarchive"
+    if [ -e "$archive_path" ]; then
+        echo "Archive already exists: $archive_path" >&2
+        exit 1
+    fi
+fi
 if [ -z "$dictionary" ]; then
     source=fixture
     dictionary=${FUSION_IME_TEST_DICT:-}
@@ -62,7 +79,12 @@ build() {
     scratch="$stage/$sdk_name"
     mkdir -p "$scratch/modules"
     sdk=$(xcrun --sdk "$sdk_name" --show-sdk-path)
-    SDKROOT="$sdk" cargo build --release -p fusion-ffi --target "$rust_target"
+    if "$archive"; then
+        SDKROOT="$sdk" CARGO_PROFILE_RELEASE_DEBUG=line-tables-only \
+            cargo build --release -p fusion-ffi --target "$rust_target"
+    else
+        SDKROOT="$sdk" cargo build --release -p fusion-ffi --target "$rust_target"
+    fi
     rust="$CARGO_TARGET_DIR/$rust_target/release/libfusion_ffi.a"
 
     app="$scratch/FusionIME.app"
@@ -70,9 +92,24 @@ build() {
     mkdir -p "$extension/dict" "$app/licenses"
     cp "$ios/bundle/app/info.plist" "$app/Info.plist"
     cp "$ios/bundle/keyboard/info.plist" "$extension/Info.plist"
+    cp "$ios/bundle/app/privacyinfo.xcprivacy" "$app/PrivacyInfo.xcprivacy"
+    cp "$ios/bundle/keyboard/privacyinfo.xcprivacy" "$extension/PrivacyInfo.xcprivacy"
+    sdk_version=$(/usr/bin/plutil -extract Version raw "$sdk/SDKSettings.plist")
+    sdk_build=$(/usr/bin/plutil -extract ProductBuildVersion raw "$sdk/System/Library/CoreServices/SystemVersion.plist")
+    xcode_plist="$(xcode-select -p)/../version.plist"
+    xcode_version=$(/usr/bin/plutil -extract CFBundleShortVersionString raw "$xcode_plist" |
+        awk -F. '{ printf "%02d%d%d", $1, $2, $3 }')
+    xcode_build=$(/usr/bin/plutil -extract ProductBuildVersion raw "$xcode_plist")
     for plist in "$app/Info.plist" "$extension/Info.plist"; do
+        /usr/bin/plutil -replace CFBundleVersion -string "$build_number" "$plist"
         /usr/bin/plutil -insert CFBundleSupportedPlatforms -json "[\"$platform\"]" "$plist"
         /usr/bin/plutil -insert DTPlatformName -string "$sdk_name" "$plist"
+        /usr/bin/plutil -insert DTPlatformVersion -string "$sdk_version" "$plist"
+        /usr/bin/plutil -insert DTPlatformBuild -string "$sdk_build" "$plist"
+        /usr/bin/plutil -insert DTSDKName -string "$sdk_name$sdk_version" "$plist"
+        /usr/bin/plutil -insert DTSDKBuild -string "$sdk_build" "$plist"
+        /usr/bin/plutil -insert DTXcode -string "$xcode_version" "$plist"
+        /usr/bin/plutil -insert DTXcodeBuild -string "$xcode_build" "$plist"
         /usr/bin/plutil -lint "$plist"
     done
     /usr/bin/plutil -insert FusionDictionarySource -string "$source" "$app/Info.plist"
@@ -89,11 +126,6 @@ build() {
     fi
     /usr/libexec/PlistBuddy -c "Merge $scratch/icon.plist" "$app/Info.plist"
     /usr/bin/plutil -lint "$app/Info.plist"
-    icon=$(/usr/bin/plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")
-    if [ ! -f "$app/Assets.car" ] || [ "$icon" != fusion ]; then
-        echo "App icon missing from $app" >&2
-        exit 1
-    fi
     copy_localizations "$ios/bundle/app" "$app"
     copy_localizations "$ios/bundle/keyboard" "$extension"
     for name in $files; do cp -c "$dictionary/$name.dict" "$extension/dict/"; done
@@ -103,6 +135,11 @@ build() {
     cp data/fixtures/NOTICE.md "$app/licenses/"
     cp data/sources.json "$app/licenses/"
     cp data/fixtures/*.txt "$app/licenses/"
+    if "$archive"; then
+        python -B "$ios/scripts/check_bundle.py" "$app" --archive-notices
+    else
+        python -B "$ios/scripts/check_bundle.py" "$app"
+    fi
 
     compile -parse-as-library -application-extension -module-name FusionKit \
         -emit-module -emit-module-path "$scratch/modules/FusionKit.swiftmodule" \
@@ -110,12 +147,21 @@ build() {
     compile -parse-as-library -application-extension -module-name KeyboardKit \
         -emit-module -emit-module-path "$scratch/modules/KeyboardKit.swiftmodule" \
         -emit-object -o "$scratch/KeyboardKit.o" "$ios"/keyboardkit/*.swift
-    compile -module-name FusionIME -o "$app/FusionIME" "$ios/app/main.swift" \
+    compile -module-name FusionIME -o "$scratch/FusionIME" "$ios/app/main.swift" \
         "$scratch/KeyboardKit.o" "$scratch/FusionKit.o" "$rust" -Xlinker -no_adhoc_codesign
     compile -parse-as-library -application-extension -module-name FusionKeyboard \
-        -o "$extension/FusionKeyboard" "$ios"/keyboard/*.swift \
+        -o "$scratch/FusionKeyboard" "$ios"/keyboard/*.swift \
         "$scratch/KeyboardKit.o" "$scratch/FusionKit.o" "$rust" \
         -Xlinker -e -Xlinker _NSExtensionMain -Xlinker -no_adhoc_codesign
+    mv "$scratch/FusionIME" "$app/"
+    mv "$scratch/FusionKeyboard" "$extension/"
+
+    if "$archive"; then
+        # swiftc -g runs dsymutil while its temporary objects still exist.
+        mkdir -p "$scratch/dSYMs"
+        mv "$scratch/FusionIME.dSYM" "$scratch/dSYMs/FusionIME.app.dSYM"
+        mv "$scratch/FusionKeyboard.dSYM" "$scratch/dSYMs/FusionKeyboard.appex.dSYM"
+    fi
 
     if [ "$sdk_name" = iphonesimulator ]; then
         entitlements="$ios/bundle/app-group.entitlements"
@@ -127,6 +173,7 @@ build() {
 }
 
 compile() {
+    if "$archive"; then set -- -g "$@"; fi
     xcrun --sdk "$sdk_name" swiftc -target "$swift_target" -sdk "$sdk" -swift-version 5 \
         -O -whole-module-optimization -module-cache-path "$CLANG_MODULE_CACHE_PATH" \
         -I platforms/macos/cfusionime -I "$scratch/modules" "$@"
@@ -140,7 +187,12 @@ publish() {
     printf '%s\n' "$destination/FusionIME.app"
 }
 
-build iphonesimulator iPhoneSimulator aarch64-apple-ios-sim -simulator
-if "$device"; then build iphoneos iPhoneOS aarch64-apple-ios ""; fi
-publish iphonesimulator "$output"
-if "$device"; then publish iphoneos "$output/device"; fi
+if "$archive"; then
+    build iphoneos iPhoneOS aarch64-apple-ios ""
+    python -B "$ios/scripts/archive.py" "$stage/iphoneos" "$archive_path"
+else
+    build iphonesimulator iPhoneSimulator aarch64-apple-ios-sim -simulator
+    if "$device"; then build iphoneos iPhoneOS aarch64-apple-ios ""; fi
+    publish iphonesimulator "$output"
+    if "$device"; then publish iphoneos "$output/device"; fi
+fi

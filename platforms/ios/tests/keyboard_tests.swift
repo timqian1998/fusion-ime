@@ -501,6 +501,68 @@ final class KeyboardTests: XCTestCase {
         XCTAssertEqual(harness.host.text, "中国？")
     }
 
+    func testRapidCommitKeysMatchSerialTypingWhenPredictionHasNotRun() throws {
+        var settings = Settings()
+        settings.predictAfterCommit = true
+        let dictionary = try dictionary()
+
+        func replay(deferred: Bool) throws -> String {
+            let harness = Harness(dictionary: dictionary, settings: settings)
+            harness.type("zhongguo")
+            harness.send(.key(Key(character: " "), 1), deferPrediction: deferred)
+            XCTAssertEqual(harness.host.text, "中国")
+            XCTAssertEqual(harness.typing.hasPendingPrediction, deferred)
+            XCTAssertEqual(harness.typing.composition?.isPredicting, !deferred)
+
+            harness.type("z")
+            XCTAssertNil(harness.typing.publishPendingPrediction())
+            XCTAssertEqual(harness.typing.composition?.remaining, "z")
+            harness.type("hongguo")
+            let index = try XCTUnwrap(harness.candidates.firstIndex { $0.text == "中国" })
+            harness.send(.select(index), deferPrediction: deferred)
+            XCTAssertEqual(harness.host.text, "中国中国")
+            XCTAssertEqual(harness.typing.hasPendingPrediction, deferred)
+
+            harness.type("zhongguo")
+            harness.send(.digit("7"), deferPrediction: deferred)
+            XCTAssertNil(harness.typing.publishPendingPrediction())
+            XCTAssertEqual(harness.host.text, "中国中国中国7")
+            harness.type("zhongguo")
+            harness.send(.key(Key(character: ","), 2), deferPrediction: deferred)
+            harness.type("nihao")
+            harness.send(.key(Key(.enter), 3), deferPrediction: deferred)
+            return harness.host.text
+        }
+
+        let rapid = try replay(deferred: true)
+        XCTAssertEqual(rapid, try replay(deferred: false))
+        XCTAssertEqual(rapid, "中国中国中国7中国，nihao")
+    }
+
+    func testDeferredPredictionIsOneShotAndDoesNotSurviveFinishing() throws {
+        var settings = Settings()
+        settings.predictAfterCommit = true
+        let harness = Harness(dictionary: try dictionary(), settings: settings)
+
+        harness.type("zhongguo")
+        harness.send(.select(0), deferPrediction: true)
+        XCTAssertEqual(harness.host.text, "中国")
+        XCTAssertTrue(harness.candidates.isEmpty)
+        XCTAssertNotNil(harness.typing.publishPendingPrediction())
+        XCTAssertTrue(harness.typing.composition?.isPredicting == true)
+        XCTAssertNil(harness.typing.publishPendingPrediction())
+        XCTAssertEqual(harness.host.text, "中国")
+        let follower = try XCTUnwrap(harness.candidates.first)
+        harness.send(.select(0), deferPrediction: true)
+        XCTAssertEqual(harness.host.text, "中国" + follower.text)
+        XCTAssertTrue(harness.typing.hasPendingPrediction)
+
+        harness.send(.finish)
+        XCTAssertNil(harness.typing.publishPendingPrediction())
+        XCTAssertTrue(harness.candidates.isEmpty)
+        XCTAssertEqual(harness.host.text, "中国" + follower.text)
+    }
+
     func testFinishUnmarksPartiallySelectedReading() throws {
         var settings = Settings()
         settings.scheme = "xiaohe"
@@ -536,7 +598,11 @@ final class KeyboardTests: XCTestCase {
 
     func testSharedPunctuationAndRepeatAtTheSameCursor() throws {
         let host = DiagnosticHost()
-        let typing = Typing(dictionary: try dictionary())
+        // The English case below is the follow-language behaviour; always
+        // fullwidth is the default since 2026-12-10.
+        var followLanguage = Settings()
+        followLanguage.punctuation = .followLanguage
+        let typing = Typing(dictionary: try dictionary(), settings: followLanguage)
         // T63: repeated commas cycle ， → 、 → , → ， at the same cursor.
         for (time, comma) in [(1.0, "，"), (1.1, "、"), (1.2, ","), (1.3, "，")] {
             typing.send(.key(Key(character: ","), time), to: host)
@@ -549,7 +615,7 @@ final class KeyboardTests: XCTestCase {
         // English context starts the same cycle from the halfwidth comma.
         let english = DiagnosticHost()
         english.text = "article"
-        let englishTyping = Typing(dictionary: try dictionary())
+        let englishTyping = Typing(dictionary: try dictionary(), settings: followLanguage)
         for (time, comma) in [(2.0, ","), (2.1, "，"), (2.2, "、")] {
             englishTyping.send(.key(Key(character: ","), time), to: english)
             XCTAssertEqual(english.text, "article" + comma)
@@ -577,7 +643,9 @@ final class KeyboardTests: XCTestCase {
 
     func testCommaPreviewRespectsContextAndFullwidthSetting() throws {
         let dictionary = try dictionary()
-        let typing = Typing(dictionary: dictionary, settings: Settings())
+        var followLanguage = Settings()
+        followLanguage.punctuation = .followLanguage
+        let typing = Typing(dictionary: dictionary, settings: followLanguage)
         let host = DiagnosticHost()
         // T63: the first comma after Japanese is also ，; 、 comes from repeating.
         for (prefix, comma) in [("日本語です", "，"), ("article", ","), ("中国1", ","), ("中国", "，")] {
