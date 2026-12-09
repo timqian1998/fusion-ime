@@ -1,0 +1,146 @@
+#!/bin/sh
+set -eu
+
+CDPATH='' cd "$(dirname "$0")/../../.."
+. ./scripts/env.sh
+
+if [ "$(uname -s)" != Darwin ] || [ "$(uname -m)" != arm64 ]; then
+    echo "FusionIME for iOS requires an Apple Silicon Mac to build." >&2
+    exit 1
+fi
+case "$#:${1:-}" in
+    0:) device=false ;;
+    1:--device) device=true ;;
+    *) echo "Usage: $0 [--device]" >&2; exit 2 ;;
+esac
+
+ios=platforms/ios
+output=$(sh "$ios/scripts/output-dir.sh")
+mkdir -p "$output"
+stage=$(mktemp -d "$output/build.XXXXXXXX")
+trap 'rm -rf "$stage"' EXIT
+trap 'exit 1' HUP INT TERM
+
+# Build host tools before exporting the iOS minimum for the cross builds.
+dictionary=${FUSION_IME_BUNDLE_DICT:-}
+source=full
+if [ -z "$dictionary" ]; then
+    source=fixture
+    dictionary=${FUSION_IME_TEST_DICT:-}
+    if [ -z "$dictionary" ]; then
+        cargo run --quiet -p fusion-ffi --example c_fixture -- "$stage/fixtures"
+        dictionary="$stage/fixtures/session"
+    fi
+fi
+files="zh_lexicon zh_bigram ja_lexicon ja_kanji_mandarin ja_mixed ja_bigram en_words en_bigram loanwords radical_aux"
+for name in $files; do
+    if [ ! -f "$dictionary/$name.dict" ]; then
+        echo "Missing dictionary: $dictionary/$name.dict" >&2
+        exit 1
+    fi
+done
+cargo build --release -p fusion-cli
+verify="$CARGO_TARGET_DIR/release/fusion-cli"
+"$verify" verify-dict "$dictionary"
+
+export IPHONEOS_DEPLOYMENT_TARGET=17.0
+
+copy_localizations() {
+    for localization in "$1/"*.lproj; do
+        loc="$2/${localization##*/}"
+        mkdir -p "$loc"
+        cp "$localization/infoplist.strings" "$loc/InfoPlist.strings"
+        /usr/bin/plutil -lint "$loc/InfoPlist.strings"
+    done
+}
+
+build() {
+    sdk_name=$1
+    platform=$2
+    rust_target=$3
+    swift_target="arm64-apple-ios${IPHONEOS_DEPLOYMENT_TARGET}$4"
+    scratch="$stage/$sdk_name"
+    mkdir -p "$scratch/modules"
+    sdk=$(xcrun --sdk "$sdk_name" --show-sdk-path)
+    SDKROOT="$sdk" cargo build --release -p fusion-ffi --target "$rust_target"
+    rust="$CARGO_TARGET_DIR/$rust_target/release/libfusion_ffi.a"
+
+    app="$scratch/FusionIME.app"
+    extension="$app/PlugIns/FusionKeyboard.appex"
+    mkdir -p "$extension/dict" "$app/licenses"
+    cp "$ios/bundle/app/info.plist" "$app/Info.plist"
+    cp "$ios/bundle/keyboard/info.plist" "$extension/Info.plist"
+    for plist in "$app/Info.plist" "$extension/Info.plist"; do
+        /usr/bin/plutil -insert CFBundleSupportedPlatforms -json "[\"$platform\"]" "$plist"
+        /usr/bin/plutil -insert DTPlatformName -string "$sdk_name" "$plist"
+        /usr/bin/plutil -lint "$plist"
+    done
+    /usr/bin/plutil -insert FusionDictionarySource -string "$source" "$app/Info.plist"
+    # M22: compile the Icon Composer icon into the app before signing. For the
+    # iOS 17 minimum actool also writes flattened light, dark and tinted
+    # images and the CFBundleIcons entries. The keyboard extension has no icon.
+    if ! xcrun actool --output-format human-readable-text --errors --warnings \
+        --output-partial-info-plist "$scratch/icon.plist" --app-icon fusion \
+        --target-device iphone --target-device ipad \
+        --minimum-deployment-target "$IPHONEOS_DEPLOYMENT_TARGET" --platform "$sdk_name" \
+        --compile "$app" assets/icon/fusion.icon > "$scratch/actool.log" 2>&1; then
+        cat "$scratch/actool.log" >&2
+        exit 1
+    fi
+    /usr/libexec/PlistBuddy -c "Merge $scratch/icon.plist" "$app/Info.plist"
+    /usr/bin/plutil -lint "$app/Info.plist"
+    icon=$(/usr/bin/plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")
+    if [ ! -f "$app/Assets.car" ] || [ "$icon" != fusion ]; then
+        echo "App icon missing from $app" >&2
+        exit 1
+    fi
+    copy_localizations "$ios/bundle/app" "$app"
+    copy_localizations "$ios/bundle/keyboard" "$extension"
+    for name in $files; do cp -c "$dictionary/$name.dict" "$extension/dict/"; done
+    "$verify" verify-dict "$extension/dict"
+
+    # Keep the source and legal notices with the app. The dictionary itself lives only in the extension.
+    cp data/fixtures/NOTICE.md "$app/licenses/"
+    cp data/sources.json "$app/licenses/"
+    cp data/fixtures/*.txt "$app/licenses/"
+
+    compile -parse-as-library -application-extension -module-name FusionKit \
+        -emit-module -emit-module-path "$scratch/modules/FusionKit.swiftmodule" \
+        -emit-object -o "$scratch/FusionKit.o" platforms/macos/fusionkit/*.swift
+    compile -parse-as-library -application-extension -module-name KeyboardKit \
+        -emit-module -emit-module-path "$scratch/modules/KeyboardKit.swiftmodule" \
+        -emit-object -o "$scratch/KeyboardKit.o" "$ios"/keyboardkit/*.swift
+    compile -module-name FusionIME -o "$app/FusionIME" "$ios/app/main.swift" \
+        "$scratch/KeyboardKit.o" "$scratch/FusionKit.o" "$rust" -Xlinker -no_adhoc_codesign
+    compile -parse-as-library -application-extension -module-name FusionKeyboard \
+        -o "$extension/FusionKeyboard" "$ios"/keyboard/*.swift \
+        "$scratch/KeyboardKit.o" "$scratch/FusionKit.o" "$rust" \
+        -Xlinker -e -Xlinker _NSExtensionMain -Xlinker -no_adhoc_codesign
+
+    if [ "$sdk_name" = iphonesimulator ]; then
+        entitlements="$ios/bundle/app-group.entitlements"
+        /usr/bin/codesign --force --sign - --entitlements "$entitlements" --generate-entitlement-der "$extension"
+        /usr/bin/codesign --force --sign - --entitlements "$entitlements" --generate-entitlement-der "$app"
+        /usr/bin/codesign --verify --strict --verbose=2 "$extension"
+        /usr/bin/codesign --verify --deep --strict --verbose=2 "$app"
+    fi
+}
+
+compile() {
+    xcrun --sdk "$sdk_name" swiftc -target "$swift_target" -sdk "$sdk" -swift-version 5 \
+        -O -whole-module-optimization -module-cache-path "$CLANG_MODULE_CACHE_PATH" \
+        -I platforms/macos/cfusionime -I "$scratch/modules" "$@"
+}
+
+publish() {
+    destination=$2
+    mkdir -p "$destination"
+    rm -rf "$destination/FusionIME.app"
+    mv "$stage/$1/FusionIME.app" "$destination/"
+    printf '%s\n' "$destination/FusionIME.app"
+}
+
+build iphonesimulator iPhoneSimulator aarch64-apple-ios-sim -simulator
+if "$device"; then build iphoneos iPhoneOS aarch64-apple-ios ""; fi
+publish iphonesimulator "$output"
+if "$device"; then publish iphoneos "$output/device"; fi

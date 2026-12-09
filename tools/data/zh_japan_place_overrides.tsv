@@ -1,0 +1,437 @@
+japanese	chinese	pinyin	category	tier
+北海道	北海道	bei hai dao	都道府县	常用
+青森	青森	qing sen	都道府县	常用
+岩手	岩手	yan shou	都道府县	常用
+宮城	宫城	gong cheng	都道府县	常用
+秋田	秋田	qiu tian	都道府县	常用
+山形	山形	shan xing	都道府县	常用
+福島	福岛	fu dao	都道府县	常用
+茨城	茨城	ci cheng	都道府县	常用
+栃木	栃木	li mu	都道府县	常用
+群馬	群马	qun ma	都道府县	常用
+埼玉	埼玉	qi yu	都道府县	常用
+千葉	千叶	qian ye	都道府县	常用
+東京	东京	dong jing	都道府县	常用
+神奈川	神奈川	shen nai chuan	都道府县	常用
+新潟	新潟	xin xi	都道府县	常用
+富山	富山	fu shan	都道府县	常用
+石川	石川	shi chuan	都道府县	常用
+福井	福井	fu jing	都道府县	常用
+山梨	山梨	shan li	都道府县	常用
+長野	长野	chang ye	都道府县	常用
+岐阜	岐阜	qi fu	都道府县	常用
+静岡	静冈	jing gang	都道府县	常用
+愛知	爱知	ai zhi	都道府县	常用
+三重	三重	san chong	都道府县	常用
+滋賀	滋贺	zi he	都道府县	常用
+京都	京都	jing du	都道府县	常用
+大阪	大阪	da ban	都道府县	常用
+兵庫	兵库	bing ku	都道府县	常用
+奈良	奈良	nai liang	都道府县	常用
+和歌山	和歌山	he ge shan	都道府县	常用
+鳥取	鸟取	niao qu	都道府县	常用
+島根	岛根	dao gen	都道府县	常用
+岡山	冈山	gang shan	都道府县	常用
+広島	广岛	guang dao	都道府县	常用
+山口	山口	shan kou	都道府县	常用
+徳島	德岛	de dao	都道府县	常用
+香川	香川	xiang chuan	都道府县	常用
+愛媛	爱媛	ai yuan	都道府县	常用
+高知	高知	gao zhi	都道府县	常用
+福岡	福冈	fu gang	都道府县	常用
+佐賀	佐贺	zuo he	都道府县	常用
+長崎	长崎	chang qi	都道府县	常用
+熊本	熊本	xiong ben	都道府县	常用
+大分	大分	da fen	都道府县	常用
+宮崎	宫崎	gong qi	都道府县	常用
+鹿児島	鹿儿岛	lu er dao	都道府县	常用
+沖縄	冲绳	chong sheng	都道府县	常用
+札幌	札幌	zha huang	城市	常用
+仙台	仙台	xian tai	城市	常用
+さいたま市	埼玉市	qi yu shi	政令市	常用
+横浜	横滨	heng bin	城市	常用
+川崎	川崎	chuan qi	城市	常用
+相模原	相模原	xiang mo yuan	城市	常用
+浜松	滨松	bin song	城市	常用
+名古屋	名古屋	ming gu wu	城市	常用
+堺	堺	jie	城市	常用
+神戸	神户	shen hu	城市	常用
+北九州	北九州	bei jiu zhou	城市	常用
+函館	函馆	han guan	城市	常用
+小樽	小樽	xiao zun	城市	常用
+旭川	旭川	xu chuan	城市	常用
+釧路	钏路	chuan lu	城市	一般
+帯広	带广	dai guang	城市	一般
+網走	网走	wang zou	城市	一般
+稚内	稚内	zhi nei	城市	一般
+室蘭	室兰	shi lan	城市	一般
+富良野	富良野	fu liang ye	城市	常用
+弘前	弘前	hong qian	城市	一般
+盛岡	盛冈	sheng gang	城市	一般
+八戸	八户	ba hu	城市	一般
+気仙沼	气仙沼	qi xian zhao	城市	一般
+石巻	石卷	shi juan	城市	一般
+会津若松	会津若松	hui jin ruo song	城市	一般
+郡山	郡山	jun shan	城市	一般
+宇都宮	宇都宫	yu du gong	城市	一般
+日光	日光	ri guang	城市	一般
+水戸	水户	shui hu	城市	一般
+つくば	筑波	zhu bo	城市	常用
+潮来	潮来	chao lai	城市	一般
+高崎	高崎	gao qi	城市	一般
+前橋	前桥	qian qiao	城市	一般
+成田	成田	cheng tian	城市	常用
+浦安	浦安	pu an	城市	一般
+八王子	八王子	ba wang zi	城市	常用
+鎌倉	镰仓	lian cang	城市	常用
+藤沢	藤泽	teng ze	城市	一般
+横須賀	横须贺	heng xu he	城市	常用
+小田原	小田原	xiao tian yuan	城市	常用
+逗子	逗子	dou zi	城市	一般
+熱海	热海	re hai	城市	常用
+伊東	伊东	yi dong	城市	一般
+沼津	沼津	zhao jin	城市	一般
+三島	三岛	san dao	城市	一般
+御殿場	御殿场	yu dian chang	城市	常用
+下田	下田	xia tian	城市	一般
+甲府	甲府	jia fu	城市	一般
+松本	松本	song ben	城市	一般
+上田	上田	shang tian	城市	一般
+軽井沢	轻井泽	qing jing ze	町	常用
+箱根	箱根	xiang gen	町	常用
+草津	草津	cao jin	城市	常用
+金沢	金泽	jin ze	城市	常用
+輪島	轮岛	lun dao	城市	一般
+敦賀	敦贺	dun he	城市	一般
+鯖江	鲭江	qing jiang	城市	一般
+高山	高山	gao shan	城市	一般
+下呂	下吕	xia lv	城市	一般
+犬山	犬山	quan shan	城市	一般
+豊田	丰田	feng tian	城市	一般
+伊勢	伊势	yi shi	城市	常用
+松阪	松阪	song ban	城市	一般
+四日市	四日市	si ri shi	城市	一般
+鈴鹿	铃鹿	ling lu	城市	一般
+桑名	桑名	sang ming	城市	一般
+大津	大津	da jin	城市	一般
+彦根	彦根	yan gen	城市	一般
+宇治	宇治	yu zhi	城市	常用
+向日	向日	xiang ri	城市	一般
+長岡京	长冈京	chang gang jing	城市	一般
+枚方	枚方	mei fang	城市	一般
+豊中	丰中	feng zhong	城市	一般
+吹田	吹田	chui tian	城市	一般
+箕面	箕面	ji mian	城市	一般
+泉佐野	泉佐野	quan zuo ye	城市	一般
+岸和田	岸和田	an he tian	城市	一般
+姫路	姬路	ji lu	城市	常用
+明石	明石	ming shi	城市	一般
+尼崎	尼崎	ni qi	城市	一般
+芦屋	芦屋	lu wu	城市	一般
+宝塚	宝冢	bao zhong	城市	一般
+淡路	淡路	dan lu	城市	一般
+出雲	出云	chu yun	城市	常用
+松江	松江	song jiang	城市	一般
+米子	米子	mi zi	城市	一般
+倉敷	仓敷	cang fu	城市	一般
+飛騨	飞驒	fei tuo	城市	一般
+丹波篠山市	丹波筱山市	dan bo xiao shan shi	城市	少见
+倶知安町	俱知安町	ju zhi an ting	町	少见
+姫島村	姬岛村	ji dao cun	村	少见
+小値賀町	小值贺町	xiao zhi he ting	町	少见
+新篠津村	新筱津村	xin xiao jin cun	村	少见
+篠栗町	筱栗町	xiao li ting	町	少见
+西脇市	西胁市	xi xie shi	城市	少见
+朝霞市	朝霞市	zhao xia shi	城市	一般
+朝日町	朝日町	zhao ri ting	町	少见
+朝日村	朝日村	zhao ri cun	村	少见
+八重瀬町	八重濑町	ba chong lai ting	町	少见
+九重町	九重町	jiu chong ting	町	少见
+江差町	江差町	jiang cha ting	町	少见
+銚子市	铫子市	diao zi shi	城市	一般
+町田	町田	ting tian	城市	一般
+鎌ケ谷市	镰谷市	lian gu shi	城市	一般
+かすみがうら市	霞浦市	xia pu shi	城市	少见
+ひたちなか市	常陆那珂市	chang lu na ke shi	城市	少见
+川越	川越	chuan yue	城市	一般
+川口	川口	chuan kou	城市	一般
+越谷	越谷	yue gu	城市	一般
+西宮	西宫	xi gong	城市	一般
+福知山	福知山	fu zhi shan	城市	一般
+諏訪	诹访	zou fang	城市	一般
+四條畷市	四条畷市	si tiao zhui shi	城市	少见
+福山	福山	fu shan	城市	一般
+尾道	尾道	wei dao	城市	一般
+呉	吴	wu	城市	一般
+下関	下关	xia guan	城市	一般
+岩国	岩国	yan guo	城市	一般
+高松	高松	gao song	城市	常用
+丸亀	丸龟	wan gui	城市	少见
+松山	松山	song shan	城市	常用
+今治	今治	jin zhi	城市	一般
+宇和島	宇和岛	yu he dao	城市	一般
+鳴門	鸣门	ming men	城市	一般
+久留米	久留米	jiu liu mi	城市	一般
+太宰府	太宰府	tai zai fu	城市	常用
+別府	别府	bie fu	城市	常用
+由布	由布	you bu	城市	一般
+鳥栖	鸟栖	niao qi	城市	一般
+佐世保	佐世保	zuo shi bao	城市	一般
+島原	岛原	dao yuan	城市	一般
+阿蘇	阿苏	a su	城市	常用
+天草	天草	tian cao	城市	一般
+指宿	指宿	zhi su	城市	一般
+霧島	雾岛	wu dao	城市	常用
+那覇	那霸	na ba	城市	常用
+名護	名护	ming hu	城市	一般
+石垣	石垣	shi yuan	城市	一般
+宮古島	宫古岛	gong gu dao	岛屿	常用
+奄美大島	奄美大岛	yan mei da dao	岛屿	一般
+屋久島	屋久岛	wu jiu dao	岛屿	一般
+礼文島	礼文岛	li wen dao	岛屿	一般
+利尻島	利尻岛	li kao dao	岛屿	一般
+佐渡島	佐渡岛	zuo du dao	岛屿	一般
+伊豆大島	伊豆大岛	yi dou da dao	岛屿	一般
+淡路島	淡路岛	dan lu dao	岛屿	一般
+小豆島	小豆岛	xiao dou dao	岛屿	一般
+石垣島	石垣岛	shi yuan dao	岛屿	常用
+西表島	西表岛	xi biao dao	岛屿	一般
+竹富島	竹富岛	zhu fu dao	岛屿	一般
+与那国島	与那国岛	yu na guo dao	岛屿	一般
+江の島	江之岛	jiang zhi dao	岛屿	常用
+江ノ島	江之岛	jiang zhi dao	车站	常用
+厳島	严岛	yan dao	岛屿	一般
+宮島	宫岛	gong dao	岛屿	常用
+天橋立	天桥立	tian qiao li	景点	常用
+海遊館	海游馆	hai you guan	景点	常用
+河口湖	河口湖	he kou hu	景点	常用
+山中湖	山中湖	shan zhong hu	景点	一般
+芦ノ湖	芦之湖	lu zhi hu	景点	常用
+琵琶湖	琵琶湖	pi pa hu	景点	常用
+洞爺湖	洞爷湖	dong ye hu	景点	常用
+支笏湖	支笏湖	zhi hu hu	景点	一般
+屈斜路湖	屈斜路湖	qu xie lu hu	景点	一般
+阿寒湖	阿寒湖	a han hu	景点	一般
+摩周湖	摩周湖	mo zhou hu	景点	一般
+十和田湖	十和田湖	shi he tian hu	景点	一般
+中禅寺湖	中禅寺湖	zhong chan si hu	景点	一般
+霞ヶ浦	霞浦	xia pu	景点	一般
+諏訪湖	诹访湖	zou fang hu	景点	一般
+富士山	富士山	fu shi shan	景点	常用
+浅間山	浅间山	qian jian shan	景点	一般
+白神山地	白神山地	bai shen shan di	景点	一般
+恐山	恐山	kong shan	景点	一般
+立山黒部	立山黑部	li shan hei bu	景点	常用
+黒部峡谷	黑部峡谷	hei bu xia gu	景点	一般
+上高地	上高地	shang gao di	景点	常用
+槍ヶ岳	枪岳	qiang yue	景点	一般
+比叡山	比叡山	bi rui shan	景点	一般
+高野山	高野山	gao ye shan	景点	常用
+熊野古道	熊野古道	xiong ye gu dao	景点	常用
+六甲山	六甲山	liu jia shan	景点	一般
+鳥取砂丘	鸟取沙丘	niao qu sha qiu	景点	常用
+大山	大山	da shan	景点	一般
+祖谷渓	祖谷溪	zu gu xi	景点	一般
+桜島	樱岛	ying dao	景点	常用
+知床	知床	zhi chuang	景点	常用
+白川郷	白川乡	bai chuan xiang	景点	常用
+五箇山	五箇山	wu ge shan	景点	一般
+兼六園	兼六园	jian liu yuan	景点	常用
+偕楽園	偕乐园	xie le yuan	景点	一般
+後楽園	后乐园	hou le yuan	景点	一般
+梅田	梅田	mei tian	街区	常用
+難波	难波	nan bo	街区	常用
+心斎橋	心斋桥	xin zhai qiao	街区	常用
+道頓堀	道顿堀	dao dun ku	街区	常用
+天王寺	天王寺	tian wang si	街区	常用
+新世界	新世界	xin shi jie	街区	一般
+天満	天满	tian man	街区	一般
+祇園	祇园	qi yuan	街区	常用
+錦市場	锦市场	jin shi chang	街区	一般
+先斗町	先斗町	xian dou ting	街区	一般
+嵐山	岚山	lan shan	景点	常用
+渡月橋	渡月桥	du yue qiao	景点	常用
+嵯峨野	嵯峨野	cuo e ye	景点	一般
+河原町	河原町	he yuan ting	街区	一般
+元町	元町	yuan ting	街区	一般
+秋葉原	秋叶原	qiu ye yuan	街区	常用
+渋谷	涩谷	se gu	街区	常用
+新宿	新宿	xin su	街区	常用
+池袋	池袋	chi dai	街区	常用
+原宿	原宿	yuan su	街区	常用
+表参道	表参道	biao can dao	街区	常用
+六本木	六本木	liu ben mu	街区	常用
+浅草	浅草	qian cao	街区	常用
+上野	上野	shang ye	街区	常用
+銀座	银座	yin zuo	街区	常用
+日本橋	日本桥	ri ben qiao	街区	常用
+築地	筑地	zhu di	街区	常用
+丸の内	丸之内	wan zhi nei	街区	常用
+代官山	代官山	dai guan shan	街区	常用
+吉祥寺	吉祥寺	ji xiang si	街区	常用
+下北沢	下北泽	xia bei ze	街区	常用
+神楽坂	神乐坂	shen le ban	街区	一般
+谷中	谷中	gu zhong	街区	一般
+蔵前	藏前	cang qian	街区	一般
+両国	两国	liang guo	街区	一般
+お台場	御台场	yu tai chang	街区	常用
+台場	台场	tai chang	街区	常用
+歌舞伎町	歌舞伎町	ge wu ji ting	街区	常用
+新橋	新桥	xin qiao	车站	常用
+品川	品川	pin chuan	车站	常用
+新大阪	新大阪	xin da ban	车站	常用
+新横浜	新横滨	xin heng bin	车站	一般
+博多	博多	bo duo	车站	常用
+天神	天神	tian shen	街区	一般
+小倉	小仓	xiao cang	车站	常用
+大手町	大手町	da shou ting	车站	常用
+有楽町	有乐町	you le ting	车站	常用
+浜松町	滨松町	bin song ting	车站	常用
+高田馬場	高田马场	gao tian ma chang	车站	常用
+馬喰町	马喰町	ma can ting	车站	一般
+恵比寿	惠比寿	hui bi shou	车站	常用
+目黒	目黑	mu hei	车站	常用
+巣鴨	巢鸭	chao ya	车站	常用
+日暮里	日暮里	ri mu li	车站	常用
+西日暮里	西日暮里	xi ri mu li	车站	一般
+西船橋	西船桥	xi chuan qiao	车站	一般
+早稲田	早稻田	zao dao tian	车站	常用
+二子玉川	二子玉川	er zi yu chuan	车站	一般
+二子新地	二子新地	er zi xin di	车站	一般
+桜木町	樱木町	ying mu ting	车站	一般
+関内	关内	guan nei	车站	一般
+みなとみらい	港未来	gang wei lai	车站	一般
+新神戸	新神户	xin shen hu	车站	一般
+御徒町	御徒町	yu tu ting	车站	一般
+千駄ヶ谷	千驮谷	qian tuo gu	车站	一般
+千駄木	千驮木	qian tuo mu	车站	一般
+御茶ノ水	御茶之水	yu cha zhi shui	车站	常用
+四ツ谷	四谷	si gu	车站	常用
+錦糸町	锦糸町	jin mi ting	车站	常用
+汐留	汐留	xi liu	车站	一般
+押上	押上	ya shang	车站	一般
+北千住	北千住	bei qian zhu	车站	一般
+赤羽	赤羽	chi yu	车站	一般
+後楽園駅	后乐园站	hou le yuan zhan	车站	一般
+東京駅	东京站	dong jing zhan	车站	常用
+大阪駅	大阪站	da ban zhan	车站	常用
+京都駅	京都站	jing du zhan	车站	常用
+新宿駅	新宿站	xin su zhan	车站	常用
+渋谷駅	涩谷站	se gu zhan	车站	常用
+秋葉原駅	秋叶原站	qiu ye yuan zhan	车站	常用
+東京タワー	东京塔	dong jing ta	景点	常用
+東京スカイツリー	东京晴空塔	dong jing qing kong ta	景点	常用
+東京ドーム	东京巨蛋	dong jing ju dan	景点	常用
+東京ディズニーランド	东京迪士尼乐园	dong jing di shi ni le yuan	景点	常用
+東京ディズニーシー	东京迪士尼海洋	dong jing di shi ni hai yang	景点	常用
+皇居	皇居	huang ju	景点	常用
+代々木	代代木	dai dai mu	车站	常用
+代々木公園	代代木公园	dai dai mu gong yuan	景点	一般
+上野公園	上野公园	shang ye gong yuan	景点	常用
+新宿御苑	新宿御苑	xin su yu yuan	景点	常用
+井の頭公園	井之头公园	jing zhi tou gong yuan	景点	一般
+国立競技場	国立竞技场	guo li jing ji chang	景点	一般
+両国国技館	两国国技馆	liang guo guo ji guan	景点	一般
+明治神宮	明治神宫	ming zhi shen gong	寺社	常用
+浅草寺	浅草寺	qian cao si	寺社	常用
+増上寺	增上寺	zeng shang si	寺社	一般
+泉岳寺	泉岳寺	quan yue si	寺社	一般
+靖国神社	靖国神社	jing guo shen she	寺社	常用
+鶴岡八幡宮	鹤冈八幡宫	he gang ba fan gong	寺社	常用
+長谷寺	长谷寺	chang gu si	寺社	一般
+円覚寺	圆觉寺	yuan jue si	寺社	一般
+建長寺	建长寺	jian chang si	寺社	一般
+成田山新勝寺	成田山新胜寺	cheng tian shan xin sheng si	寺社	一般
+日光東照宮	日光东照宫	ri guang dong zhao gong	寺社	常用
+清水寺	清水寺	qing shui si	寺社	常用
+金閣寺	金阁寺	jin ge si	寺社	常用
+銀閣寺	银阁寺	yin ge si	寺社	常用
+伏見稲荷大社	伏见稻荷大社	fu jian dao he da she	寺社	常用
+八坂神社	八坂神社	ba ban shen she	寺社	常用
+平安神宮	平安神宫	ping an shen gong	寺社	常用
+平等院	平等院	ping deng yuan	寺社	常用
+天龍寺	天龙寺	tian long si	寺社	常用
+龍安寺	龙安寺	long an si	寺社	一般
+南禅寺	南禅寺	nan chan si	寺社	一般
+二条城	二条城	er tiao cheng	景点	常用
+京都御所	京都御所	jing du yu suo	景点	一般
+下鴨神社	下鸭神社	xia ya shen she	寺社	一般
+上賀茂神社	上贺茂神社	shang he mao shen she	寺社	一般
+貴船神社	贵船神社	gui chuan shen she	寺社	一般
+東福寺	东福寺	dong fu si	寺社	一般
+三十三間堂	三十三间堂	san shi san jian tang	寺社	一般
+東大寺	东大寺	dong da si	寺社	常用
+興福寺	兴福寺	xing fu si	寺社	常用
+春日大社	春日大社	chun ri da she	寺社	常用
+法隆寺	法隆寺	fa long si	寺社	常用
+唐招提寺	唐招提寺	tang zhao ti si	寺社	常用
+奈良公園	奈良公园	nai liang gong yuan	景点	常用
+大阪城公園	大阪城公园	da ban cheng gong yuan	景点	一般
+黒門市場	黑门市场	hei men shi chang	景点	一般
+錦帯橋	锦带桥	jin dai qiao	景点	一般
+大阪城	大阪城	da ban cheng	景点	常用
+通天閣	通天阁	tong tian ge	景点	常用
+住吉大社	住吉大社	zhu ji da she	寺社	一般
+四天王寺	四天王寺	si tian wang si	寺社	一般
+姫路城	姬路城	ji lu cheng	景点	常用
+彦根城	彦根城	yan gen cheng	景点	一般
+犬山城	犬山城	quan shan cheng	景点	一般
+名古屋城	名古屋城	ming gu wu cheng	景点	常用
+松本城	松本城	song ben cheng	景点	常用
+松江城	松江城	song jiang cheng	景点	一般
+弘前城	弘前城	hong qian cheng	景点	一般
+熊本城	熊本城	xiong ben cheng	景点	常用
+首里城	首里城	shou li cheng	景点	常用
+厳島神社	严岛神社	yan dao shen she	寺社	常用
+出雲大社	出云大社	chu yun da she	寺社	常用
+伊勢神宮	伊势神宫	yi shi shen gong	寺社	常用
+熱田神宮	热田神宫	re tian shen gong	寺社	一般
+太宰府天満宮	太宰府天满宫	tai zai fu tian man gong	寺社	常用
+善光寺	善光寺	shan guang si	寺社	一般
+中尊寺	中尊寺	zhong zun si	寺社	一般
+瑞巌寺	瑞岩寺	rui yan si	寺社	一般
+松島	松岛	song dao	景点	常用
+原爆ドーム	原爆圆顶馆	yuan bao yuan ding guan	景点	常用
+広島平和記念公園	广岛和平纪念公园	guang dao he ping ji nian gong yuan	景点	一般
+小樽運河	小樽运河	xiao zun yun he	景点	常用
+大通公園	大通公园	da tong gong yuan	景点	一般
+函館山	函馆山	han guan shan	景点	常用
+五稜郭	五棱郭	wu leng guo	景点	常用
+登別温泉	登别温泉	deng bie wen quan	温泉	常用
+定山渓温泉	定山溪温泉	ding shan xi wen quan	温泉	一般
+銀山温泉	银山温泉	yin shan wen quan	温泉	常用
+草津温泉	草津温泉	cao jin wen quan	温泉	常用
+鬼怒川温泉	鬼怒川温泉	gui nu chuan wen quan	温泉	常用
+箱根湯本	箱根汤本	xiang gen tang ben	车站	常用
+有馬温泉	有马温泉	you ma wen quan	温泉	常用
+城崎温泉	城崎温泉	cheng qi wen quan	温泉	常用
+道後温泉	道后温泉	dao hou wen quan	温泉	常用
+黒川温泉	黑川温泉	hei chuan wen quan	温泉	常用
+由布院	由布院	you bu yuan	温泉	常用
+湯布院	汤布院	tang bu yuan	温泉	常用
+別府温泉	别府温泉	bie fu wen quan	温泉	常用
+新千歳空港	新千岁机场	xin qian sui ji chang	机场	常用
+成田空港	成田机场	cheng tian ji chang	机场	常用
+羽田空港	羽田机场	yu tian ji chang	机场	常用
+中部国際空港	中部国际机场	zhong bu guo ji ji chang	机场	常用
+関西国際空港	关西国际机场	guan xi guo ji ji chang	机场	常用
+伊丹空港	伊丹机场	yi dan ji chang	机场	常用
+福岡空港	福冈机场	fu gang ji chang	机场	常用
+那覇空港	那霸机场	na ba ji chang	机场	常用
+本州	本州	ben zhou	地区	常用
+四国	四国	si guo	地区	常用
+九州	九州	jiu zhou	地区	常用
+関東	关东	guan dong	地区	常用
+関西	关西	guan xi	地区	常用
+近畿	近畿	jin ji	地区	一般
+北陸	北陆	bei lu	地区	常用
+東北地方	东北地方	dong bei di fang	地区	一般
+東海地方	东海地方	dong hai di fang	地区	一般
+中国地方	中国地方	zhong guo di fang	地区	一般
+南紀	南纪	nan ji	地区	一般
+伊豆半島	伊豆半岛	yi dou ban dao	地区	常用
+能登半島	能登半岛	neng deng ban dao	地区	常用
+房総半島	房总半岛	fang zong ban dao	地区	一般
+三浦半島	三浦半岛	san pu ban dao	地区	一般
+津軽半島	津轻半岛	jin qing ban dao	地区	一般
+八重山諸島	八重山诸岛	ba chong shan zhu dao	地区	一般

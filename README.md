@@ -1,0 +1,237 @@
+<p align="center">
+  <img src="website/images/icon.svg" width="96" height="96" alt="融合输入法图标">
+</p>
+
+<h1 align="center">融合输入法 Fusion IME</h1>
+
+<p align="center">一个输入法，同时打中文、日语和英文，不用来回切换。</p>
+
+<p align="center">
+  <a href="#交给-ai-助手安装">交给 AI 助手安装</a> ·
+  <a href="#平台和状态">平台和状态</a> ·
+  <a href="#从源码构建">从源码构建</a> ·
+  <a href="#许可证">许可证</a> ·
+  <a href="PRIVACY.md">隐私</a> ·
+  <a href="CONTRIBUTING.md">参与贡献</a>
+</p>
+
+> **English:** Fusion IME is an offline input method that lets you type Chinese, Japanese and English in one mode, with no switching. It detects the language as you type and always keeps Chinese first. You can type a Japanese verb from the Chinese reading of its kanji plus romaji okurigana. Quanpin and 18 shuangpin layouts are supported, with Xiaohe and Microsoft as first-class. Licensed under GPL-3.0-only.
+>
+> **日本語：** 中国語・日本語・英語を切り替えずに入力できるオフライン IME です。漢字を中国語の読みで、送り仮名をローマ字で打つと日本語の動詞になります。
+
+## 交给 AI 助手安装
+
+点开下面的 prompt，用右上角的按钮复制，粘贴给 Claude Code、Codex 等能在你电脑上执行命令的 AI 助手，它会下载、校验并安装。管理员确认、系统安全提示这类事，它会停下来让你自己点。
+
+<details>
+<summary>中文 prompt</summary>
+
+```text
+请帮我安装「融合输入法」（Fusion IME，开源的中文、日语、英文混打输入法，项目主页 https://github.com/timqian1998/fusion-ime ）。按下面的步骤做，每一步先告诉我你要做什么。
+
+安全规则，必须遵守：
+- 不关闭、不绕过杀毒软件、Windows SmartScreen、macOS Gatekeeper 等安全防护，不改系统安全设置，不删除文件的隔离标记。
+- 管理员确认（UAC）、输入密码、登录、付款和系统弹出的确认框，都停下来请我自己操作。
+- 只从下面写的地址下载。校验不通过就删掉文件、停下来告诉我，不要运行。
+- 不读取、不上传我的学习记录和设置（Windows：%APPDATA%\fusion-ime\；macOS：~/Library/Application Support/fusion-ime/）。
+
+1. 判断我的系统。目前支持 64 位 Windows 10 / 11，以及 Apple 芯片、macOS 13 或更新的 Mac。其他系统（Intel Mac、ARM 版 Windows、Linux、安卓）告诉我暂不支持，然后停止。
+
+2. 打开 https://github.com/timqian1998/fusion-ime/releases/latest ，下载最新版本的安装文件和同一页的校验文件 SHA256SUMS.txt，放进「下载」文件夹：
+   - Windows：fusion-ime-<版本>-windows-setup.exe（约 110 MB）
+   - macOS：FusionIME-<版本>.dmg
+   用 SHA256SUMS.txt 核对 SHA-256（Windows 用 Get-FileHash，macOS 用 shasum -a 256）。页面上没有校验文件，或者对不上，就停下来告诉我。
+
+3. Windows：
+   a. 运行前先告诉我：安装包还没有代码签名，Windows 可能显示「Windows 已保护你的电脑」。文件已经核对过，要继续的话由我点「更多信息 → 仍要运行」，之后的管理员确认也由我点。
+   b. 运行安装包，等我在安装界面点「安装」并装完。
+   c. 检查「设置 → 时间和语言 → 语言和区域 → 中文（简体，中国）→ 语言选项 → 键盘」里有没有「融合输入法」。没有就告诉我怎么用「添加键盘」加上，由我自己点。
+   d. 请我按 Win + 空格切到融合输入法，在记事本里用全拼打 zhongwen，第一个候选应该是「中文」。
+
+4. macOS：
+   a. 挂载 dmg，把里面的 FusionIME.app 拷到 ~/Library/Input Methods/（只装给当前用户，不需要管理员密码），再推出 dmg。如果 /Library/Input Methods/ 里已经有 FusionIME.app，不要再装第二份，告诉我。
+   b. 请我打开「系统设置 → 键盘 → 文本输入 → 输入法」的「编辑」，点「＋」，在「简体中文」下添加「融合输入法」。列表里没有的话，请我注销并重新登录后再加。
+   c. 请我从菜单栏切到融合输入法，在备忘录里用全拼打 zhongwen，第一个候选应该是「中文」。
+
+5. 装好后告诉我：设置在哪里打开（Windows：开始菜单里的「融合输入法设置」；macOS：菜单栏输入法菜单里的「设置…」），以及怎么卸载（Windows：设置 → 应用 → 已安装的应用；macOS：先从输入法列表里移除，再删掉 ~/Library/Input Methods/FusionIME.app）。
+
+如果我想从源码构建，不要直接开始：先告诉我要装 Rust、Python 3.12 和编译工具，还要下载几 GB 的公开数据、耗时较长，步骤见项目 README 的「从源码构建」一节，等我同意再做。
+```
+
+</details>
+
+<details>
+<summary>English prompt</summary>
+
+```text
+Please install Fusion IME for me (an open-source input method for typing Chinese, Japanese and English together; project page https://github.com/timqian1998/fusion-ime ). Follow these steps and tell me what you are about to do before each one.
+
+Safety rules you must follow:
+- Do not disable or bypass antivirus, Windows SmartScreen, macOS Gatekeeper or any other protection. Do not change security settings or remove quarantine attributes.
+- Stop and let me do it myself whenever an administrator confirmation (UAC), a password, a sign-in, a payment or a system prompt comes up.
+- Download only from the address below. If a checksum does not match, delete the file, stop and tell me. Do not run it.
+- Do not read or upload my learned words or settings (Windows: %APPDATA%\fusion-ime\; macOS: ~/Library/Application Support/fusion-ime/).
+
+1. Check my system. Supported today: 64-bit Windows 10 or 11, and Macs with Apple silicon on macOS 13 or later. On anything else (Intel Mac, Windows on ARM, Linux, Android) tell me it is not supported yet and stop.
+
+2. Open https://github.com/timqian1998/fusion-ime/releases/latest and download the latest installer plus the checksum file SHA256SUMS.txt from the same page into my Downloads folder:
+   - Windows: fusion-ime-<version>-windows-setup.exe (about 110 MB)
+   - macOS: FusionIME-<version>.dmg
+   Verify the SHA-256 against SHA256SUMS.txt (Get-FileHash on Windows, shasum -a 256 on macOS). If the page has no checksum file or it does not match, stop and tell me.
+
+3. Windows:
+   a. Before running it, tell me: the installer is not code-signed yet, so Windows may show "Windows protected your PC". The file has been verified; if I want to continue, I will choose More info → Run anyway myself, and I will also answer the administrator prompt.
+   b. Run the installer and wait for me to click Install and finish.
+   c. Check that "融合输入法" (Fusion IME) appears under Settings → Time & language → Language & region → Chinese (Simplified, China) → Language options → Keyboards. If not, tell me how to add it with "Add a keyboard"; I will click it myself.
+   d. Ask me to switch to it with Win + Space and type zhongwen in full pinyin in Notepad. The first candidate should be 中文.
+
+4. macOS:
+   a. Mount the dmg, copy FusionIME.app to ~/Library/Input Methods/ (current user only, no administrator password needed), then eject the dmg. If /Library/Input Methods/ already contains FusionIME.app, do not install a second copy; tell me instead.
+   b. Ask me to open System Settings → Keyboard → Text Input → Input Sources → Edit, click +, and add 融合输入法 (Fusion IME) under Chinese, Simplified. If it is not listed, ask me to log out and back in, then add it.
+   c. Ask me to switch to it from the menu bar and type zhongwen in full pinyin in Notes. The first candidate should be 中文.
+
+5. When done, tell me where the settings are (Windows: "融合输入法设置" in the Start menu; macOS: Settings… in the menu-bar input menu) and how to uninstall (Windows: Settings → Apps → Installed apps; macOS: remove it from the input sources list, then delete ~/Library/Input Methods/FusionIME.app).
+
+If I ask to build from source, do not start right away: first tell me it needs Rust, Python 3.12 and a compiler toolchain, plus a download of several GB of public data and a long build, as described in the "从源码构建" (build from source) section of the README, and wait for my approval.
+```
+
+</details>
+
+安装方式有变化（下载镜像、代码签名、新平台）时，这两段 prompt 要一起改。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/images/candidates-xiaoku-dark.png">
+    <img src="website/images/candidates-xiaoku-light.png" width="762" alt="全拼打 xiaoku：候选依次是中文「笑哭」、日语「咲く（さく）」、中文「小」、日语「効く（きく）」等">
+  </picture>
+  <br>
+  <sub>全拼打 <code>xiaoku</code>：中文「笑哭」排第一；用中文读音 xiao 加罗马字 ku 打出的日语「咲く」「効く」也在同一页。（Windows）</sub>
+</p>
+
+## 特点
+
+- **三语混打，自动识别。** 根据正在打的内容判断语言，优先给出这种语言的候选。始终以中文为主：有歧义时，中文排在前面。
+- **用中文读音打日语。** 汉字按中文拼音打，送假名按罗马字打，就能得到日语词。不会读的汉字也打得出来，例如 `chengri` →「承り」，小鹤双拼 `pcru` →「抛る」。纯汉字的日语词旁边用小字注出假名读音。
+- **英文和外来语互通。** 打 `computer` 能出「コンピューター」，打 `arubaito` 能出「アルバイト」，并注出原词「〔德〕Arbeit」。
+- **全拼和双拼。** 支持全拼和 18 种双拼方案，重点保证小鹤双拼、微软双拼。支持模糊音、自动纠错和分步选字；iOS 键盘另有上屏后联想。
+- **辅助码。** 可选内置的开源部首辅助码，也可以导入自己的小鹤形码表。
+- **逗号默认中文「，」。** 逗号键默认出「，」，连按依次换成「、」「,」。英文后面出半角标点，数字里的小数点和冒号保持半角；其他标点连按可以在全角和半角之间切换。设置里可以选「总是全角」。
+- **完全离线，学习记录只存在本机。** 不联网，不上传任何输入。密码框不学习，有无痕模式。多台设备之间的同步借用你自己选的网盘文件夹。详见[隐私说明](PRIVACY.md)。
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/images/candidates-verb-dark.png">
+    <img src="website/images/candidates-verb-light.png" width="771" alt="小鹤双拼打 pcru，第一候选是「抛る」，下面小字注「ほうる」">
+  </picture>
+  <br>
+  <sub>小鹤双拼 <code>pc</code>（抛）+ <code>ru</code>（る）→「抛る（ほうる）」（Windows）</sub>
+</p>
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/images/macos-candidates-loanword-dark.png">
+    <img src="website/images/macos-candidates-loanword-light.png" width="1126" alt="打 arubaito，第一候选是「アルバイト」，下面注「〔德〕Arbeit」；第二候选是「Arbeit」">
+  </picture>
+  <br>
+  <sub><code>arubaito</code> →「アルバイト」，注出原词〔德〕Arbeit（macOS）</sub>
+</p>
+
+## 平台和状态
+
+各平台共用同一个 Rust 核心引擎，平台外壳只负责和系统对接。
+
+| 平台 | 实现 | 状态 |
+|---|---|---|
+| Windows 10 / 11（x64） | TSF，Rust | 能日常使用。[1.0.0 安装包](https://github.com/timqian1998/fusion-ime/releases/latest/download/fusion-ime-1.0.0-windows-setup.exe)（含 x64 和 x86 输入法、完整词典），还没有代码签名 |
+| macOS | InputMethodKit，Swift | 能日常使用。[1.0.0 dmg](https://github.com/timqian1998/fusion-ime/releases/latest/download/FusionIME-1.0.0.dmg)，已签名、公证 |
+| iOS | 键盘扩展，Swift | 开发中，已能在真机上安装测试 |
+| 安卓 | — | 计划中 |
+
+## 从源码构建
+
+需要：
+
+- Rust stable（2024 edition）
+- Python 3.12
+- Windows：Visual Studio 2022 Build Tools（C++ 工具链）
+- macOS：Xcode 26
+
+构建产物、下载的原始数据和完整词典都放在仓库外的缓存目录 `FUSION_IME_HOME`。Windows 是 `%LOCALAPPDATA%\fusion-ime`，macOS 是 `~/Library/Caches/fusion-ime`，环境脚本会自动设好。
+
+### 1. 加载环境
+
+```sh
+# macOS / Linux
+. scripts/env.sh
+```
+
+```powershell
+# Windows PowerShell
+. scripts/env.ps1
+```
+
+### 2. 生成词典
+
+完整词典由脚本从公开数据源下载并生成。每个数据源都会校验 SHA-256，来源和许可证见 [`data/sources.json`](data/sources.json)。分词需要几个 Python 包，建议装在 `FUSION_IME_HOME` 下的虚拟环境里。
+
+```sh
+python -m venv "$FUSION_IME_HOME/venv"
+"$FUSION_IME_HOME/venv/bin/python" -m pip install -r tools/requirements.txt
+"$FUSION_IME_HOME/venv/bin/python" -B tools/data/build_all.py
+cargo run --release -p fusion-cli -- build-dict
+cargo run --release -p fusion-cli -- verify-dict "$FUSION_IME_HOME/dict"
+```
+
+Windows 上虚拟环境里的 Python 在 `$env:FUSION_IME_HOME\venv\Scripts\python.exe`，其余命令相同。
+
+只想跑测试时可以跳过这一步，仓库里自带小型测试词典 `data/fixtures/`。
+
+### 3. 构建、测试和试用
+
+```sh
+cargo test --workspace
+sh scripts/playground.sh            # Windows：powershell -File scripts/playground.ps1
+```
+
+试用台会在 `http://127.0.0.1:7878/` 打开一个本机网页，可以直接试打，并查看拼音切分和候选来源。
+
+### 4. 安装到系统
+
+- **Windows：** 见 [`platforms/windows/README.md`](platforms/windows/README.md)。注册时需要管理员权限。
+- **macOS：** 见 [`platforms/macos/README.md`](platforms/macos/README.md)。
+- **iOS：** 见 [`platforms/ios/README.md`](platforms/ios/README.md)。自己签名时，请把包名和 App Group（`io.github.timqian1998.fusionime`）换成你自己的。
+
+## 目录
+
+```
+engine/      Rust 核心：拼音和罗马字解析、词典、候选排序、按键会话、C 接口、命令行工具、试用台
+platforms/   各平台外壳：windows（TSF）、macos（IMK）、ios（键盘扩展）
+tools/       Python 离线工具：词典构建、评测、图标、第三方声明
+data/        双拼方案、数据源清单、测试词典
+assets/      图标素材
+website/     项目网页
+```
+
+## 文档
+
+- [设计说明](docs/design/README.md)：目标、原则和整体结构
+- [设计决策](docs/design/decisions.md)：语言识别、记忆、标点、外来语、辅助码等的取舍
+- [双拼方案](docs/design/shuangpin.md)和[双拼键位对照表](docs/双拼键位对照表.md)
+- [数据源调研](docs/research/data-sources.md)
+- [引擎接口](engine/README.md)
+
+## 许可证
+
+融合输入法以 [GNU GPL 3.0（仅此版本）](LICENSE) 发布。Copyright (c) 2026 timqian1998。
+
+本项目采用**双授权**：版权全部归项目所有者，所以所有者可以另行授权发布其他版本，例如 App Store 上的版本。开源版的授权始终是 GPL-3.0-only，不受影响。为了让双授权可行：
+
+- 随软件分发的第三方代码和数据，只使用宽松许可，例如 MIT、Apache-2.0、BSD、Unicode、CC0、CC BY。完整清单见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+- 接受外部代码贡献需要贡献者授权。协议还在准备，现在暂不接受代码和数据的 PR，欢迎提 issue。详见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+
+小鹤官方形码表的许可证不明，不随软件分发，需要你自己导入。
+
+## 隐私和安全
+
+- 隐私说明：[`PRIVACY.md`](PRIVACY.md)
+- 报告安全问题：[`SECURITY.md`](SECURITY.md)

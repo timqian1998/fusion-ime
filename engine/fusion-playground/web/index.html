@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>融合输入法 · 试用台</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap nav">
+      <h1>融合输入法<span>试用台</span></h1>
+      <button id="show-feedback" type="button" class="secondary">查看 / 导出反馈</button>
+    </div>
+  </header>
+  <main class="wrap layout">
+    <div class="workbench">
+      <section class="panel editor" aria-label="输入试用">
+        <div class="section-pad">
+          <div class="section-heading">
+            <label for="committed">已上屏文字</label>
+            <button id="clear-committed" type="button" class="quiet" disabled>清空文字</button>
+          </div>
+          <textarea id="committed" rows="4" placeholder="选字或按回车后，文字会出现在这里" readonly></textarea>
+
+          <span class="field-label" id="keys-label">组字区</span>
+          <div id="keys" tabindex="0" role="textbox" aria-readonly="true" aria-labelledby="keys-label" aria-describedby="keyboard-help" data-placeholder="点击这里，按字母开始试打" autofocus></div>
+          <p id="keyboard-help" class="keyboard-help"><kbd>空格</kbd> 首选 <kbd>1–9</kbd> 选字 <kbd>退格</kbd> 删键或撤销选字 <kbd>回车</kbd> 原样上屏余键 <kbd>Esc</kbd> 清空组字 <kbd>Tab</kbd> 中 → 日 → 英 <kbd>&lt;</kbd> <kbd>&gt;</kbd>（《》键）、<kbd>←</kbd> <kbd>→</kbd> 或 <kbd>PageUp</kbd> <kbd>PageDown</kbd> 组字时翻页 <kbd>Ctrl+Shift+1–9</kbd> 删除本页对应候选的学习记录</p>
+          <p class="keyboard-help"><kbd>Ctrl+.</kbd> 切换标点 · <span id="punctuation-mode" aria-live="polite">跟随语言</span></p>
+        </div>
+        <div class="section-pad candidate-section">
+          <div class="section-heading">
+            <h2>候选</h2>
+            <button id="report" type="button" class="secondary" disabled>这个不对</button>
+          </div>
+          <p id="forced-language" class="muted" role="status">自动</p>
+          <p id="candidate-status" role="status">输入按键后查看候选。</p>
+          <ol id="candidates" class="candidates"></ol>
+          <div id="candidate-pages" class="candidate-pages" hidden>
+            <button id="previous-candidates" type="button" class="secondary">上一页</button>
+            <span id="candidate-page" aria-live="polite"></span>
+            <button id="next-candidates" type="button" class="secondary">下一页</button>
+          </div>
+          <p id="selection-error" class="error" role="status"></p>
+          <p id="feedback-notice" class="muted" role="status"></p>
+        </div>
+      </section>
+
+      <section class="panel section-pad settings" aria-labelledby="settings-heading">
+        <h2 id="settings-heading">输入设置</h2>
+        <div class="settings-grid">
+          <label class="field-label">拼音方案<select id="scheme" disabled></select></label>
+          <label class="field-label">词典
+            <select id="dictionary">
+              <option value="fixtures">测试词典</option>
+              <option value="full" selected>完整词典</option>
+            </select>
+          </label>
+        </div>
+        <p id="dictionary-status" class="muted" role="status"></p>
+        <label class="field-label">辅助码
+          <select id="aux">
+            <option value="off">关</option>
+            <option value="radical">部首（内置）</option>
+            <option value="xiaohe">小鹤形</option>
+          </select>
+        </label>
+        <label class="check-line"><input id="show-shape-codes" type="checkbox" disabled>显示形码</label>
+        <p id="aux-status" class="dictionary-warning" role="status" hidden></p>
+        <label class="check-line"><input id="autocorrect" type="checkbox" checked>自动纠错</label>
+        <label class="check-line"><input id="predict-after-commit" type="checkbox">上屏后联想</label>
+        <label class="check-line"><input id="japanese" type="checkbox" checked>日语</label>
+        <label class="check-line"><input id="english" type="checkbox" checked>英文</label>
+        <details class="options" open>
+          <summary>模糊音</summary>
+          <div id="fuzzy" class="fuzzy-grid"></div>
+        </details>
+        <div class="context">
+          <div class="section-heading">
+            <label for="context">光标前的文字</label>
+            <label class="check-line"><input id="manual-context" type="checkbox">手动指定</label>
+          </div>
+          <textarea id="context" rows="2" placeholder="自动使用已上屏文字的末尾" readonly></textarea>
+        </div>
+      </section>
+    </div>
+
+    <aside class="sidebar">
+      <section class="panel section-pad memory" aria-labelledby="memory-heading">
+        <div class="section-heading">
+          <h2 id="memory-heading">学习记录</h2>
+          <label class="check-line"><input id="memory-incognito" type="checkbox" disabled>无痕模式</label>
+        </div>
+        <div class="memory-status">
+          <p id="memory-status" class="muted" role="status">正在读取学习记录…</p>
+          <button id="memory-retry" type="button" class="secondary" hidden>重试</button>
+        </div>
+        <label class="field-label">筛选记录<input id="memory-filter" type="text" placeholder="按键或候选文字"></label>
+        <ul id="memory-entries" class="memory-entries"></ul>
+        <p id="memory-empty" class="muted" hidden></p>
+        <div class="memory-actions">
+          <button id="memory-import" type="button" class="secondary" disabled>导入 TSV</button>
+          <input id="memory-file" type="file" accept=".tsv,text/tab-separated-values" hidden>
+          <button id="memory-export" type="button" class="secondary" disabled>导出 TSV</button>
+          <button id="memory-clear" type="button" class="quiet error" disabled>清除全部</button>
+        </div>
+        <p id="memory-notice" class="muted" role="status" hidden></p>
+        <p class="muted">连续上屏同一组词两次，造词才会进入候选。删除词典已有的词只会清除学习加分。</p>
+      </section>
+      <details class="panel diagnostics" open>
+      <summary>引擎调试<span id="elapsed" class="elapsed">—</span></summary>
+      <div class="debug-block">
+        <h2>拼音切分</h2>
+        <div id="pinyin" class="debug-values"></div>
+      </div>
+      <div class="debug-block">
+        <h2>罗马字读法</h2>
+        <div id="romaji" class="debug-values"></div>
+      </div>
+      <div class="debug-block">
+        <h2>三路候选</h2>
+        <dl class="lanes">
+          <dt>中</dt><dd id="lane-zh">暂无候选</dd>
+          <dt>日</dt><dd id="lane-ja">暂无候选</dd>
+          <dt>英</dt><dd id="lane-en">暂无候选</dd>
+        </dl>
+      </div>
+      <div class="debug-block">
+        <h2>排序解释</h2>
+        <pre id="ranking">输入按键后查看。</pre>
+      </div>
+      </details>
+    </aside>
+  </main>
+
+  <dialog id="feedback-dialog" aria-labelledby="feedback-title">
+    <form id="feedback-form" class="dialog-content">
+      <h2 id="feedback-title">这个不对</h2>
+      <dl id="snapshot" class="snapshot"></dl>
+      <label class="field-label">期望的结果<input id="expected" type="text" required maxlength="256" autofocus></label>
+      <label class="field-label">备注<textarea id="note" rows="3" maxlength="1000"></textarea></label>
+      <p id="save-status" class="error" role="status"></p>
+      <div class="dialog-actions">
+        <button id="cancel-feedback" type="button" class="secondary">取消</button>
+        <button id="save-feedback" type="submit" class="primary">保存到本机</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <div class="dialog-content">
+      <div class="section-heading"><h2 id="history-title">反馈记录</h2><button id="close-history" type="button" class="quiet" autofocus>关闭</button></div>
+      <p id="history-status" class="muted" role="status"></p>
+      <div id="history"></div>
+      <div class="dialog-actions"><a class="primary" href="/api/feedback/export" download="feedback.jsonl">下载 JSONL</a></div>
+    </div>
+  </dialog>
+</body>
+</html>

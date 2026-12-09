@@ -1,0 +1,4302 @@
+{
+  "version": 1,
+  "generated_by": "tools/build_shuangpin_data.py",
+  "conventions": {
+    "v": "ü",
+    "ve": "lüe/nüe 的韵母",
+    "ue": "jue/que/xue/yue 的韵母",
+    "多键": "列表第一个为标准写法，其余为兼容写法",
+    "jqxy_u_alt_v": "ju/qu/xu/yu 也可用 ü 所在键输入"
+  },
+  "schemes": [
+    {
+      "id": "weiruan",
+      "name": "微软双拼",
+      "tier": "主流",
+      "focus": true,
+      "initials": {
+        "zh": [
+          "v"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "u"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "y"
+        ],
+        "ai": [
+          "l"
+        ],
+        "ei": [
+          "z"
+        ],
+        "ao": [
+          "k"
+        ],
+        "ou": [
+          "b"
+        ],
+        "an": [
+          "j"
+        ],
+        "en": [
+          "f"
+        ],
+        "ang": [
+          "h"
+        ],
+        "eng": [
+          "g"
+        ],
+        "ong": [
+          "s"
+        ],
+        "ia": [
+          "w"
+        ],
+        "ie": [
+          "x"
+        ],
+        "iao": [
+          "c"
+        ],
+        "iu": [
+          "q"
+        ],
+        "ian": [
+          "m"
+        ],
+        "in": [
+          "n"
+        ],
+        "iang": [
+          "d"
+        ],
+        "ing": [
+          ";"
+        ],
+        "iong": [
+          "s"
+        ],
+        "ua": [
+          "w"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "y"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "r"
+        ],
+        "un": [
+          "p"
+        ],
+        "uang": [
+          "d"
+        ],
+        "ue": [
+          "t",
+          "v"
+        ],
+        "ve": [
+          "v",
+          "t"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "oa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "oe"
+        ],
+        "ai": [
+          "ol"
+        ],
+        "ei": [
+          "oz"
+        ],
+        "ao": [
+          "ok"
+        ],
+        "ou": [
+          "ob"
+        ],
+        "an": [
+          "oj"
+        ],
+        "en": [
+          "of"
+        ],
+        "ang": [
+          "oh"
+        ],
+        "eng": [
+          "og"
+        ],
+        "er": [
+          "or"
+        ]
+      },
+      "zero_rule": "固定零声母：O + 韵母所在键（啊=oa，哦=oo，二=or）",
+      "overrides": {},
+      "jqxy_u_alt_v": true,
+      "builtin": [
+        "Windows 微软拼音",
+        "iOS（11.3 起）",
+        "搜狗/QQ/百度等第三方输入法",
+        "RIME"
+      ],
+      "verified": "维基 / 双拼练习 / RIME 三处一致；微软官网只说明了 Shift+U、Shift+V、Shift+; 的模式键",
+      "notes": [
+        "ing 在分号键 ;，是唯一用到非字母键的主流方案之一（紫光也是）",
+        "ü 在 Y：绿=ly，女=ny",
+        "üe：老版本 jue/que/xue/yue 打 T、lüe/nüe 打 V；Windows 10 新版起两键都认（与搜狗双拼兼容）",
+        "开双拼后 u、v、; 都被占用，微软拼音的 U 模式、V 模式、人名模式改为 Shift+U、Shift+V、Shift+;"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "xiaohe",
+      "name": "小鹤双拼",
+      "tier": "主流",
+      "focus": true,
+      "initials": {
+        "zh": [
+          "v"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "u"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "d"
+        ],
+        "ei": [
+          "w"
+        ],
+        "ao": [
+          "c"
+        ],
+        "ou": [
+          "z"
+        ],
+        "an": [
+          "j"
+        ],
+        "en": [
+          "f"
+        ],
+        "ang": [
+          "h"
+        ],
+        "eng": [
+          "g"
+        ],
+        "ong": [
+          "s"
+        ],
+        "ia": [
+          "x"
+        ],
+        "ie": [
+          "p"
+        ],
+        "iao": [
+          "n"
+        ],
+        "iu": [
+          "q"
+        ],
+        "ian": [
+          "m"
+        ],
+        "in": [
+          "b"
+        ],
+        "iang": [
+          "l"
+        ],
+        "ing": [
+          "k"
+        ],
+        "iong": [
+          "s"
+        ],
+        "ua": [
+          "x"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "k"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "r"
+        ],
+        "un": [
+          "y"
+        ],
+        "uang": [
+          "l"
+        ],
+        "ue": [
+          "t"
+        ],
+        "ve": [
+          "t"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "aa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "ee"
+        ],
+        "ai": [
+          "ai",
+          "ad"
+        ],
+        "ei": [
+          "ei",
+          "ew"
+        ],
+        "ao": [
+          "ao",
+          "ac"
+        ],
+        "ou": [
+          "ou",
+          "oz"
+        ],
+        "an": [
+          "an",
+          "aj"
+        ],
+        "en": [
+          "en",
+          "ef"
+        ],
+        "ang": [
+          "ah"
+        ],
+        "eng": [
+          "eg"
+        ],
+        "er": [
+          "er"
+        ]
+      },
+      "zero_rule": "以韵母首字母为零声母：单字母韵母双击（aa/oo/ee），双字母音节照全拼打（ai/en/ou/er），三字母音节为首字母+韵母键（ang=ah，eng=eg）",
+      "overrides": {},
+      "jqxy_u_alt_v": true,
+      "builtin": [
+        "搜狗/QQ/百度/微信等第三方输入法",
+        "iOS（12.1.1 起）",
+        "RIME"
+      ],
+      "verified": "维基 / 双拼练习 / RIME 三处一致，并与小鹤官网口诀、零声母规则核对",
+      "notes": [
+        "双字母零声母音节也可按「首字母+韵母键」打（ai=ad、an=aj 等），维基注释与 RIME 都支持，表里作为兼容写法",
+        "ü 与 ui 同在 V：绿=lv，对=dv（声母不同，不会混）",
+        "小鹤音形 = 小鹤双拼两码 + 两码字形；只用双拼时形码可当辅助码",
+        "官网建议的不会读的字：键入 `（1 左边）代替双拼，再打形码查字"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "sougou",
+      "name": "搜狗双拼",
+      "tier": "主流",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "v"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "u"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "y"
+        ],
+        "ai": [
+          "l"
+        ],
+        "ei": [
+          "z"
+        ],
+        "ao": [
+          "k"
+        ],
+        "ou": [
+          "b"
+        ],
+        "an": [
+          "j"
+        ],
+        "en": [
+          "f"
+        ],
+        "ang": [
+          "h"
+        ],
+        "eng": [
+          "g"
+        ],
+        "ong": [
+          "s"
+        ],
+        "ia": [
+          "w"
+        ],
+        "ie": [
+          "x"
+        ],
+        "iao": [
+          "c"
+        ],
+        "iu": [
+          "q"
+        ],
+        "ian": [
+          "m"
+        ],
+        "in": [
+          "n"
+        ],
+        "iang": [
+          "d"
+        ],
+        "ing": [
+          ";"
+        ],
+        "iong": [
+          "s"
+        ],
+        "ua": [
+          "w"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "y"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "r"
+        ],
+        "un": [
+          "p"
+        ],
+        "uang": [
+          "d"
+        ],
+        "ue": [
+          "t"
+        ],
+        "ve": [
+          "t"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "oa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "oe"
+        ],
+        "ai": [
+          "ol"
+        ],
+        "ei": [
+          "oz"
+        ],
+        "ao": [
+          "ok"
+        ],
+        "ou": [
+          "ob"
+        ],
+        "an": [
+          "oj"
+        ],
+        "en": [
+          "of"
+        ],
+        "ang": [
+          "oh"
+        ],
+        "eng": [
+          "og"
+        ],
+        "er": [
+          "or"
+        ]
+      },
+      "zero_rule": "固定零声母：O + 韵母所在键",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "搜狗输入法",
+        "iOS（11.3 起）"
+      ],
+      "verified": "维基 / 双拼练习一致",
+      "notes": [
+        "与微软双拼几乎相同，区别只在 üe 统一放 T"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "ziranma",
+      "name": "自然码",
+      "tier": "主流",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "v"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "u"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "l"
+        ],
+        "ei": [
+          "z"
+        ],
+        "ao": [
+          "k"
+        ],
+        "ou": [
+          "b"
+        ],
+        "an": [
+          "j"
+        ],
+        "en": [
+          "f"
+        ],
+        "ang": [
+          "h"
+        ],
+        "eng": [
+          "g"
+        ],
+        "ong": [
+          "s"
+        ],
+        "ia": [
+          "w"
+        ],
+        "ie": [
+          "x"
+        ],
+        "iao": [
+          "c"
+        ],
+        "iu": [
+          "q"
+        ],
+        "ian": [
+          "m"
+        ],
+        "in": [
+          "n"
+        ],
+        "iang": [
+          "d"
+        ],
+        "ing": [
+          "y"
+        ],
+        "iong": [
+          "s"
+        ],
+        "ua": [
+          "w"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "y"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "r"
+        ],
+        "un": [
+          "p"
+        ],
+        "uang": [
+          "d"
+        ],
+        "ue": [
+          "t"
+        ],
+        "ve": [
+          "t"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "aa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "ee"
+        ],
+        "ai": [
+          "ai"
+        ],
+        "ei": [
+          "ei"
+        ],
+        "ao": [
+          "ao"
+        ],
+        "ou": [
+          "ou"
+        ],
+        "an": [
+          "an"
+        ],
+        "en": [
+          "en"
+        ],
+        "ang": [
+          "ah"
+        ],
+        "eng": [
+          "eg"
+        ],
+        "er": [
+          "er"
+        ]
+      },
+      "zero_rule": "同小鹤：单字母双击，双字母照打，三字母首字母+韵母键",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "Windows 微软拼音",
+        "iOS（16 起）",
+        "搜狗等第三方输入法"
+      ],
+      "verified": "维基 / 双拼练习一致",
+      "notes": [
+        "历史最久的双拼之一，也是音形码（有官方辅助码）"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "ziguang",
+      "name": "紫光双拼（华宇）",
+      "tier": "主流",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "u"
+        ],
+        "ch": [
+          "a"
+        ],
+        "sh": [
+          "i"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "p"
+        ],
+        "ei": [
+          "k"
+        ],
+        "ao": [
+          "q"
+        ],
+        "ou": [
+          "z"
+        ],
+        "an": [
+          "r"
+        ],
+        "en": [
+          "w"
+        ],
+        "ang": [
+          "s"
+        ],
+        "eng": [
+          "t"
+        ],
+        "ong": [
+          "h"
+        ],
+        "ia": [
+          "x"
+        ],
+        "ie": [
+          "d"
+        ],
+        "iao": [
+          "b"
+        ],
+        "iu": [
+          "j"
+        ],
+        "ian": [
+          "f"
+        ],
+        "in": [
+          "y"
+        ],
+        "iang": [
+          "g"
+        ],
+        "ing": [
+          ";"
+        ],
+        "iong": [
+          "h"
+        ],
+        "ua": [
+          "x"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "y"
+        ],
+        "ui": [
+          "n"
+        ],
+        "uan": [
+          "l"
+        ],
+        "un": [
+          "m"
+        ],
+        "uang": [
+          "g"
+        ],
+        "ue": [
+          "n"
+        ],
+        "ve": [
+          "n"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "oa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "oe"
+        ],
+        "ai": [
+          "op"
+        ],
+        "ei": [
+          "ok"
+        ],
+        "ao": [
+          "oq"
+        ],
+        "ou": [
+          "oz"
+        ],
+        "an": [
+          "or"
+        ],
+        "en": [
+          "ow"
+        ],
+        "ang": [
+          "os"
+        ],
+        "eng": [
+          "ot"
+        ],
+        "er": [
+          "oj"
+        ]
+      },
+      "zero_rule": "固定零声母：O + 韵母所在键",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "华宇（紫光）拼音",
+        "搜狗等第三方输入法"
+      ],
+      "verified": "维基 / 双拼练习一致",
+      "notes": [
+        "ch 在 A、sh 在 I、zh 在 U，与多数方案不同",
+        "ing 在分号键"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "zhinengabc",
+      "name": "智能ABC",
+      "tier": "主流",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "a"
+        ],
+        "ch": [
+          "e"
+        ],
+        "sh": [
+          "v"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "l"
+        ],
+        "ei": [
+          "q"
+        ],
+        "ao": [
+          "k"
+        ],
+        "ou": [
+          "b"
+        ],
+        "an": [
+          "j"
+        ],
+        "en": [
+          "f"
+        ],
+        "ang": [
+          "h"
+        ],
+        "eng": [
+          "g"
+        ],
+        "ong": [
+          "s"
+        ],
+        "ia": [
+          "d"
+        ],
+        "ie": [
+          "x"
+        ],
+        "iao": [
+          "z"
+        ],
+        "iu": [
+          "r"
+        ],
+        "ian": [
+          "w"
+        ],
+        "in": [
+          "c"
+        ],
+        "iang": [
+          "t"
+        ],
+        "ing": [
+          "y"
+        ],
+        "iong": [
+          "s"
+        ],
+        "ua": [
+          "d"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "c"
+        ],
+        "ui": [
+          "m"
+        ],
+        "uan": [
+          "p"
+        ],
+        "un": [
+          "n"
+        ],
+        "uang": [
+          "t"
+        ],
+        "ue": [
+          "m",
+          "v"
+        ],
+        "ve": [
+          "m",
+          "v"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "oa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "oe"
+        ],
+        "ai": [
+          "ol"
+        ],
+        "ei": [
+          "oq"
+        ],
+        "ao": [
+          "ok"
+        ],
+        "ou": [
+          "ob"
+        ],
+        "an": [
+          "oj"
+        ],
+        "en": [
+          "of"
+        ],
+        "ang": [
+          "oh"
+        ],
+        "eng": [
+          "og"
+        ],
+        "er": [
+          "or"
+        ]
+      },
+      "zero_rule": "固定零声母：O + 韵母所在键",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "macOS 默认双拼",
+        "Windows 微软拼音",
+        "搜狗等第三方输入法"
+      ],
+      "verified": "维基 / 双拼练习一致",
+      "notes": [
+        "zh 在 A、ch 在 E、sh 在 V",
+        "üe 在 M（部分输入法也认 V）"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "lv",
+          "syllables": [
+            "lv",
+            "lve"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "nv",
+          "syllables": [
+            "nv",
+            "nve"
+          ],
+          "level": "仅兼容写法"
+        }
+      ]
+    },
+    {
+      "id": "pinyinjiajia",
+      "name": "拼音加加",
+      "tier": "主流",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "v"
+        ],
+        "ch": [
+          "u"
+        ],
+        "sh": [
+          "i"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "s"
+        ],
+        "ei": [
+          "w"
+        ],
+        "ao": [
+          "d"
+        ],
+        "ou": [
+          "p"
+        ],
+        "an": [
+          "f"
+        ],
+        "en": [
+          "r"
+        ],
+        "ang": [
+          "g"
+        ],
+        "eng": [
+          "t"
+        ],
+        "ong": [
+          "y"
+        ],
+        "ia": [
+          "b"
+        ],
+        "ie": [
+          "m"
+        ],
+        "iao": [
+          "k"
+        ],
+        "iu": [
+          "n"
+        ],
+        "ian": [
+          "j"
+        ],
+        "in": [
+          "l"
+        ],
+        "iang": [
+          "h"
+        ],
+        "ing": [
+          "q"
+        ],
+        "iong": [
+          "y"
+        ],
+        "ua": [
+          "b"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "x"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "c"
+        ],
+        "un": [
+          "z"
+        ],
+        "uang": [
+          "h"
+        ],
+        "ue": [
+          "x"
+        ],
+        "ve": [
+          "x"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "aa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "ee"
+        ],
+        "ai": [
+          "as"
+        ],
+        "ei": [
+          "ew"
+        ],
+        "ao": [
+          "ad"
+        ],
+        "ou": [
+          "op"
+        ],
+        "an": [
+          "af"
+        ],
+        "en": [
+          "er"
+        ],
+        "ang": [
+          "ag"
+        ],
+        "eng": [
+          "et"
+        ],
+        "er": [
+          "eq"
+        ]
+      },
+      "zero_rule": "以韵母首字母为零声母 + 韵母所在键（全部按键位，不照全拼）",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "iOS（11.3 起）",
+        "搜狗等第三方输入法",
+        "RIME"
+      ],
+      "verified": "维基 / 双拼练习一致",
+      "notes": [
+        "ch 在 U、sh 在 I（与小鹤/微软正好相反）",
+        "维基称加加同时兼容固定零声母写法，具体键未查到"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "guobiao",
+      "name": "国标双拼",
+      "tier": "少见",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "v"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "u"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "k"
+        ],
+        "ei": [
+          "b"
+        ],
+        "ao": [
+          "c"
+        ],
+        "ou": [
+          "p"
+        ],
+        "an": [
+          "f"
+        ],
+        "en": [
+          "r"
+        ],
+        "ang": [
+          "g"
+        ],
+        "eng": [
+          "h"
+        ],
+        "ong": [
+          "s"
+        ],
+        "ia": [
+          "q"
+        ],
+        "ie": [
+          "t"
+        ],
+        "iao": [
+          "m"
+        ],
+        "iu": [
+          "y"
+        ],
+        "ian": [
+          "d"
+        ],
+        "in": [
+          "l"
+        ],
+        "iang": [
+          "n"
+        ],
+        "ing": [
+          "j"
+        ],
+        "iong": [
+          "s"
+        ],
+        "ua": [
+          "q"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "y"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "w"
+        ],
+        "un": [
+          "z"
+        ],
+        "uang": [
+          "n"
+        ],
+        "ue": [
+          "x"
+        ],
+        "ve": [
+          "x"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "aa"
+        ],
+        "o": [
+          "ao"
+        ],
+        "e": [
+          "ae"
+        ],
+        "ai": [
+          "ak"
+        ],
+        "ei": [
+          "ab"
+        ],
+        "ao": [
+          "ac"
+        ],
+        "ou": [
+          "ap"
+        ],
+        "an": [
+          "af"
+        ],
+        "en": [
+          "ar"
+        ],
+        "ang": [
+          "ag"
+        ],
+        "eng": [
+          "ah"
+        ],
+        "er": [
+          "al"
+        ]
+      },
+      "zero_rule": "固定零声母：A + 韵母所在键",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "常用输入法几乎不内置"
+      ],
+      "verified": "维基 / 双拼练习一致",
+      "notes": [
+        "推荐性国家标准 GB/T 34947-2017《信息技术 汉语拼音双拼和三拼输入通用要求》"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "yage",
+      "name": "雅歌双拼",
+      "tier": "少见",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "e"
+        ],
+        "ch": [
+          "v"
+        ],
+        "sh": [
+          "i"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "e"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "g"
+        ],
+        "ei": [
+          "p"
+        ],
+        "ao": [
+          "t"
+        ],
+        "ou": [
+          "k"
+        ],
+        "an": [
+          "l"
+        ],
+        "en": [
+          "h"
+        ],
+        "ang": [
+          "b"
+        ],
+        "eng": [
+          "d"
+        ],
+        "ong": [
+          "n"
+        ],
+        "ia": [
+          "y"
+        ],
+        "ie": [
+          "j"
+        ],
+        "iao": [
+          "r"
+        ],
+        "iu": [
+          "f"
+        ],
+        "ian": [
+          "w"
+        ],
+        "in": [
+          "c"
+        ],
+        "iang": [
+          "m"
+        ],
+        "ing": [
+          "z"
+        ],
+        "iong": [
+          "n"
+        ],
+        "ua": [
+          "w"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "z"
+        ],
+        "ui": [
+          "m"
+        ],
+        "uan": [
+          "x"
+        ],
+        "un": [
+          "s"
+        ],
+        "uang": [
+          "v"
+        ],
+        "ue": [
+          "q"
+        ],
+        "ve": [
+          "q"
+        ]
+      },
+      "zero_initial": null,
+      "zero_rule": "未查到（er 与 eng 同在 D）",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "常用输入法不内置"
+      ],
+      "verified": "只有维基一处来源，未二次核对",
+      "notes": [
+        "音形码；o 与 e 同键，me/mo 重码（维基原注）"
+      ],
+      "conflicts": [
+        {
+          "code": "le",
+          "syllables": [
+            "le",
+            "lo"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "me",
+          "syllables": [
+            "me",
+            "mo"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ye",
+          "syllables": [
+            "ye",
+            "yo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "xiaolang",
+      "name": "小浪双拼",
+      "tier": "爱好者",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "e"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "v"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "x"
+        ],
+        "ai": [
+          "k"
+        ],
+        "ei": [
+          "w"
+        ],
+        "ao": [
+          "s"
+        ],
+        "ou": [
+          "r"
+        ],
+        "an": [
+          "j"
+        ],
+        "en": [
+          "m"
+        ],
+        "ang": [
+          "h"
+        ],
+        "eng": [
+          "n"
+        ],
+        "ong": [
+          "l"
+        ],
+        "ia": [
+          "k"
+        ],
+        "ie": [
+          "p"
+        ],
+        "iao": [
+          "c"
+        ],
+        "iu": [
+          "t"
+        ],
+        "ian": [
+          "f"
+        ],
+        "in": [
+          "d"
+        ],
+        "iang": [
+          "m"
+        ],
+        "ing": [
+          "v"
+        ],
+        "iong": [
+          "j"
+        ],
+        "ua": [
+          "f"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "v"
+        ],
+        "ui": [
+          "d"
+        ],
+        "uan": [
+          "g"
+        ],
+        "un": [
+          "y"
+        ],
+        "uang": [
+          "z"
+        ],
+        "ue": [
+          "b"
+        ],
+        "ve": [
+          "b"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "aa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "uu"
+        ],
+        "ai": [
+          "ai"
+        ],
+        "ei": [
+          "ui"
+        ],
+        "ao": [
+          "ao"
+        ],
+        "ou": [
+          "ou"
+        ],
+        "an": [
+          "an"
+        ],
+        "en": [
+          "un"
+        ],
+        "ang": [
+          "ah"
+        ],
+        "eng": [
+          "un"
+        ],
+        "er": [
+          "ur"
+        ]
+      },
+      "zero_rule": "a/o 开头同小鹤；e 开头音节改用 U 引导（双拼练习的数据里 en/eng 同码，存疑）",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "常用输入法几乎不内置"
+      ],
+      "verified": "维基 / 双拼练习的键位一致；零声母只有双拼练习一处",
+      "notes": [
+        "维基原注：lai/lia、nen/niang 重码"
+      ],
+      "conflicts": [
+        {
+          "code": "dk",
+          "syllables": [
+            "dai",
+            "dia"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "lk",
+          "syllables": [
+            "lai",
+            "lia"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "nm",
+          "syllables": [
+            "nen",
+            "niang"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "un",
+          "syllables": [
+            "en",
+            "eng"
+          ],
+          "level": "常用"
+        }
+      ]
+    },
+    {
+      "id": "daniu",
+      "name": "大牛双拼",
+      "tier": "爱好者",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "a",
+          "o"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "u",
+          "v"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "h"
+        ],
+        "ei": [
+          "w"
+        ],
+        "ao": [
+          "s"
+        ],
+        "ou": [
+          "r"
+        ],
+        "an": [
+          "d"
+        ],
+        "en": [
+          "k"
+        ],
+        "ang": [
+          "f"
+        ],
+        "eng": [
+          "j"
+        ],
+        "ong": [
+          "l"
+        ],
+        "ia": [
+          "k"
+        ],
+        "ie": [
+          "p"
+        ],
+        "iao": [
+          "m"
+        ],
+        "iu": [
+          "t"
+        ],
+        "ian": [
+          "c",
+          "q"
+        ],
+        "in": [
+          "b"
+        ],
+        "iang": [
+          "n"
+        ],
+        "ing": [
+          "g"
+        ],
+        "iong": [
+          "l"
+        ],
+        "ua": [
+          "q"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "g"
+        ],
+        "ui": [
+          "n",
+          "v"
+        ],
+        "uan": [
+          "z"
+        ],
+        "un": [
+          "y"
+        ],
+        "uang": [
+          "x"
+        ],
+        "ue": [
+          "h",
+          "x"
+        ],
+        "ve": [
+          "x"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "ea"
+        ],
+        "o": [
+          "eo"
+        ],
+        "e": [
+          "ee"
+        ],
+        "ai": [
+          "eh"
+        ],
+        "ei": [
+          "ew"
+        ],
+        "ao": [
+          "es"
+        ],
+        "ou": [
+          "er"
+        ],
+        "an": [
+          "ed"
+        ],
+        "en": [
+          "ek"
+        ],
+        "ang": [
+          "ef"
+        ],
+        "eng": [
+          "ej"
+        ],
+        "er": [
+          "eu"
+        ]
+      },
+      "zero_rule": "固定零声母：E + 韵母所在键",
+      "overrides": {
+        "juan": [
+          "jz",
+          "jj"
+        ],
+        "jun": [
+          "jy",
+          "jw"
+        ],
+        "quan": [
+          "qz",
+          "qj"
+        ],
+        "qun": [
+          "qy",
+          "qw"
+        ],
+        "xuan": [
+          "xz",
+          "xj"
+        ],
+        "xun": [
+          "xy",
+          "xw"
+        ],
+        "yuan": [
+          "yz",
+          "yj"
+        ],
+        "yun": [
+          "yy",
+          "yw"
+        ]
+      },
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "手心输入法",
+        "落格输入法（iOS）"
+      ],
+      "verified": "维基 / 双拼练习一致",
+      "notes": [
+        "zh、sh 各有两个键（A/O、U/V），部分韵母也有两个键，偏向手感优化"
+      ],
+      "conflicts": [
+        {
+          "code": "dk",
+          "syllables": [
+            "den",
+            "dia"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "xiaoguan",
+      "name": "开源小鹳",
+      "tier": "爱好者",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "v"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "u"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "k"
+        ],
+        "ei": [
+          "w"
+        ],
+        "ao": [
+          "c"
+        ],
+        "ou": [
+          "z"
+        ],
+        "an": [
+          "j"
+        ],
+        "en": [
+          "f"
+        ],
+        "ang": [
+          "h"
+        ],
+        "eng": [
+          "g"
+        ],
+        "ong": [
+          "s"
+        ],
+        "ia": [
+          "x"
+        ],
+        "ie": [
+          "p"
+        ],
+        "iao": [
+          "n"
+        ],
+        "iu": [
+          "q"
+        ],
+        "ian": [
+          "m"
+        ],
+        "in": [
+          "b"
+        ],
+        "iang": [
+          "l"
+        ],
+        "ing": [
+          "d"
+        ],
+        "iong": [
+          "s"
+        ],
+        "ua": [
+          "x"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "d"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "r"
+        ],
+        "un": [
+          "y"
+        ],
+        "uang": [
+          "l"
+        ],
+        "ue": [
+          "t",
+          "k"
+        ],
+        "ve": [
+          "t"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "aa",
+          "oa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "ee",
+          "oe"
+        ],
+        "ai": [
+          "ai",
+          "ok"
+        ],
+        "ei": [
+          "ei",
+          "ow"
+        ],
+        "ao": [
+          "ao",
+          "oc"
+        ],
+        "ou": [
+          "ou",
+          "oz"
+        ],
+        "an": [
+          "an",
+          "oj"
+        ],
+        "en": [
+          "en",
+          "of"
+        ],
+        "ang": [
+          "ah",
+          "oh"
+        ],
+        "eng": [
+          "eg",
+          "og"
+        ],
+        "er": [
+          "er",
+          "or"
+        ]
+      },
+      "zero_rule": "两套都认：小鹤式，或 O + 韵母键",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "常用输入法不内置"
+      ],
+      "verified": "只有双拼练习一处",
+      "notes": [
+        "小鹤的开源仿制，D/K 两键的 ai 与 ing/uai 对调（小鹤官方码表禁止商用，故有此版）"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "baiyun",
+      "name": "白云双拼",
+      "tier": "少见",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "u"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "v"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "j"
+        ],
+        "ei": [
+          "w"
+        ],
+        "ao": [
+          "c"
+        ],
+        "ou": [
+          "s"
+        ],
+        "an": [
+          "d"
+        ],
+        "en": [
+          "k"
+        ],
+        "ang": [
+          "f"
+        ],
+        "eng": [
+          "z"
+        ],
+        "ong": [
+          "l"
+        ],
+        "ia": [
+          "k"
+        ],
+        "ie": [
+          "p"
+        ],
+        "iao": [
+          "n"
+        ],
+        "iu": [
+          "t"
+        ],
+        "ian": [
+          "m"
+        ],
+        "in": [
+          "b"
+        ],
+        "iang": [
+          "h"
+        ],
+        "ing": [
+          "g"
+        ],
+        "iong": [
+          "l"
+        ],
+        "ua": [
+          "x"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "v"
+        ],
+        "ui": [
+          "h"
+        ],
+        "uan": [
+          "r"
+        ],
+        "un": [
+          "y"
+        ],
+        "uang": [
+          "g"
+        ],
+        "ue": [
+          "j"
+        ],
+        "ve": [
+          "x"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "aa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "ee"
+        ],
+        "ai": [
+          "ai"
+        ],
+        "ei": [
+          "ei"
+        ],
+        "ao": [
+          "ao"
+        ],
+        "ou": [
+          "ou"
+        ],
+        "an": [
+          "an"
+        ],
+        "en": [
+          "en"
+        ],
+        "ang": [
+          "af"
+        ],
+        "eng": [
+          "ez"
+        ],
+        "er": [
+          "er"
+        ]
+      },
+      "zero_rule": "同小鹤式",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "常用输入法不内置"
+      ],
+      "verified": "只有双拼练习一处",
+      "notes": [],
+      "conflicts": [
+        {
+          "code": "dk",
+          "syllables": [
+            "den",
+            "dia"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "lantian",
+      "name": "蓝天双拼",
+      "tier": "少见",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "v"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "u"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "d"
+        ],
+        "ei": [
+          "w"
+        ],
+        "ao": [
+          "c"
+        ],
+        "ou": [
+          "r"
+        ],
+        "an": [
+          "j"
+        ],
+        "en": [
+          "k"
+        ],
+        "ang": [
+          "g"
+        ],
+        "eng": [
+          "z"
+        ],
+        "ong": [
+          "s"
+        ],
+        "ia": [
+          "k"
+        ],
+        "ie": [
+          "p"
+        ],
+        "iao": [
+          "n"
+        ],
+        "iu": [
+          "t"
+        ],
+        "ian": [
+          "m"
+        ],
+        "in": [
+          "x"
+        ],
+        "iang": [
+          "l"
+        ],
+        "ing": [
+          "f"
+        ],
+        "iong": [
+          "s"
+        ],
+        "ua": [
+          "q"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "f"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "h"
+        ],
+        "un": [
+          "b"
+        ],
+        "uang": [
+          "l"
+        ],
+        "ue": [
+          "y"
+        ],
+        "ve": [
+          "y"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "aa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "ee"
+        ],
+        "ai": [
+          "ai"
+        ],
+        "ei": [
+          "ei"
+        ],
+        "ao": [
+          "ao"
+        ],
+        "ou": [
+          "ou"
+        ],
+        "an": [
+          "an"
+        ],
+        "en": [
+          "en"
+        ],
+        "ang": [
+          "ag"
+        ],
+        "eng": [
+          "eg"
+        ],
+        "er": [
+          "er"
+        ]
+      },
+      "zero_rule": "同小鹤式",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "手心输入法 PC 版",
+        "华宇（紫光）输入法"
+      ],
+      "verified": "只有双拼练习一处",
+      "notes": [],
+      "conflicts": [
+        {
+          "code": "dk",
+          "syllables": [
+            "den",
+            "dia"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "xiaoyue",
+      "name": "小月双拼",
+      "tier": "爱好者",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "v"
+        ],
+        "ch": [
+          "i"
+        ],
+        "sh": [
+          "u"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "n"
+        ],
+        "ei": [
+          "w"
+        ],
+        "ao": [
+          "c"
+        ],
+        "ou": [
+          "z"
+        ],
+        "an": [
+          "s"
+        ],
+        "en": [
+          "f"
+        ],
+        "ang": [
+          "d"
+        ],
+        "eng": [
+          "g"
+        ],
+        "ong": [
+          "h"
+        ],
+        "ia": [
+          "x"
+        ],
+        "ie": [
+          "p"
+        ],
+        "iao": [
+          "m"
+        ],
+        "iu": [
+          "q"
+        ],
+        "ian": [
+          "j"
+        ],
+        "in": [
+          "b"
+        ],
+        "iang": [
+          "l"
+        ],
+        "ing": [
+          "k"
+        ],
+        "iong": [
+          "h"
+        ],
+        "ua": [
+          "x"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "k"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "r"
+        ],
+        "un": [
+          "t"
+        ],
+        "uang": [
+          "l"
+        ],
+        "ue": [
+          "y"
+        ],
+        "ve": [
+          "y"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "aa"
+        ],
+        "o": [
+          "oo"
+        ],
+        "e": [
+          "ee"
+        ],
+        "ai": [
+          "ai"
+        ],
+        "ei": [
+          "ei"
+        ],
+        "ao": [
+          "ao"
+        ],
+        "ou": [
+          "ou"
+        ],
+        "an": [
+          "an"
+        ],
+        "en": [
+          "en"
+        ],
+        "ang": [
+          "ad"
+        ],
+        "eng": [
+          "eg"
+        ],
+        "er": [
+          "er"
+        ]
+      },
+      "zero_rule": "同小鹤式",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "常用输入法不内置"
+      ],
+      "verified": "只有双拼练习一处",
+      "notes": [
+        "主打手感，键位与小鹤相近"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        }
+      ]
+    },
+    {
+      "id": "xingkong",
+      "name": "星空双拼",
+      "tier": "爱好者",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "z"
+        ],
+        "ch": [
+          "c"
+        ],
+        "sh": [
+          "s"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "v"
+        ],
+        "ai": [
+          "h"
+        ],
+        "ei": [
+          "w"
+        ],
+        "ao": [
+          "k"
+        ],
+        "ou": [
+          "r"
+        ],
+        "an": [
+          "j"
+        ],
+        "en": [
+          "n"
+        ],
+        "ang": [
+          "p"
+        ],
+        "eng": [
+          "m"
+        ],
+        "ong": [
+          "l"
+        ],
+        "ia": [
+          "s"
+        ],
+        "ie": [
+          "x"
+        ],
+        "iao": [
+          "d"
+        ],
+        "iu": [
+          "q"
+        ],
+        "ian": [
+          "f"
+        ],
+        "in": [
+          "b"
+        ],
+        "iang": [
+          "c"
+        ],
+        "ing": [
+          "g"
+        ],
+        "iong": [
+          "l"
+        ],
+        "ua": [
+          "s"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "g"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "t"
+        ],
+        "un": [
+          "y"
+        ],
+        "uang": [
+          "c"
+        ],
+        "ue": [
+          "h",
+          "z"
+        ],
+        "ve": [
+          "h",
+          "z"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "va"
+        ],
+        "o": [
+          "vo"
+        ],
+        "e": [
+          "ve"
+        ],
+        "ai": [
+          "vh"
+        ],
+        "ei": [
+          "vw"
+        ],
+        "ao": [
+          "vk"
+        ],
+        "ou": [
+          "vr"
+        ],
+        "an": [
+          "vj"
+        ],
+        "en": [
+          "vn"
+        ],
+        "ang": [
+          "vp"
+        ],
+        "eng": [
+          "vm"
+        ],
+        "er": [
+          "vu"
+        ]
+      },
+      "zero_rule": "固定零声母：V + 韵母所在键",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "常用输入法不内置"
+      ],
+      "verified": "只有双拼练习一处",
+      "notes": [
+        "zh/z、ch/c、sh/s 同键，平翘舌靠词库区分，不是严格的一音一码"
+      ],
+      "conflicts": [
+        {
+          "code": "ca",
+          "syllables": [
+            "ca",
+            "cha"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ce",
+          "syllables": [
+            "ce",
+            "che"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ch",
+          "syllables": [
+            "cai",
+            "chai"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ci",
+          "syllables": [
+            "chi",
+            "ci"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "cj",
+          "syllables": [
+            "can",
+            "chan"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ck",
+          "syllables": [
+            "cao",
+            "chao"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "cl",
+          "syllables": [
+            "chong",
+            "cong"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "cm",
+          "syllables": [
+            "ceng",
+            "cheng"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "cn",
+          "syllables": [
+            "cen",
+            "chen"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "co",
+          "syllables": [
+            "chuo",
+            "cuo"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "cp",
+          "syllables": [
+            "cang",
+            "chang"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "cr",
+          "syllables": [
+            "chou",
+            "cou"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ct",
+          "syllables": [
+            "chuan",
+            "cuan"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "cu",
+          "syllables": [
+            "chu",
+            "cu"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "cv",
+          "syllables": [
+            "chui",
+            "cui"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "cy",
+          "syllables": [
+            "chun",
+            "cun"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "lh",
+          "syllables": [
+            "lai",
+            "lve"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "nh",
+          "syllables": [
+            "nai",
+            "nve"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "sa",
+          "syllables": [
+            "sa",
+            "sha"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "se",
+          "syllables": [
+            "se",
+            "she"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "sh",
+          "syllables": [
+            "sai",
+            "shai"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "si",
+          "syllables": [
+            "shi",
+            "si"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "sj",
+          "syllables": [
+            "san",
+            "shan"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "sk",
+          "syllables": [
+            "sao",
+            "shao"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "sm",
+          "syllables": [
+            "seng",
+            "sheng"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "sn",
+          "syllables": [
+            "sen",
+            "shen"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "so",
+          "syllables": [
+            "shuo",
+            "suo"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "sp",
+          "syllables": [
+            "sang",
+            "shang"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "sr",
+          "syllables": [
+            "shou",
+            "sou"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "st",
+          "syllables": [
+            "shuan",
+            "suan"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "su",
+          "syllables": [
+            "shu",
+            "su"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "sv",
+          "syllables": [
+            "shui",
+            "sui"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "sy",
+          "syllables": [
+            "shun",
+            "sun"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "za",
+          "syllables": [
+            "za",
+            "zha"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ze",
+          "syllables": [
+            "ze",
+            "zhe"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zh",
+          "syllables": [
+            "zai",
+            "zhai"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zi",
+          "syllables": [
+            "zhi",
+            "zi"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zj",
+          "syllables": [
+            "zan",
+            "zhan"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zk",
+          "syllables": [
+            "zao",
+            "zhao"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zl",
+          "syllables": [
+            "zhong",
+            "zong"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zm",
+          "syllables": [
+            "zeng",
+            "zheng"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zn",
+          "syllables": [
+            "zen",
+            "zhen"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zo",
+          "syllables": [
+            "zhuo",
+            "zuo"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zp",
+          "syllables": [
+            "zang",
+            "zhang"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zr",
+          "syllables": [
+            "zhou",
+            "zou"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zt",
+          "syllables": [
+            "zhuan",
+            "zuan"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zu",
+          "syllables": [
+            "zhu",
+            "zu"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zv",
+          "syllables": [
+            "zhui",
+            "zui"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "zw",
+          "syllables": [
+            "zei",
+            "zhei"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "zy",
+          "syllables": [
+            "zhun",
+            "zun"
+          ],
+          "level": "常用"
+        }
+      ]
+    },
+    {
+      "id": "yunbiao",
+      "name": "韵标块拼",
+      "tier": "爱好者",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "a"
+        ],
+        "ch": [
+          "u"
+        ],
+        "sh": [
+          "i"
+        ]
+      },
+      "finals": {
+        "a": [
+          "a"
+        ],
+        "o": [
+          "o"
+        ],
+        "e": [
+          "e"
+        ],
+        "i": [
+          "i"
+        ],
+        "u": [
+          "u"
+        ],
+        "v": [
+          "u"
+        ],
+        "ai": [
+          "p"
+        ],
+        "ei": [
+          "k"
+        ],
+        "ao": [
+          "c"
+        ],
+        "ou": [
+          "l"
+        ],
+        "an": [
+          "z"
+        ],
+        "en": [
+          "n"
+        ],
+        "ang": [
+          "m"
+        ],
+        "eng": [
+          "t"
+        ],
+        "ong": [
+          "h"
+        ],
+        "ia": [
+          "j"
+        ],
+        "ie": [
+          "y"
+        ],
+        "iao": [
+          "f"
+        ],
+        "iu": [
+          "x"
+        ],
+        "ian": [
+          "q"
+        ],
+        "in": [
+          "b"
+        ],
+        "iang": [
+          "r"
+        ],
+        "ing": [
+          "g"
+        ],
+        "iong": [
+          "h"
+        ],
+        "ua": [
+          "w"
+        ],
+        "uo": [
+          "o"
+        ],
+        "uai": [
+          "y"
+        ],
+        "ui": [
+          "v"
+        ],
+        "uan": [
+          "d"
+        ],
+        "un": [
+          "s"
+        ],
+        "uang": [
+          "g"
+        ],
+        "ue": [
+          "w"
+        ],
+        "ve": [
+          "w"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "ea"
+        ],
+        "o": [
+          "eo"
+        ],
+        "e": [
+          "ee"
+        ],
+        "ai": [
+          "ep"
+        ],
+        "ei": [
+          "eb"
+        ],
+        "ao": [
+          "ec"
+        ],
+        "ou": [
+          "el"
+        ],
+        "an": [
+          "ez"
+        ],
+        "en": [
+          "en"
+        ],
+        "ang": [
+          "em"
+        ],
+        "eng": [
+          "eh"
+        ],
+        "er": [
+          "er"
+        ]
+      },
+      "zero_rule": "E 引导（双拼练习的数据里 ei=eb、eng=eh 与韵母键不一致，存疑）",
+      "overrides": {},
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "常用输入法不内置"
+      ],
+      "verified": "只有双拼练习一处",
+      "notes": [
+        "ü 与 u 同键，lu/lü、nu/nü 重码"
+      ],
+      "conflicts": [
+        {
+          "code": "lo",
+          "syllables": [
+            "lo",
+            "luo"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "lu",
+          "syllables": [
+            "lu",
+            "lv"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "nu",
+          "syllables": [
+            "nu",
+            "nv"
+          ],
+          "level": "常用"
+        }
+      ]
+    },
+    {
+      "id": "jiandao3",
+      "name": "键道双拼 3",
+      "tier": "爱好者",
+      "focus": false,
+      "initials": {
+        "zh": [
+          "f",
+          "q"
+        ],
+        "ch": [
+          "j",
+          "w"
+        ],
+        "sh": [
+          "e"
+        ]
+      },
+      "finals": {
+        "a": [
+          "p"
+        ],
+        "o": [
+          "l"
+        ],
+        "e": [
+          "j"
+        ],
+        "i": [
+          "k"
+        ],
+        "u": [
+          "m"
+        ],
+        "v": [
+          "l"
+        ],
+        "ai": [
+          "f"
+        ],
+        "ei": [
+          "w"
+        ],
+        "ao": [
+          "z"
+        ],
+        "ou": [
+          "s"
+        ],
+        "an": [
+          "e"
+        ],
+        "en": [
+          "n"
+        ],
+        "ang": [
+          "h"
+        ],
+        "eng": [
+          "t"
+        ],
+        "ong": [
+          "y"
+        ],
+        "ia": [
+          "p"
+        ],
+        "ie": [
+          "c"
+        ],
+        "iao": [
+          "q"
+        ],
+        "iu": [
+          "s"
+        ],
+        "ian": [
+          "d"
+        ],
+        "in": [
+          "b"
+        ],
+        "iang": [
+          "x"
+        ],
+        "ing": [
+          "g"
+        ],
+        "iong": [
+          "y"
+        ],
+        "ua": [
+          "c"
+        ],
+        "uo": [
+          "l"
+        ],
+        "uai": [
+          "d"
+        ],
+        "ui": [
+          "b"
+        ],
+        "uan": [
+          "r"
+        ],
+        "un": [
+          "w"
+        ],
+        "uang": [
+          "x"
+        ],
+        "ue": [
+          "f"
+        ],
+        "ve": [
+          "f"
+        ]
+      },
+      "zero_initial": {
+        "a": [
+          "xp"
+        ],
+        "o": [
+          "xl"
+        ],
+        "e": [
+          "xj"
+        ],
+        "ai": [
+          "xf"
+        ],
+        "ei": [
+          "xw"
+        ],
+        "ao": [
+          "xz"
+        ],
+        "ou": [
+          "xs"
+        ],
+        "an": [
+          "xe"
+        ],
+        "en": [
+          "xn"
+        ],
+        "ang": [
+          "xh"
+        ],
+        "eng": [
+          "xt"
+        ],
+        "er": [
+          "xm"
+        ]
+      },
+      "zero_rule": "X 引导 + 韵母键（会与 x 声母音节撞码，靠顶功/形码区分）",
+      "overrides": {
+        "ju": [
+          "jl"
+        ],
+        "qu": [
+          "ql"
+        ],
+        "xu": [
+          "xl"
+        ],
+        "yu": [
+          "yl"
+        ]
+      },
+      "jqxy_u_alt_v": false,
+      "builtin": [
+        "星空键道输入法"
+      ],
+      "verified": "只有双拼练习一处",
+      "notes": [
+        "属于键道（顶功音形码）的音码部分；连单韵母 a/e/i/u 都重新排了键，和全拼差别最大"
+      ],
+      "conflicts": [
+        {
+          "code": "dp",
+          "syllables": [
+            "da",
+            "dia"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "ds",
+          "syllables": [
+            "diu",
+            "dou"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "dw",
+          "syllables": [
+            "dei",
+            "dun"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ew",
+          "syllables": [
+            "shei",
+            "shun"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "fe",
+          "syllables": [
+            "fan",
+            "zhan"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "fh",
+          "syllables": [
+            "fang",
+            "zhang"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "fl",
+          "syllables": [
+            "fo",
+            "zhuo"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "fm",
+          "syllables": [
+            "fu",
+            "zhu"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "fn",
+          "syllables": [
+            "fen",
+            "zhen"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "fp",
+          "syllables": [
+            "fa",
+            "zha"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "fs",
+          "syllables": [
+            "fou",
+            "zhou"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ft",
+          "syllables": [
+            "feng",
+            "zheng"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "fw",
+          "syllables": [
+            "fei",
+            "zhei",
+            "zhun"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "gw",
+          "syllables": [
+            "gei",
+            "gun"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "hw",
+          "syllables": [
+            "hei",
+            "hun"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jb",
+          "syllables": [
+            "chui",
+            "jin"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jc",
+          "syllables": [
+            "chua",
+            "jie"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jd",
+          "syllables": [
+            "chuai",
+            "jian"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jf",
+          "syllables": [
+            "chai",
+            "jue"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jk",
+          "syllables": [
+            "chi",
+            "ji"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jl",
+          "syllables": [
+            "chuo",
+            "ju"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jp",
+          "syllables": [
+            "cha",
+            "jia"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jr",
+          "syllables": [
+            "chuan",
+            "juan"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "js",
+          "syllables": [
+            "chou",
+            "jiu"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jw",
+          "syllables": [
+            "chun",
+            "jun"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jx",
+          "syllables": [
+            "chuang",
+            "jiang"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "jy",
+          "syllables": [
+            "chong",
+            "jiong"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "kw",
+          "syllables": [
+            "kei",
+            "kun"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "lf",
+          "syllables": [
+            "lai",
+            "lve"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ll",
+          "syllables": [
+            "lo",
+            "luo",
+            "lv"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "lp",
+          "syllables": [
+            "la",
+            "lia"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ls",
+          "syllables": [
+            "liu",
+            "lou"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "lw",
+          "syllables": [
+            "lei",
+            "lun"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ms",
+          "syllables": [
+            "miu",
+            "mou"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "nf",
+          "syllables": [
+            "nai",
+            "nve"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "nl",
+          "syllables": [
+            "nuo",
+            "nv"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "ns",
+          "syllables": [
+            "niu",
+            "nou"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "qb",
+          "syllables": [
+            "qin",
+            "zhui"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "qc",
+          "syllables": [
+            "qie",
+            "zhua"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "qd",
+          "syllables": [
+            "qian",
+            "zhuai"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "qf",
+          "syllables": [
+            "que",
+            "zhai"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "qk",
+          "syllables": [
+            "qi",
+            "zhi"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "ql",
+          "syllables": [
+            "qu",
+            "zhuo"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "qp",
+          "syllables": [
+            "qia",
+            "zha"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "qr",
+          "syllables": [
+            "quan",
+            "zhuan"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "qs",
+          "syllables": [
+            "qiu",
+            "zhou"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "qw",
+          "syllables": [
+            "qun",
+            "zhei",
+            "zhun"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "qx",
+          "syllables": [
+            "qiang",
+            "zhuang"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "qy",
+          "syllables": [
+            "qiong",
+            "zhong"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "we",
+          "syllables": [
+            "chan",
+            "wan"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "wf",
+          "syllables": [
+            "chai",
+            "wai"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "wh",
+          "syllables": [
+            "chang",
+            "wang"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "wl",
+          "syllables": [
+            "chuo",
+            "wo"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "wm",
+          "syllables": [
+            "chu",
+            "wu"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "wn",
+          "syllables": [
+            "chen",
+            "wen"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "wp",
+          "syllables": [
+            "cha",
+            "wa"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "wt",
+          "syllables": [
+            "cheng",
+            "weng"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "ww",
+          "syllables": [
+            "chun",
+            "wei"
+          ],
+          "level": "仅兼容写法"
+        },
+        {
+          "code": "xf",
+          "syllables": [
+            "ai",
+            "xue"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "xl",
+          "syllables": [
+            "o",
+            "xu"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "xp",
+          "syllables": [
+            "a",
+            "xia"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "xs",
+          "syllables": [
+            "ou",
+            "xiu"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "xw",
+          "syllables": [
+            "ei",
+            "xun"
+          ],
+          "level": "常用"
+        },
+        {
+          "code": "yl",
+          "syllables": [
+            "yo",
+            "yu"
+          ],
+          "level": "生僻"
+        },
+        {
+          "code": "zw",
+          "syllables": [
+            "zei",
+            "zun"
+          ],
+          "level": "常用"
+        }
+      ]
+    }
+  ],
+  "name_only": [
+    {
+      "name": "徐氏双拼",
+      "tier": "少见",
+      "note": "维基列名"
+    },
+    {
+      "name": "新华双拼",
+      "tier": "少见",
+      "note": "维基列名"
+    },
+    {
+      "name": "UCDOS 双拼",
+      "tier": "少见",
+      "note": "维基列名，DOS 时代"
+    },
+    {
+      "name": "中文之星双拼",
+      "tier": "少见",
+      "note": "维基列名"
+    },
+    {
+      "name": "键道双拼 6",
+      "tier": "爱好者",
+      "note": "双拼练习有数据，但以飞键和大量单音节特例为主，未收入 JSON"
+    },
+    {
+      "name": "飞猫双拼",
+      "tier": "爱好者",
+      "note": "维基列名"
+    },
+    {
+      "name": "C 双拼",
+      "tier": "爱好者",
+      "note": "按整个音节查表编码，不是「声母键+韵母键」结构，双拼练习有表，未收入"
+    },
+    {
+      "name": "首文双拼 / 首道双拼 / 首右双拼 / 万象双拼",
+      "tier": "爱好者",
+      "note": "据少数派文章，近年爱好者用算法优化出的方案"
+    }
+  ]
+}

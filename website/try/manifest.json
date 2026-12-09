@@ -1,0 +1,305 @@
+{
+  "version": 2,
+  "dictionaries": [
+    {
+      "bytes": 7050182,
+      "entries": 167711,
+      "file": "zh_lexicon.dict",
+      "kind": 1,
+      "sha256": "608806163fe8cefd391d732b7380a6b3838b312c9584a074ca629720e1f2c578",
+      "gzip_bytes": 3596412,
+      "gzip_sha256": "5d9eceb9b4769d362b0998ffbe50307df42d250f9fe56e8a2dd3f0f16b8eadf0",
+      "sources": [
+        "aishell-1-transcript",
+        "aosp-pinyinime",
+        "fusion-ime-zh-internet-words",
+        "fusion-ime-zh-japan-life-words",
+        "fusion-ime-zh-japan-places",
+        "fusion-ime-zh-modern-sentences",
+        "fusion-ime-zh-modern-words",
+        "jieba-dict",
+        "mic-municipality-codes",
+        "mozillazg-phrase-pinyin-data",
+        "mozillazg-pinyin-data",
+        "opencc-japanese-variants",
+        "sudachidict-core",
+        "sudachidict-small",
+        "tatoeba-cmn",
+        "tatoeba-jpn",
+        "thuocl",
+        "unihan-mandarin",
+        "zhwikinews-articles"
+      ]
+    },
+    {
+      "bytes": 2281856,
+      "entries": 99003,
+      "file": "zh_bigram.dict",
+      "kind": 2,
+      "sha256": "f8b3ec51862d81a28b53fff4c31b8b5f68793afaf6c6745e255483392c381c2b",
+      "gzip_bytes": 745413,
+      "gzip_sha256": "3995dfb09320d5d41b046741817e28131bc5a624d1abca09e4deae9f89e42698",
+      "sources": [
+        "aishell-1-transcript",
+        "aosp-pinyinime",
+        "fusion-ime-zh-internet-words",
+        "fusion-ime-zh-japan-life-words",
+        "fusion-ime-zh-japan-places",
+        "fusion-ime-zh-modern-sentences",
+        "fusion-ime-zh-modern-words",
+        "jieba-dict",
+        "mic-municipality-codes",
+        "mozillazg-phrase-pinyin-data",
+        "mozillazg-pinyin-data",
+        "opencc-japanese-variants",
+        "sudachidict-core",
+        "sudachidict-small",
+        "tatoeba-cmn",
+        "tatoeba-jpn",
+        "thuocl",
+        "unihan-mandarin",
+        "zhwikinews-articles"
+      ]
+    },
+    {
+      "bytes": 1042090,
+      "entries": 27007,
+      "file": "ja_lexicon.dict",
+      "kind": 3,
+      "sha256": "2ff31595872aac06060e861bb6715b3222d61b8a0fcdec5531872dfb482801a8",
+      "gzip_bytes": 416517,
+      "gzip_sha256": "7404339592092ba1b26264bacddd5822199e7ff06b02def56a758eb7a13372c7",
+      "sources": [
+        "sudachidict-core",
+        "sudachidict-small",
+        "tatoeba-jpn"
+      ]
+    },
+    {
+      "bytes": 90770,
+      "entries": 6678,
+      "file": "ja_kanji_mandarin.dict",
+      "kind": 4,
+      "sha256": "4e9d2fbe7415469c933527ec0677ba536794682f61a1cd6a5942c77cfbd257d9",
+      "gzip_bytes": 46411,
+      "gzip_sha256": "db8b7bb2f6a1b7acdaf2dc7c9769a5b711e8641e8be5bd1c44a18fca3a952171",
+      "sources": [
+        "fusion-ime-ja-kanji-extra-readings",
+        "opencc-japanese-variants",
+        "sudachidict-core",
+        "sudachidict-small",
+        "unihan-mandarin"
+      ]
+    },
+    {
+      "bytes": 2829476,
+      "entries": 26512,
+      "file": "loanwords.dict",
+      "kind": 5,
+      "sha256": "446add41f4417913ed31d9463e5261e329ec7e3ed77eb669e67e23759fb0f4c5",
+      "gzip_bytes": 930786,
+      "gzip_sha256": "3b6d76c9c4ef4049ab5b80c22297587087737bcfd2435e6f33f32b87fc8bdf33",
+      "sources": [
+        "unidic-loanwords",
+        "wold-japanese"
+      ]
+    },
+    {
+      "bytes": 792778,
+      "entries": 45000,
+      "file": "en_words.dict",
+      "kind": 6,
+      "sha256": "b282f79ce8976e46162cbeeb40fc951358ee43f6030396294104df0ba71a0813",
+      "gzip_bytes": 320614,
+      "gzip_sha256": "2019aee18471c1f416df2f6314b9ac53928f6331924bc951f107c96f92d6c292",
+      "sources": [
+        "tatoeba-eng"
+      ]
+    },
+    {
+      "bytes": 106315,
+      "entries": 8121,
+      "file": "radical_aux.dict",
+      "kind": 7,
+      "sha256": "d0a77bbe6eca8d471a7894d525c8d3da644c7f22842e66807a3c1300363c130b",
+      "gzip_bytes": 34358,
+      "gzip_sha256": "bf3587e96f663eaa0f1bd8a9839e487781b331655327caa3b49d7a35a546575d",
+      "sources": [
+        "unicode-cjk-radicals",
+        "unihan-mandarin",
+        "unihan-radicals"
+      ]
+    },
+    {
+      "bytes": 1326307,
+      "entries": 28004,
+      "file": "ja_mixed.dict",
+      "kind": 8,
+      "sha256": "85bd6d6baa1e41e2b3167c6156860cb6064436ae1f5739324094ff40822a031b",
+      "gzip_bytes": 524371,
+      "gzip_sha256": "85c86cb3f593e4f2d6d34f11ced2ce83c3cce168749d8dc8764813b9800f2ed9",
+      "sources": [
+        "fusion-ime-ja-kanji-extra-readings",
+        "opencc-japanese-variants",
+        "sudachidict-core",
+        "sudachidict-small",
+        "tatoeba-jpn",
+        "unihan-mandarin"
+      ]
+    }
+  ],
+  "dictionary_bytes": 15519774,
+  "wasm": {
+    "file": "fusion_web.wasm",
+    "bytes": 1655942,
+    "sha256": "b33c9cb74429fb7162dde7a34fead56acaeb204de53890a8b7f50398c9a1b954",
+    "gzip_bytes": 505875,
+    "gzip_sha256": "e4b7d4d822a85038c243783675a6b0ce8c8b720162d81bb5f41f792b31d58831"
+  },
+  "sources": {
+    "aishell-1-transcript": {
+      "version": "2017 年 AISHELL-1 转写 v0.8；发布方镜像 bbe295d530192a4cd41644b711c9aecd087df653",
+      "url": "https://huggingface.co/datasets/AISHELL/AISHELL-1/resolve/bbe295d530192a4cd41644b711c9aecd087df653/data_aishell/transcript/aishell_transcript_v0.8.txt",
+      "license": "Apache-2.0"
+    },
+    "aosp-pinyinime": {
+      "version": "256dc3edea464afb7696d807791cd12ac2be3c2b",
+      "url": "https://android.googlesource.com/platform/packages/inputmethods/PinyinIME/+/256dc3edea464afb7696d807791cd12ac2be3c2b/jni/data/rawdict_utf16_65105_freq.txt?format=TEXT",
+      "license": "Apache-2.0"
+    },
+    "fusion-ime-ja-kanji-extra-readings": {
+      "version": "T44",
+      "url": "data/ja_kanji_extra_readings.tsv",
+      "license": "GPL-3.0-only（项目自编，随项目授权）"
+    },
+    "fusion-ime-zh-internet-words": {
+      "version": "2026-12-08",
+      "url": "data/zh_internet_words.tsv",
+      "license": "项目自有数据"
+    },
+    "fusion-ime-zh-japan-life-words": {
+      "version": "T56",
+      "url": "tools/data/zh_japan_life_words.tsv",
+      "license": "项目自有数据"
+    },
+    "fusion-ime-zh-japan-places": {
+      "version": "T05h",
+      "url": "data/zh_japan_places.tsv",
+      "license": "项目自有数据（自编部分）"
+    },
+    "fusion-ime-zh-modern-sentences": {
+      "version": "T05d",
+      "url": "tools/data/zh_modern_sentences.txt",
+      "license": "项目自有数据"
+    },
+    "fusion-ime-zh-modern-words": {
+      "version": "T62",
+      "url": "data/zh_modern_words.tsv",
+      "license": "项目自有数据"
+    },
+    "jieba-dict": {
+      "version": "v0.42.1",
+      "url": "https://raw.githubusercontent.com/fxsjy/jieba/v0.42.1/jieba/dict.txt",
+      "license": "MIT"
+    },
+    "mic-municipality-codes": {
+      "version": "2024-01-01",
+      "url": "https://www.soumu.go.jp/main_content/000925835.xlsx",
+      "license": "公共数据利用规约 1.0（可按 CC BY 4.0 使用）"
+    },
+    "mozillazg-phrase-pinyin-data": {
+      "version": "v0.19.0",
+      "url": "https://raw.githubusercontent.com/mozillazg/phrase-pinyin-data/v0.19.0/pinyin.txt",
+      "license": "MIT"
+    },
+    "mozillazg-pinyin-data": {
+      "version": "v0.15.0，Unihan 16.0.0",
+      "url": "https://raw.githubusercontent.com/mozillazg/pinyin-data/v0.15.0/kMandarin.txt",
+      "license": "MIT AND Unicode-3.0"
+    },
+    "opencc-japanese-variants": {
+      "version": "ver.1.1.9",
+      "url": "https://github.com/BYVoid/OpenCC/tree/ver.1.1.9/data/dictionary",
+      "license": "Apache-2.0"
+    },
+    "sudachidict-core": {
+      "version": "v20260723，V0 源词表",
+      "url": "https://sudachi.s3.ap-northeast-1.amazonaws.com/sudachidict-raw/20260723/core_lex.zip",
+      "license": "Apache-2.0；保留 NEologd 来源声明"
+    },
+    "sudachidict-small": {
+      "version": "v20260723，V0 源词表",
+      "url": "https://sudachi.s3.ap-northeast-1.amazonaws.com/sudachidict-raw/20260723/small_lex.zip",
+      "license": "Apache-2.0；保留 UniDic BSD 来源声明"
+    },
+    "tatoeba-cmn": {
+      "version": "2026-12-05 导出",
+      "url": "https://downloads.tatoeba.org/exports/per_language/cmn/cmn_sentences.tsv.bz2",
+      "license": "CC-BY-2.0-FR OR CC0-1.0，按句"
+    },
+    "tatoeba-eng": {
+      "version": "2026-12-05 导出，2026-12-07 锁定详细版",
+      "url": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_detailed.tsv.bz2",
+      "license": "CC-BY-2.0-FR OR CC0-1.0，按句"
+    },
+    "tatoeba-jpn": {
+      "version": "2026-12-05 导出",
+      "url": "https://downloads.tatoeba.org/exports/per_language/jpn/jpn_sentences_detailed.tsv.bz2",
+      "license": "CC-BY-2.0-FR OR CC0-1.0，按句；含公有领域 Tanaka Corpus"
+    },
+    "thuocl": {
+      "version": "2018-11-21 提交 a30ce79d895d01ab5132a5c74c29703ff7efb4cc；所用词表发布于 2016–2017",
+      "url": "https://codeload.github.com/thunlp/THUOCL/zip/a30ce79d895d01ab5132a5c74c29703ff7efb4cc",
+      "license": "MIT"
+    },
+    "unicode-cjk-radicals": {
+      "version": "17.0.0",
+      "url": "https://www.unicode.org/Public/17.0.0/ucd/CJKRadicals.txt",
+      "license": "Unicode-3.0"
+    },
+    "unidic-loanwords": {
+      "version": "2.1.2",
+      "url": "https://lindera.dev/unidic-mecab-2.1.2.tar.gz",
+      "license": "BSD-3-Clause"
+    },
+    "unihan-mandarin": {
+      "version": "17.0.0",
+      "url": "https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip",
+      "license": "Unicode-3.0"
+    },
+    "unihan-radicals": {
+      "version": "17.0.0",
+      "url": "https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip",
+      "license": "Unicode-3.0"
+    },
+    "wold-japanese": {
+      "version": "WOLD 2009，CLDF v4.0",
+      "url": "https://codeload.github.com/lexibank/wold/zip/refs/tags/v4.0",
+      "license": "CC-BY-4.0"
+    },
+    "zhwikinews-articles": {
+      "version": "2026-12-01",
+      "url": "https://dumps.wikimedia.org/zhwikinews/20261201/zhwikinews-20261201-pages-articles.xml.bz2",
+      "license": "CC-BY-4.0"
+    }
+  },
+  "notices": "third-party-notices.txt",
+  "attribution": "third-party-attribution.zip",
+  "attachments": [
+    {
+      "file": "third-party-notices.txt",
+      "bytes": 154956,
+      "sha256": "77c5a2a70c7757bcd27a815e24ee0c035924a02eb5103ce3c83c2e3e6e7256ef"
+    },
+    {
+      "file": "third-party-notices.md",
+      "bytes": 154956,
+      "sha256": "77c5a2a70c7757bcd27a815e24ee0c035924a02eb5103ce3c83c2e3e6e7256ef"
+    },
+    {
+      "file": "third-party-attribution.zip",
+      "bytes": 7095382,
+      "sha256": "2dfca142190bb3c89a3796aa10bfd26b623243f970b8f9452d964368162691f3"
+    }
+  ]
+}

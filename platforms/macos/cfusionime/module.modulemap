@@ -1,0 +1,4 @@
+module CFusionIME [system] {
+    header "swift_flags.h"
+    export *
+}

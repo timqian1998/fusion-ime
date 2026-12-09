@@ -1,0 +1,11 @@
+[package]
+name = "fusion-playground"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fusion-cli = { path = "../fusion-cli" }
+fusion-core = { path = "../fusion-core" }
+fusion-session = { path = "../fusion-session" }
+serde_json = "1"

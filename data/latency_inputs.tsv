@@ -1,0 +1,31 @@
+# scheme	input	context (optional JSON string)
+quanpin	woxiangquchifan
+quanpin	zhongguodezhongguod
+quanpin	qiangjing
+quanpin	zhongg
+quanpin	zhonghuarenmingongheguochenglile
+xiaohe	woxlquiifj
+xiaohe	vsgodevsgod
+xiaohe	qljk
+xiaohe	vsg
+xiaohe	xnhe
+xiaohe	xnku
+xiaohe	vshxrfmbgshegoiglilewomfdzhfgcxk
+all	co
+all	com
+all	ts
+all	nihongo
+all	tsunami
+all	connbini
+all	yyds
+all	i like sushi very much
+quanpin	zhongguo	"computer "
+xiaohe	vsgo	"computer "
+# Long uninterrupted compositions. Quanpin ends on a syllable prefix.
+quanpin	niwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomens
+quanpin	wozhongguozhongguozhongguozhongguozhongguozhongguozhongguozhongguozhongguozhongguozhongguozhongg
+quanpin	niwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomenshiwomens
+xiaohe	vsgowomfuixnhevsgowomfuixnhevsgowomfuixnhevsgowomfuixnhevsgowomf
+xiaohe	vsgowomfuixnhevsgowomfuixnhevsgowomfuixnhevsgowomfuixnhevsgowomfuixnhevsgowomfuixnhevsgowomfuixnhevsgowomfuixnhevsgowomfuixnhevs
+weiruan	vsgowomfuixchevsgowomfuixchevsgowomfuixchevsgowomfuixchevsgowomfuixchevsgowomfuixchevsgowomfuixc
+weiruan	vsgowomfuixchevsgowomfuixchevsgowomfuixchevsgowomfuixchevsgowomfuixchevsgowomfuixchevsgowomfuixchevsgowomfuixchevsgowomfuixchevs

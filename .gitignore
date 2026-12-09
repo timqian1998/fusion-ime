@@ -1,0 +1,47 @@
+# Build outputs (should live in FUSION_IME_HOME, ignored here as a safety net)
+target/
+build/
+dist/
+out/
+*.dll
+*.exe
+*.pdb
+*.lib
+*.obj
+*.exp
+*.ilk
+*.dylib
+*.so
+*.a
+*.o
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Large data (raw downloads and built dictionaries belong in FUSION_IME_HOME)
+/cache/
+/data/raw/
+/data/build/
+
+# Editors / OS
+.vs/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Xcode (macOS / iOS later)
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# Logs
+*.log

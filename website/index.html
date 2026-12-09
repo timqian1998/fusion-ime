@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>融合输入法 · 中文、日语、英文一起打</title>
+  <meta name="description" content="融合输入法：一个输入法同时打中文、日语和英文，自动识别语言，用中文读音打日语动词，支持全拼和小鹤、微软等双拼。完全离线，开源。">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#534AB7">
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://fusionime.com/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://fusionime.com/">
+  <link rel="alternate" hreflang="en" href="https://fusionime.com/en/">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#top" aria-label="融合输入法 首页">
+        <img src="images/icon.svg" width="32" height="32" alt="">
+        <span>融合输入法</span>
+      </a>
+      <nav class="nav" aria-label="页面导航">
+        <a href="#features">特点</a>
+        <a href="#download">下载</a>
+        <a href="#privacy">隐私</a>
+        <a href="#open-source">开源</a>
+      </nav>
+      <a class="nav-lang" href="en/" hreflang="en" lang="en">English</a>
+      <a class="nav-gh" href="https://github.com/timqian1998/fusion-ime">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <canvas class="hero-fx" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <p class="eyebrow">中文 · 日本語 · English</p>
+        <h1>一个输入法，<br class="br-sm">中日英一起打</h1>
+        <p class="lead">不用切换。打一串字母，融合输入法自动判断你在打哪种语言，中文始终排在前面。不会读的日语汉字，用中文拼音也能打出来。</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#download">下载</a>
+          <a class="btn btn-ghost" href="https://github.com/timqian1998/fusion-ime">查看源码</a>
+        </div>
+        <p class="cta-note">Windows · macOS · iOS（开发中） · 完全离线 · 开源</p>
+
+        <div class="demo-stage" data-ime-demo data-space="空格"
+             data-captions='["中文排在前面；「咲く」「効く」用中文读音 xiao 加罗马字 ku 打出", "一看就是日语，直接给日语", "英文单词和对应的外来语一起出", "外来语注出原词和语种", "全拼整句输入，中文为主"]'>
+          <p class="sr-only">演示：用全拼打 xiaoku，候选依次是中文「笑哭」、日语「咲く（さく）」、中文「小」、日语「効く（きく）」等；接着演示 tsunami、keyboard、arubaito 和 nihaoshijie。</p>
+          <div class="demo-frame">
+            <div class="demo-field" aria-hidden="true">
+              <span class="demo-typed"></span><span class="demo-comp">xiaoku</span><span class="demo-caret"></span>
+              <kbd class="demo-key"></kbd>
+            </div>
+            <div class="ime" aria-hidden="true">
+              <div class="ime-top"><span class="ime-preedit">xiao ku</span><span class="ime-page">‹ 1 ›</span></div>
+              <div class="ime-row">
+                <span class="ime-hl"></span>
+                <span class="ime-c is-first" data-k="笑哭|zh"><span class="ime-n">1</span><span class="ime-t" lang="zh-Hans">笑哭</span><span class="ime-r"></span></span>
+                <span class="ime-c" data-k="咲く|ja"><span class="ime-n">2</span><span class="ime-t" lang="ja">咲く</span><span class="ime-r" lang="ja">さく</span></span>
+                <span class="ime-c" data-k="小|zh"><span class="ime-n">3</span><span class="ime-t" lang="zh-Hans">小</span><span class="ime-r"></span></span>
+                <span class="ime-c" data-k="効く|ja"><span class="ime-n">4</span><span class="ime-t" lang="ja">効く</span><span class="ime-r" lang="ja">きく</span></span>
+                <span class="ime-c" data-k="晓|zh"><span class="ime-n">5</span><span class="ime-t" lang="zh-Hans">晓</span><span class="ime-r"></span></span>
+                <span class="ime-c" data-k="肖|zh"><span class="ime-n">6</span><span class="ime-t" lang="zh-Hans">肖</span><span class="ime-r"></span></span>
+                <span class="ime-c" data-k="校|zh"><span class="ime-n">7</span><span class="ime-t" lang="zh-Hans">校</span><span class="ime-r"></span></span>
+                <span class="ime-c" data-k="萧|zh"><span class="ime-n">8</span><span class="ime-t" lang="zh-Hans">萧</span><span class="ime-r"></span></span>
+                <span class="ime-c" data-k="消|zh"><span class="ime-n">9</span><span class="ime-t" lang="zh-Hans">消</span><span class="ime-r"></span></span>
+              </div>
+            </div>
+            <p class="demo-caption" aria-hidden="true">中文排在前面；「咲く」「効く」用中文读音 xiao 加罗马字 ku 打出</p>
+            <button class="demo-pause" type="button" hidden aria-pressed="false" aria-label="暂停动画"
+                    data-pause="暂停动画" data-play="播放动画">
+              <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="3" height="10" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/></svg>
+              <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9a.6.6 0 0 0 .9.5l7.2-4.5a.6.6 0 0 0 0-1L5.9 3a.6.6 0 0 0-.9.5z"/></svg>
+            </button>
+          </div>
+          <div class="try-bar" data-try hidden data-base="try/"
+               data-starting="正在载入引擎……"
+               data-loading="正在载入词典 {n} / {t} MB，只下载这一次"
+               data-ready="直接打字，比如 xiaoku、tsunami、arubaito、nihaoshijie。数字键选词，空格上屏，- 和 = 翻页，Tab 切换语言"
+               data-blur="点一下输入框，继续打字"
+               data-ime="请先把系统输入法切到英文，再在这里打字"
+               data-error="试打文件没能载入，可以先看上面的演示"
+               data-touch="在线试打需要实体键盘，请用电脑打开这一页"
+               data-label="试打输入框"
+               data-force-zh="只出中文" data-force-ja="只出日语" data-force-en="只出英文">
+            <button class="btn btn-ghost btn-sm try-start" type="button" data-try-start>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5.5 8.5h1M9.5 8.5h1M13.5 8.5h1M6.5 11.5h7"/></svg>自己打打看
+            </button>
+            <p class="try-note">真实引擎在浏览器里运行，打的字不离开本机</p>
+            <div class="try-tools" hidden>
+              <div class="seg" role="radiogroup" aria-label="输入方案">
+                <button type="button" role="radio" aria-checked="true" data-scheme="quanpin">全拼</button>
+                <button type="button" role="radio" aria-checked="false" data-scheme="xiaohe">小鹤双拼</button>
+                <button type="button" role="radio" aria-checked="false" data-scheme="weiruan">微软双拼</button>
+              </div>
+              <a class="text-link" href="try/third-party-notices.txt">词典来源与许可</a>
+              <button class="text-link" type="button" data-try-stop>回到演示</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <h2 id="features-title">打字的时候，不用想现在是哪种语言</h2>
+
+        <div class="demo-list">
+          <article class="demo">
+            <div class="demo-text">
+              <h3>中文，整句出来</h3>
+              <p>全拼、双拼都能整句输入。有歧义时中文优先，外语要明显更像才会排到第一。</p>
+              <p class="keys"><kbd>nihaoshijie</kbd> → 你好世界</p>
+            </div>
+            <figure class="shot shot-bare">
+              <div class="shot-scroll">
+                <picture>
+                  <source srcset="images/macos-candidates-sentence-dark.png" media="(prefers-color-scheme: dark)">
+                  <img loading="lazy" decoding="async" src="images/macos-candidates-sentence-light.png" width="630" height="98"
+                       alt="打 nihaoshijie，第一候选是「你好世界」">
+                </picture>
+              </div>
+              <figcaption class="shot-os">macOS</figcaption>
+            </figure>
+          </article>
+
+          <article class="demo">
+            <div class="demo-text">
+              <h3>汉字按中文读音，送假名按罗马字</h3>
+              <p>不知道日语怎么读的汉字，按中文拼音打，后面的假名照常打罗马字，就能得到日语词。纯汉字的日语词下面会用小字注出读音。</p>
+              <p class="keys">小鹤双拼 <kbd>pc</kbd> 抛 + <kbd>ru</kbd> る → <span lang="ja">抛る（ほうる）</span></p>
+            </div>
+            <figure class="shot">
+              <div class="shot-scroll">
+                <picture>
+                  <source srcset="images/candidates-verb-dark.png" media="(prefers-color-scheme: dark)">
+                  <img loading="lazy" decoding="async" src="images/candidates-verb-light.png" width="771" height="98"
+                       alt="小鹤双拼打 pcru，第一候选是「抛る」，下面注「ほうる」">
+                </picture>
+              </div>
+              <figcaption class="shot-os">Windows</figcaption>
+            </figure>
+          </article>
+
+          <article class="demo">
+            <div class="demo-text">
+              <h3>外来语，注出原词</h3>
+              <p>按罗马字打外来语，得到片假名，下面注出原词和来自哪种语言。原词本身也是候选。</p>
+              <p class="keys"><kbd>arubaito</kbd> → <span lang="ja">アルバイト</span>〔德〕Arbeit</p>
+            </div>
+            <figure class="shot shot-bare">
+              <div class="shot-scroll">
+                <picture>
+                  <source srcset="images/macos-candidates-loanword-dark.png" media="(prefers-color-scheme: dark)">
+                  <img loading="lazy" decoding="async" src="images/macos-candidates-loanword-light.png" width="1126" height="98"
+                       alt="打 arubaito，第一候选是「アルバイト」，下面注「〔德〕Arbeit」；第二候选是「Arbeit」，后面是「アルバイト所得」「アルバイト代」等">
+                </picture>
+              </div>
+              <figcaption class="shot-os">macOS</figcaption>
+            </figure>
+          </article>
+        </div>
+
+        <ul class="features">
+          <li>
+            <span class="glyph" aria-hidden="true">识</span>
+            <h3>自动识别语言</h3>
+            <p>看你打的字母，也看光标前的文字。前面是日语，接着就更偏向日语。</p>
+          </li>
+          <li>
+            <span class="glyph" aria-hidden="true">英</span>
+            <h3>英文也在同一页</h3>
+            <p>英文单词和中文、日语候选排在一起。<kbd>computer</kbd> 还能出 <span lang="ja">コンピューター</span>。只想打英文时，按 Shift 切到纯英文。</p>
+          </li>
+          <li>
+            <span class="glyph" aria-hidden="true">双</span>
+            <h3>全拼和 18 种双拼</h3>
+            <p>小鹤双拼、微软双拼重点保证。支持模糊音、自动纠错和分步选字。日语罗马字的写法不随双拼方案改变。</p>
+          </li>
+          <li>
+            <span class="glyph" aria-hidden="true">，</span>
+            <h3>逗号默认中文「，」</h3>
+            <p>逗号键默认出「，」，连按依次换成「、」「,」。英文后面出半角标点，数字里的小数点和冒号保持半角。设置里可以选「总是全角」。</p>
+          </li>
+          <li>
+            <span class="glyph" aria-hidden="true">形</span>
+            <h3>辅助码</h3>
+            <p>打完双拼再加一两码形码，快速选字。内置开源部首辅助码，也可以导入自己的小鹤形码表。</p>
+          </li>
+          <li>
+            <span class="glyph" aria-hidden="true">记</span>
+            <h3>越用越顺手</h3>
+            <p>记住你选过的词，下次排得更前。有无痕模式，学习记录可以导出、导入、清除。</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="engine" aria-labelledby="engine-title">
+      <div class="wrap">
+        <h2 id="engine-title">一次按键，三路同时查</h2>
+        <p class="section-lead">同一串字母，分别当作拼音、日语罗马字和英文去查词。每种语言先在自己内部排好，再按识别打分合并。下面是引擎对 <kbd>xiaoku</kbd> 的真实输出。</p>
+        <div class="flow" data-flow>
+          <svg class="flow-lines" aria-hidden="true"></svg>
+          <div class="flow-col">
+            <div class="flow-node flow-in">
+              <span class="flow-label">按键</span>
+              <kbd>xiaoku</kbd>
+            </div>
+          </div>
+          <div class="flow-col flow-lanes">
+            <div class="flow-node flow-lane" data-lang="zh">
+              <span class="flow-label"><i class="flow-dot"></i>中文<b>35</b></span>
+              <span class="flow-bar"><span style="--v: 35"></span></span>
+              <span class="flow-words" lang="zh-Hans">笑哭 · 小 · 笑 · 晓</span>
+            </div>
+            <div class="flow-node flow-lane" data-lang="ja">
+              <span class="flow-label"><i class="flow-dot"></i>日语<b>38</b></span>
+              <span class="flow-bar"><span style="--v: 38"></span></span>
+              <span class="flow-words" lang="ja">咲く · 効く · 嘯く</span>
+            </div>
+            <div class="flow-node flow-lane" data-lang="en">
+              <span class="flow-label"><i class="flow-dot"></i>英文<b>0</b></span>
+              <span class="flow-bar"><span style="--v: 0"></span></span>
+              <span class="flow-words" lang="en">xiaoku</span>
+            </div>
+          </div>
+          <div class="flow-col">
+            <div class="flow-node flow-rank">
+              <span class="flow-label">识别与排序</span>
+              <p>日语 38 分，比中文 35 分高，但没有超过中文 12 分的主场优势，所以中文排第一。日语的词典词留在第 2、4 位。</p>
+            </div>
+          </div>
+          <div class="flow-col">
+            <div class="flow-node flow-out">
+              <span class="flow-label">候选窗</span>
+              <ol class="flow-list">
+                <li class="is-first"><span>1</span><span lang="zh-Hans">笑哭</span></li>
+                <li><span>2</span><span lang="ja">咲く</span></li>
+                <li><span>3</span><span lang="zh-Hans">小</span></li>
+                <li><span>4</span><span lang="ja">効く</span></li>
+              </ol>
+            </div>
+          </div>
+          <button class="demo-pause flow-pause" type="button" hidden aria-pressed="false" aria-label="暂停动画"
+                  data-pause="暂停动画" data-play="播放动画">
+            <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="3" height="10" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9a.6.6 0 0 0 .9.5l7.2-4.5a.6.6 0 0 0 0-1L5.9 3a.6.6 0 0 0-.9.5z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="native-title">
+      <div class="wrap">
+        <div class="native-text">
+          <h2 id="native-title">像系统自带的一样</h2>
+          <p>Windows 版使用 TSF，设置窗口和任务栏菜单照 Windows 11 的样子设计，跟随浅色、深色和显示缩放。Mac 版使用系统的输入法框架，设置和菜单都是原生界面。</p>
+          <p>三种语言可以分别开关。只开中文时，就是一个普通的中文输入法。</p>
+        </div>
+        <div class="gallery">
+          <figure class="shot shot-window gallery-win">
+            <picture>
+              <source srcset="images/settings-input-dark.png" media="(prefers-color-scheme: dark)">
+              <img loading="lazy" decoding="async" src="images/settings-input-light.png" width="690" height="450"
+                   alt="Windows 设置窗口的「输入」页：拼音方案选小鹤双拼，日语、英文开关打开，Shift 切换中英文，标点跟着语言">
+            </picture>
+            <figcaption>Windows · 设置窗口</figcaption>
+          </figure>
+          <figure class="shot shot-bare gallery-mac">
+            <picture>
+              <source srcset="images/macos-settings-dark.png" media="(prefers-color-scheme: dark)">
+              <img loading="lazy" decoding="async" src="images/macos-settings-light.png" width="541" height="478"
+                   alt="macOS 设置：拼音方案小鹤双拼，辅助码、标点、Shift 切换中英文、三种语言开关、自动纠错和模糊音">
+            </picture>
+            <figcaption>macOS · 设置</figcaption>
+          </figure>
+          <figure class="shot shot-bare gallery-menu">
+            <picture>
+              <source srcset="images/macos-menu-dark.png" media="(prefers-color-scheme: dark)">
+              <img loading="lazy" decoding="async" src="images/macos-menu-light.png" width="220" height="380"
+                   alt="macOS 菜单栏的输入法菜单：切换纯英文，全拼、小鹤双拼、微软双拼，自动纠错，无痕模式，导出、导入词库，清除学习记录">
+            </picture>
+            <figcaption>macOS · 输入法菜单</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <h2 id="download-title">下载</h2>
+        <p class="section-lead">所有平台共用同一个核心引擎。</p>
+        <div class="platforms">
+          <article class="platform">
+            <div class="platform-head">
+              <h3>macOS</h3>
+              <span class="badge badge-ok">可以用</span>
+            </div>
+            <p>1.0.0，已签名并经过 Apple 公证，自带完整词典。需要 Apple 芯片的 Mac、macOS 13 或更新。打开 dmg，把 FusionIME.app 拖到旁边的「Input Methods」文件夹（要输入 Mac 的登录密码），再到「系统设置 → 键盘 → 文本输入」里添加「融合输入法」。</p>
+            <a class="btn btn-primary btn-sm" href="https://github.com/timqian1998/fusion-ime/releases/latest/download/FusionIME-1.0.0.dmg" data-asset="FusionIME-1.0.0.dmg">下载 dmg</a>
+          </article>
+          <article class="platform">
+            <div class="platform-head">
+              <h3>Windows</h3>
+              <span class="badge badge-ok">可以用</span>
+            </div>
+            <p>1.0.0 安装包，约 110 MB，自带完整词典。需要 64 位的 Windows 10 或 11，安装时要管理员确认。装好后在「设置 → 时间和语言 → 语言和区域 → 中文 → 键盘」里添加「融合输入法」。</p>
+            <p class="platform-note">安装包还没有代码签名，双击后 Microsoft Defender SmartScreen 会提示「Windows 已保护你的电脑」。先确认文件是从本页下载的、校验值对得上，再点「更多信息」，然后点「仍要运行」。卸载在「设置 → 应用 → 已安装的应用」，默认保留学习记录。</p>
+            <a class="btn btn-primary btn-sm" href="https://github.com/timqian1998/fusion-ime/releases/latest/download/fusion-ime-1.0.0-windows-setup.exe" data-asset="fusion-ime-1.0.0-windows-setup.exe">下载安装包</a>
+          </article>
+          <article class="platform">
+            <div class="platform-head">
+              <h3>iOS</h3>
+              <span class="badge badge-dev">开发中</span>
+            </div>
+            <p>键盘已经能在 iPhone 上安装试用，不需要打开「允许完全访问」。</p>
+          </article>
+          <article class="platform">
+            <div class="platform-head">
+              <h3>安卓</h3>
+              <span class="badge badge-plan">计划中</span>
+            </div>
+            <p>在其他平台稳定之后开始。</p>
+          </article>
+        </div>
+        <p class="download-wait" role="status" tabindex="-1" data-download-wait hidden>这个安装包还在上传到 GitHub，请过一会儿再来下载。</p>
+        <p class="download-foot">历史版本、更新说明和校验文件 <a class="text-link" href="https://github.com/timqian1998/fusion-ime/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a> 都在 <a class="text-link" href="https://github.com/timqian1998/fusion-ime/releases">GitHub Releases</a>。</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap narrow">
+        <h2 id="privacy-title">完全离线</h2>
+        <p class="section-lead">输入法能看到你打的每一个字，所以它不联网。</p>
+        <ul class="checks">
+          <li><strong>不联网、不上传。</strong>没有云候选和统计，打的字不会离开你的设备。</li>
+          <li><strong>学习记录只存在本机。</strong>密码框不学习，无痕模式下也不学习。</li>
+          <li><strong>日志不记打的字。</strong>只记录操作名和错误码，方便排查问题。</li>
+          <li><strong>同步用你自己的网盘。</strong>多台设备之间，可以导出导入，或借用你选的网盘文件夹同步，不经过我们的服务器。</li>
+        </ul>
+        <p><a class="text-link" href="https://github.com/timqian1998/fusion-ime/blob/main/PRIVACY.md">阅读完整的隐私说明</a></p>
+      </div>
+    </section>
+
+    <section class="section" id="open-source" aria-labelledby="oss-title">
+      <div class="wrap narrow">
+        <h2 id="oss-title">开源</h2>
+        <p>融合输入法以 <strong>GPL-3.0-only</strong> 发布。核心引擎用 Rust 写成，Windows 外壳用 Rust，Mac 和 iOS 外壳用 Swift。</p>
+        <p>词典全部来自可以再分发的公开数据，例如 AOSP、SudachiDict、UniDic、Unicode Unihan 和 Tatoeba，只使用宽松许可，来源都有记录。项目采用双授权，贡献代码需要签贡献者协议。协议还在准备，现在先欢迎问题反馈和建议。</p>
+        <div class="cta cta-left">
+          <a class="btn btn-ghost" href="https://github.com/timqian1998/fusion-ime">GitHub 仓库</a>
+          <a class="text-link" href="https://github.com/timqian1998/fusion-ime/blob/main/CONTRIBUTING.md">参与贡献</a>
+          <a class="text-link" href="https://github.com/timqian1998/fusion-ime/blob/main/THIRD_PARTY_NOTICES.md">第三方声明</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>© 2026 timqian1998 · GPL-3.0-only</span>
+      <span>本站不使用 Cookie、统计脚本或外部字体。</span>
+    </div>
+  </footer>
+  <script src="ime-demo-data.js" defer></script>
+  <script src="site.js" defer></script>
+</body>
+</html>

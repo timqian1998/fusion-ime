@@ -1,0 +1,2141 @@
+japanese	chinese	pinyin	category	tier	source	corpus_count
+お台場	御台场	yu tai chang	街区	常用	fusion-ime-zh-japan-places	0
+かすみがうら市	霞浦市	xia pu shi	城市	少见	fusion-ime-zh-japan-places	0
+さいたま市	埼玉市	qi yu shi	政令市	常用	fusion-ime-zh-japan-places	2
+つくば	筑波	zhu bo	城市	常用	fusion-ime-zh-japan-places	0
+つくば市	筑波市	zhu bo shi	城市	少见	sudachidict-core	0
+ひたちなか市	常陆那珂市	chang lu na ke shi	城市	少见	fusion-ime-zh-japan-places	0
+みなとみらい	港未来	gang wei lai	车站	一般	fusion-ime-zh-japan-places	0
+一宮市	一宫市	yi gong shi	城市	少见	sudachidict-core	0
+一宮町	一宫町	yi gong ting	町	少见	sudachidict-core	0
+一戸町	一户町	yi hu ting	町	少见	sudachidict-core	0
+一関市	一关市	yi guan shi	城市	少见	sudachidict-core	0
+七宗町	七宗町	qi zong ting	町	少见	sudachidict-core	0
+七尾市	七尾市	qi wei shi	城市	少见	sudachidict-core	0
+七戸町	七户町	qi hu ting	町	少见	sudachidict-core	0
+七飯町	七饭町	qi fan ting	町	少见	sudachidict-core	0
+三十三間堂	三十三间堂	san shi san jian tang	寺社	一般	fusion-ime-zh-japan-places	0
+三原	三原	san yuan	城市	一般	sudachidict-core	1
+三原市	三原市	san yuan shi	城市	少见	sudachidict-core	0
+三原村	三原村	san yuan cun	村	少见	sudachidict-core	0
+三好市	三好市	san hao shi	城市	少见	sudachidict-core	0
+三宅村	三宅村	san zhai cun	村	少见	sudachidict-core	0
+三宅町	三宅町	san zhai ting	町	少见	sudachidict-core	0
+三島	三岛	san dao	城市	一般	fusion-ime-zh-japan-places	1
+三島市	三岛市	san dao shi	城市	少见	sudachidict-core	0
+三島村	三岛村	san dao cun	村	少见	sudachidict-core	0
+三島町	三岛町	san dao ting	町	少见	sudachidict-core	0
+三川町	三川町	san chuan ting	町	少见	sudachidict-core	0
+三戸町	三户町	san hu ting	町	少见	sudachidict-core	0
+三春町	三春町	san chun ting	町	少见	sudachidict-core	0
+三朝町	三朝町	san chao ting	町	少见	sudachidict-core	0
+三木市	三木市	san mu shi	城市	少见	sudachidict-core	0
+三木町	三木町	san mu ting	町	少见	sudachidict-core	0
+三条市	三条市	san tiao shi	城市	少见	sudachidict-core	0
+三次市	三次市	san ci shi	城市	少见	sudachidict-core	0
+三沢市	三泽市	san ze shi	城市	少见	sudachidict-core	0
+三浦	三浦	san pu	城市	一般	sudachidict-core	2
+三浦半島	三浦半岛	san pu ban dao	地区	一般	fusion-ime-zh-japan-places	0
+三浦市	三浦市	san pu shi	城市	少见	sudachidict-core	0
+三田市	三田市	san tian shi	城市	一般	sudachidict-core	1
+三種町	三种町	san zhong ting	町	少见	sudachidict-core	0
+三笠市	三笠市	san li shi	城市	少见	sudachidict-core	0
+三股町	三股町	san gu ting	町	少见	sudachidict-core	0
+三芳町	三芳町	san fang ting	町	少见	sudachidict-core	0
+三豊市	三丰市	san feng shi	城市	少见	sudachidict-core	0
+三郷市	三乡市	san xiang shi	城市	少见	sudachidict-core	0
+三郷町	三乡町	san xiang ting	町	少见	sudachidict-core	0
+三重	三重	san chong	都道府县	常用	fusion-ime-zh-japan-places	2
+三重県	三重县	san chong xian	都道府县	常用	sudachidict-core	1
+三鷹市	三鹰市	san ying shi	城市	少见	sudachidict-core	0
+上三川町	上三川町	shang san chuan ting	町	少见	sudachidict-core	0
+上勝町	上胜町	shang sheng ting	町	少见	sudachidict-core	0
+上北山村	上北山村	shang bei shan cun	村	少见	sudachidict-core	0
+上士幌町	上士幌町	shang shi huang ting	町	少见	sudachidict-core	0
+上天草市	上天草市	shang tian cao shi	城市	少见	sudachidict-core	0
+上富田町	上富田町	shang fu tian ting	町	少见	sudachidict-core	0
+上富良野町	上富良野町	shang fu liang ye ting	町	少见	sudachidict-core	0
+上小阿仁村	上小阿仁村	shang xiao a ren cun	村	少见	sudachidict-core	0
+上尾市	上尾市	shang wei shi	城市	少见	sudachidict-core	0
+上山市	上山市	shang shan shi	城市	少见	sudachidict-core	0
+上峰町	上峰町	shang feng ting	町	少见	sudachidict-core	0
+上島町	上岛町	shang dao ting	町	少见	sudachidict-core	0
+上川町	上川町	shang chuan ting	町	少见	sudachidict-core	0
+上市町	上市町	shang shi ting	町	少见	sudachidict-core	0
+上松町	上松町	shang song ting	町	少见	sudachidict-core	0
+上板町	上板町	shang ban ting	町	少见	sudachidict-core	0
+上毛町	上毛町	shang mao ting	町	少见	sudachidict-core	0
+上牧町	上牧町	shang mu ting	町	少见	sudachidict-core	0
+上田	上田	shang tian	城市	一般	fusion-ime-zh-japan-places	1
+上田市	上田市	shang tian shi	城市	少见	sudachidict-core	0
+上砂川町	上砂川町	shang sha chuan ting	町	少见	sudachidict-core	0
+上賀茂神社	上贺茂神社	shang he mao shen she	寺社	一般	fusion-ime-zh-japan-places	0
+上越市	上越市	shang yue shi	城市	少见	sudachidict-core	0
+上郡町	上郡町	shang jun ting	町	少见	sudachidict-core	0
+上里町	上里町	shang li ting	町	少见	sudachidict-core	0
+上野	上野	shang ye	街区	常用	fusion-ime-zh-japan-places	3
+上野公園	上野公园	shang ye gong yuan	景点	常用	fusion-ime-zh-japan-places	0
+上野原市	上野原市	shang ye yuan shi	城市	少见	sudachidict-core	0
+上野村	上野村	shang ye cun	村	少见	sudachidict-core	0
+上関町	上关町	shang guan ting	町	少见	sudachidict-core	0
+上高地	上高地	shang gao di	景点	常用	fusion-ime-zh-japan-places	0
+下仁田町	下仁田町	xia ren tian ting	町	少见	sudachidict-core	0
+下北山村	下北山村	xia bei shan cun	村	少见	sudachidict-core	0
+下北沢	下北泽	xia bei ze	街区	常用	fusion-ime-zh-japan-places	1
+下呂	下吕	xia lv	城市	一般	fusion-ime-zh-japan-places	0
+下呂市	下吕市	xia lv shi	城市	少见	sudachidict-core	0
+下妻市	下妻市	xia qi shi	城市	少见	sudachidict-core	0
+下川町	下川町	xia chuan ting	町	少见	sudachidict-core	0
+下市町	下市町	xia shi ting	町	少见	sudachidict-core	0
+下松市	下松市	xia song shi	城市	少见	sudachidict-core	0
+下條村	下条村	xia tiao cun	村	少见	sudachidict-core	0
+下田	下田	xia tian	城市	一般	fusion-ime-zh-japan-places	0
+下田市	下田市	xia tian shi	城市	少见	sudachidict-core	0
+下諏訪町	下诹访町	xia zou fang ting	町	少见	sudachidict-core	0
+下郷町	下乡町	xia xiang ting	町	少见	sudachidict-core	0
+下野市	下野市	xia ye shi	城市	少见	sudachidict-core	0
+下関	下关	xia guan	城市	一般	fusion-ime-zh-japan-places	0
+下関市	下关市	xia guan shi	城市	少见	sudachidict-core	0
+下鴨神社	下鸭神社	xia ya shen she	寺社	一般	fusion-ime-zh-japan-places	0
+与論町	与论町	yu lun ting	町	少见	sudachidict-core	0
+与謝野町	与谢野町	yu xie ye ting	町	少见	sudachidict-core	0
+与那原町	与那原町	yu na yuan ting	町	少见	sudachidict-core	0
+与那国島	与那国岛	yu na guo dao	岛屿	一般	fusion-ime-zh-japan-places	0
+与那国町	与那国町	yu na guo ting	町	少见	sudachidict-core	0
+世田谷区	世田谷区	shi tian gu qu	区	常用	sudachidict-core	0
+世羅町	世罗町	shi luo ting	町	少见	sudachidict-core	0
+両国	两国	liang guo	街区	一般	fusion-ime-zh-japan-places	0
+両国国技館	两国国技馆	liang guo guo ji guan	景点	一般	fusion-ime-zh-japan-places	0
+中井町	中井町	zhong jing ting	町	少见	sudachidict-core	0
+中国地方	中国地方	zhong guo di fang	地区	一般	fusion-ime-zh-japan-places	0
+中土佐町	中土佐町	zhong tu zuo ting	町	少见	sudachidict-core	0
+中城村	中城村	zhong cheng cun	村	少见	sudachidict-core	0
+中央	中央	zhong yang	城市	一般	sudachidict-core	37
+中央区	中央区	zhong yang qu	区	常用	sudachidict-core	0
+中央市	中央市	zhong yang shi	城市	少见	sudachidict-core	0
+中富良野町	中富良野町	zhong fu liang ye ting	町	少见	sudachidict-core	0
+中尊寺	中尊寺	zhong zun si	寺社	一般	fusion-ime-zh-japan-places	0
+中山町	中山町	zhong shan ting	町	少见	sudachidict-core	0
+中島村	中岛村	zhong dao cun	村	少见	sudachidict-core	0
+中川村	中川村	zhong chuan cun	村	少见	sudachidict-core	0
+中川町	中川町	zhong chuan ting	町	少见	sudachidict-core	0
+中札内村	中札内村	zhong zha nei cun	村	少见	sudachidict-core	0
+中標津町	中标津町	zhong biao jin ting	町	少见	sudachidict-core	0
+中泊町	中泊町	zhong bo ting	町	少见	sudachidict-core	0
+中津川市	中津川市	zhong jin chuan shi	城市	少见	sudachidict-core	0
+中津市	中津市	zhong jin shi	城市	少见	sudachidict-core	0
+中禅寺湖	中禅寺湖	zhong chan si hu	景点	一般	fusion-ime-zh-japan-places	0
+中種子町	中种子町	zhong zhong zi ting	町	少见	sudachidict-core	0
+中能登町	中能登町	zhong neng deng ting	町	少见	sudachidict-core	0
+中部国際空港	中部国际机场	zhong bu guo ji ji chang	机场	常用	fusion-ime-zh-japan-places	0
+中野	中野	zhong ye	城市	一般	sudachidict-core	4
+中野区	中野区	zhong ye qu	区	常用	sudachidict-core	0
+中野市	中野市	zhong ye shi	城市	少见	sudachidict-core	0
+中間市	中间市	zhong jian shi	城市	少见	sudachidict-core	0
+中頓別町	中顿别町	zhong dun bie ting	町	少见	sudachidict-core	0
+串本町	串本町	chuan ben ting	町	少见	sudachidict-core	0
+串間市	串间市	chuan jian shi	城市	少见	sudachidict-core	0
+丸の内	丸之内	wan zhi nei	街区	常用	fusion-ime-zh-japan-places	0
+丸亀	丸龟	wan gui	城市	少见	fusion-ime-zh-japan-places	0
+丸亀市	丸龟市	wan gui shi	城市	少见	sudachidict-core	0
+丸森町	丸森町	wan sen ting	町	少见	sudachidict-core	0
+丹波山村	丹波山村	dan bo shan cun	村	少见	sudachidict-core	0
+丹波市	丹波市	dan bo shi	城市	少见	sudachidict-core	0
+丹波篠山市	丹波筱山市	dan bo xiao shan shi	城市	少见	fusion-ime-zh-japan-places	0
+久万高原町	久万高原町	jiu wan gao yuan ting	町	少见	sudachidict-core	0
+久喜市	久喜市	jiu xi shi	城市	少见	sudachidict-core	0
+久山町	久山町	jiu shan ting	町	少见	sudachidict-core	0
+久御山町	久御山町	jiu yu shan ting	町	少见	sudachidict-core	0
+久慈市	久慈市	jiu ci shi	城市	少见	sudachidict-core	0
+久留米	久留米	jiu liu mi	城市	一般	fusion-ime-zh-japan-places	0
+久留米市	久留米市	jiu liu mi shi	城市	少见	sudachidict-core	0
+久米南町	久米南町	jiu mi nan ting	町	少见	sudachidict-core	0
+久米島町	久米岛町	jiu mi dao ting	町	少见	sudachidict-core	0
+乙部町	乙部町	yi bu ting	町	少见	sudachidict-core	0
+九州	九州	jiu zhou	地区	常用	fusion-ime-zh-japan-places	23
+九度山町	九度山町	jiu du shan ting	町	少见	sudachidict-core	0
+九戸村	九户村	jiu hu cun	村	少见	sudachidict-core	0
+九重町	九重町	jiu chong ting	町	少见	fusion-ime-zh-japan-places	0
+亀山市	龟山市	gui shan shi	城市	少见	sudachidict-core	0
+亀岡市	龟冈市	gui gang shi	城市	少见	sudachidict-core	0
+二子新地	二子新地	er zi xin di	车站	一般	fusion-ime-zh-japan-places	0
+二子玉川	二子玉川	er zi yu chuan	车站	一般	fusion-ime-zh-japan-places	0
+二宮町	二宫町	er gong ting	町	少见	sudachidict-core	0
+二戸市	二户市	er hu shi	城市	少见	sudachidict-core	0
+二本松市	二本松市	er ben song shi	城市	少见	sudachidict-core	0
+二条城	二条城	er tiao cheng	景点	常用	fusion-ime-zh-japan-places	0
+五城目町	五城目町	wu cheng mu ting	町	少见	sudachidict-core	0
+五島市	五岛市	wu dao shi	城市	少见	sudachidict-core	0
+五戸町	五户町	wu hu ting	町	少见	sudachidict-core	0
+五所川原市	五所川原市	wu suo chuan yuan shi	城市	少见	sudachidict-core	0
+五木村	五木村	wu mu cun	村	少见	sudachidict-core	0
+五條市	五条市	wu tiao shi	城市	少见	sudachidict-core	0
+五泉市	五泉市	wu quan shi	城市	少见	sudachidict-core	0
+五稜郭	五棱郭	wu leng guo	景点	常用	fusion-ime-zh-japan-places	0
+五箇山	五箇山	wu ge shan	景点	一般	fusion-ime-zh-japan-places	0
+五霞町	五霞町	wu xia ting	町	少见	sudachidict-core	0
+井の頭公園	井之头公园	jing zhi tou gong yuan	景点	一般	fusion-ime-zh-japan-places	0
+井原市	井原市	jing yuan shi	城市	少见	sudachidict-core	0
+井川町	井川町	jing chuan ting	町	少见	sudachidict-core	0
+井手町	井手町	jing shou ting	町	少见	sudachidict-core	0
+亘理町	亘理町	gen li ting	町	少见	sudachidict-core	0
+交野市	交野市	jiao ye shi	城市	少见	sudachidict-core	0
+京丹後市	京丹后市	jing dan hou shi	城市	少见	sudachidict-core	0
+京丹波町	京丹波町	jing dan bo ting	町	少见	sudachidict-core	0
+京極町	京极町	jing ji ting	町	少见	sudachidict-core	0
+京田辺市	京田边市	jing tian bian shi	城市	少见	sudachidict-core	0
+京都	京都	jing du	都道府县	常用	fusion-ime-zh-japan-places	214
+京都市	京都市	jing du shi	政令市	常用	sudachidict-core	4
+京都府	京都府	jing du fu	都道府县	常用	sudachidict-core	1
+京都御所	京都御所	jing du yu suo	景点	一般	fusion-ime-zh-japan-places	0
+京都駅	京都站	jing du zhan	车站	常用	fusion-ime-zh-japan-places	0
+人吉市	人吉市	ren ji shi	城市	少见	sudachidict-core	0
+仁木町	仁木町	ren mu ting	町	少见	sudachidict-core	0
+仁淀川町	仁淀川町	ren dian chuan ting	町	少见	sudachidict-core	0
+今別町	今别町	jin bie ting	町	少见	sudachidict-core	0
+今帰仁村	今归仁村	jin gui ren cun	村	少见	sudachidict-core	0
+今治	今治	jin zhi	城市	一般	fusion-ime-zh-japan-places	0
+今治市	今治市	jin zhi shi	城市	少见	sudachidict-core	0
+今金町	今金町	jin jin ting	町	少见	sudachidict-core	0
+仙北市	仙北市	xian bei shi	城市	少见	sudachidict-core	0
+仙台	仙台	xian tai	城市	常用	fusion-ime-zh-japan-places	13
+仙台市	仙台市	xian tai shi	政令市	常用	sudachidict-core	2
+代々木	代代木	dai dai mu	车站	常用	fusion-ime-zh-japan-places	1
+代々木公園	代代木公园	dai dai mu gong yuan	景点	一般	fusion-ime-zh-japan-places	1
+代官山	代官山	dai guan shan	街区	常用	fusion-ime-zh-japan-places	0
+伊万里市	伊万里市	yi wan li shi	城市	少见	sudachidict-core	0
+伊丹	伊丹	yi dan	城市	一般	sudachidict-core	1
+伊丹市	伊丹市	yi dan shi	城市	少见	sudachidict-core	0
+伊丹空港	伊丹机场	yi dan ji chang	机场	常用	fusion-ime-zh-japan-places	0
+伊予市	伊豫市	yi yu shi	城市	少见	sudachidict-core	0
+伊仙町	伊仙町	yi xian ting	町	少见	sudachidict-core	0
+伊佐市	伊佐市	yi zuo shi	城市	少见	sudachidict-core	0
+伊勢	伊势	yi shi	城市	常用	fusion-ime-zh-japan-places	0
+伊勢原市	伊势原市	yi shi yuan shi	城市	少见	sudachidict-core	0
+伊勢崎市	伊势崎市	yi shi qi shi	城市	一般	sudachidict-core	1
+伊勢市	伊势市	yi shi shi	城市	少见	sudachidict-core	0
+伊勢神宮	伊势神宫	yi shi shen gong	寺社	常用	fusion-ime-zh-japan-places	0
+伊奈町	伊奈町	yi nai ting	町	少见	sudachidict-core	0
+伊平屋村	伊平屋村	yi ping wu cun	村	少见	sudachidict-core	0
+伊方町	伊方町	yi fang ting	町	少见	sudachidict-core	0
+伊是名村	伊是名村	yi shi ming cun	村	少见	sudachidict-core	0
+伊東	伊东	yi dong	城市	一般	fusion-ime-zh-japan-places	0
+伊東市	伊东市	yi dong shi	城市	少见	sudachidict-core	0
+伊根町	伊根町	yi gen ting	町	少见	sudachidict-core	0
+伊江村	伊江村	yi jiang cun	村	少见	sudachidict-core	0
+伊豆	伊豆	yi dou	城市	一般	sudachidict-core	3
+伊豆半島	伊豆半岛	yi dou ban dao	地区	常用	fusion-ime-zh-japan-places	0
+伊豆大島	伊豆大岛	yi dou da dao	岛屿	一般	fusion-ime-zh-japan-places	0
+伊豆市	伊豆市	yi dou shi	城市	少见	sudachidict-core	0
+伊賀市	伊贺市	yi he shi	城市	少见	sudachidict-core	0
+伊達	伊达	yi da	城市	一般	sudachidict-core	1
+伊達市	伊达市	yi da shi	城市	少见	sudachidict-core	0
+伊那市	伊那市	yi na shi	城市	少见	sudachidict-core	0
+伏見稲荷大社	伏见稻荷大社	fu jian dao he da she	寺社	常用	fusion-ime-zh-japan-places	0
+会津坂下町	会津坂下町	hui jin ban xia ting	町	少见	sudachidict-core	0
+会津美里町	会津美里町	hui jin mei li ting	町	少见	sudachidict-core	0
+会津若松	会津若松	hui jin ruo song	城市	一般	fusion-ime-zh-japan-places	0
+会津若松市	会津若松市	hui jin ruo song shi	城市	少见	sudachidict-core	0
+伯耆町	伯耆町	bo qi ting	町	少见	sudachidict-core	0
+住吉大社	住吉大社	zhu ji da she	寺社	一般	fusion-ime-zh-japan-places	0
+住田町	住田町	zhu tian ting	町	少见	sudachidict-core	0
+佐世保	佐世保	zuo shi bao	城市	一般	fusion-ime-zh-japan-places	0
+佐世保市	佐世保市	zuo shi bao shi	城市	少见	sudachidict-core	0
+佐久市	佐久市	zuo jiu shi	城市	少见	sudachidict-core	0
+佐久穂町	佐久穗町	zuo jiu sui ting	町	少见	sudachidict-core	0
+佐井村	佐井村	zuo jing cun	村	少见	sudachidict-core	0
+佐伯市	佐伯市	zuo bo shi	城市	少见	sudachidict-core	0
+佐倉	佐仓	zuo cang	城市	一般	sudachidict-core	1
+佐倉市	佐仓市	zuo cang shi	城市	少见	sudachidict-core	0
+佐呂間町	佐吕间町	zuo lv jian ting	町	少见	sudachidict-core	0
+佐川町	佐川町	zuo chuan ting	町	少见	sudachidict-core	0
+佐渡	佐渡	zuo du	城市	一般	sudachidict-core	2
+佐渡島	佐渡岛	zuo du dao	岛屿	一般	fusion-ime-zh-japan-places	0
+佐渡市	佐渡市	zuo du shi	城市	少见	sudachidict-core	0
+佐用町	佐用町	zuo yong ting	町	少见	sudachidict-core	0
+佐賀	佐贺	zuo he	都道府县	常用	fusion-ime-zh-japan-places	0
+佐賀市	佐贺市	zuo he shi	城市	一般	sudachidict-core	1
+佐賀県	佐贺县	zuo he xian	都道府县	常用	sudachidict-core	1
+佐那河内村	佐那河内村	zuo na he nei cun	村	少见	sudachidict-core	0
+佐野	佐野	zuo ye	城市	一般	sudachidict-core	1
+佐野市	佐野市	zuo ye shi	城市	少见	sudachidict-core	0
+余市町	余市町	yu shi ting	町	少见	sudachidict-core	0
+信濃町	信浓町	xin nong ting	町	少见	sudachidict-core	0
+倉吉市	仓吉市	cang ji shi	城市	少见	sudachidict-core	0
+倉敷	仓敷	cang fu	城市	一般	fusion-ime-zh-japan-places	1
+倉敷市	仓敷市	cang fu shi	城市	少见	sudachidict-core	0
+倶知安町	俱知安町	ju zhi an ting	町	少见	fusion-ime-zh-japan-places	0
+偕楽園	偕乐园	xie le yuan	景点	一般	fusion-ime-zh-japan-places	0
+備前市	备前市	bei qian shi	城市	少见	sudachidict-core	0
+元町	元町	yuan ting	街区	一般	fusion-ime-zh-japan-places	1
+先斗町	先斗町	xian dou ting	街区	一般	fusion-ime-zh-japan-places	0
+光市	光市	guang shi	城市	少见	sudachidict-core	0
+入善町	入善町	ru shan ting	町	少见	sudachidict-core	0
+入間市	入间市	ru jian shi	城市	少见	sudachidict-core	0
+八丈町	八丈町	ba zhang ting	町	少见	sudachidict-core	0
+八代市	八代市	ba dai shi	城市	少见	sudachidict-core	0
+八千代市	八千代市	ba qian dai shi	城市	少见	sudachidict-core	0
+八千代町	八千代町	ba qian dai ting	町	少见	sudachidict-core	0
+八坂神社	八坂神社	ba ban shen she	寺社	常用	fusion-ime-zh-japan-places	0
+八女市	八女市	ba nv shi	城市	少见	sudachidict-core	0
+八尾市	八尾市	ba wei shi	城市	少见	sudachidict-core	0
+八峰町	八峰町	ba feng ting	町	少见	sudachidict-core	0
+八幡市	八幡市	ba fan shi	城市	少见	sudachidict-core	0
+八幡平市	八幡平市	ba fan ping shi	城市	少见	sudachidict-core	0
+八幡浜市	八幡滨市	ba fan bin shi	城市	少见	sudachidict-core	0
+八戸	八户	ba hu	城市	一般	fusion-ime-zh-japan-places	0
+八戸市	八户市	ba hu shi	城市	少见	sudachidict-core	0
+八潮市	八潮市	ba chao shi	城市	少见	sudachidict-core	0
+八王子	八王子	ba wang zi	城市	常用	fusion-ime-zh-japan-places	0
+八王子市	八王子市	ba wang zi shi	城市	少见	sudachidict-core	0
+八百津町	八百津町	ba bai jin ting	町	少见	sudachidict-core	0
+八街市	八街市	ba jie shi	城市	少见	sudachidict-core	0
+八郎潟町	八郎潟町	ba lang xi ting	町	少见	sudachidict-core	0
+八重山諸島	八重山诸岛	ba chong shan zhu dao	地区	一般	fusion-ime-zh-japan-places	0
+八重瀬町	八重濑町	ba chong lai ting	町	少见	fusion-ime-zh-japan-places	0
+八雲町	八云町	ba yun ting	町	少见	sudachidict-core	0
+八頭町	八头町	ba tou ting	町	少见	sudachidict-core	0
+六戸町	六户町	liu hu ting	町	少见	sudachidict-core	0
+六本木	六本木	liu ben mu	街区	常用	fusion-ime-zh-japan-places	0
+六甲山	六甲山	liu jia shan	景点	一般	fusion-ime-zh-japan-places	1
+共和町	共和町	gong he ting	町	少见	sudachidict-core	0
+兵庫	兵库	bing ku	都道府县	常用	fusion-ime-zh-japan-places	1
+兵庫県	兵库县	bing ku xian	都道府县	常用	sudachidict-core	3
+兼六園	兼六园	jian liu yuan	景点	常用	fusion-ime-zh-japan-places	0
+内子町	内子町	nei zi ting	町	少见	sudachidict-core	0
+内灘町	内滩町	nei tan ting	町	少见	sudachidict-core	0
+円覚寺	圆觉寺	yuan jue si	寺社	一般	fusion-ime-zh-japan-places	0
+出水市	出水市	chu shui shi	城市	少见	sudachidict-core	0
+出雲	出云	chu yun	城市	常用	fusion-ime-zh-japan-places	1
+出雲大社	出云大社	chu yun da she	寺社	常用	fusion-ime-zh-japan-places	0
+出雲崎町	出云崎町	chu yun qi ting	町	少见	sudachidict-core	0
+出雲市	出云市	chu yun shi	城市	少见	sudachidict-core	0
+函南町	函南町	han nan ting	町	少见	sudachidict-core	0
+函館	函馆	han guan	城市	常用	fusion-ime-zh-japan-places	2
+函館山	函馆山	han guan shan	景点	常用	fusion-ime-zh-japan-places	1
+函館市	函馆市	han guan shi	城市	少见	sudachidict-core	0
+刈羽村	刈羽村	yi yu cun	村	少见	sudachidict-core	0
+刈谷市	刈谷市	yi gu shi	城市	少见	sudachidict-core	0
+初山別村	初山别村	chu shan bie cun	村	少见	sudachidict-core	0
+別府	别府	bie fu	城市	常用	fusion-ime-zh-japan-places	0
+別府市	别府市	bie fu shi	城市	少见	sudachidict-core	0
+別府温泉	别府温泉	bie fu wen quan	温泉	常用	fusion-ime-zh-japan-places	0
+別海町	别海町	bie hai ting	町	少见	sudachidict-core	0
+利尻富士町	利尻富士町	li kao fu shi ting	町	少见	sudachidict-core	0
+利尻島	利尻岛	li kao dao	岛屿	一般	fusion-ime-zh-japan-places	0
+利尻町	利尻町	li kao ting	町	少见	sudachidict-core	0
+利島村	利岛村	li dao cun	村	少见	sudachidict-core	0
+利府町	利府町	li fu ting	町	少见	sudachidict-core	0
+利根町	利根町	li gen ting	町	少见	sudachidict-core	0
+前橋	前桥	qian qiao	城市	一般	fusion-ime-zh-japan-places	0
+前橋市	前桥市	qian qiao shi	城市	一般	sudachidict-core	1
+剣淵町	剑渊町	jian yuan ting	町	少见	sudachidict-core	0
+加古川	加古川	jia gu chuan	城市	一般	sudachidict-core	4
+加古川市	加古川市	jia gu chuan shi	城市	少见	sudachidict-core	0
+加東市	加东市	jia dong shi	城市	少见	sudachidict-core	0
+加美町	加美町	jia mei ting	町	少见	sudachidict-core	0
+加茂市	加茂市	jia mao shi	城市	少见	sudachidict-core	0
+加西市	加西市	jia xi shi	城市	少见	sudachidict-core	0
+加賀市	加贺市	jia he shi	城市	少见	sudachidict-core	0
+加須市	加须市	jia xu shi	城市	少见	sudachidict-core	0
+勝央町	胜央町	sheng yang ting	町	少见	sudachidict-core	0
+勝山市	胜山市	sheng shan shi	城市	少见	sudachidict-core	0
+勝浦市	胜浦市	sheng pu shi	城市	少见	sudachidict-core	0
+勝浦町	胜浦町	sheng pu ting	町	少见	sudachidict-core	0
+北上市	北上市	bei shang shi	城市	少见	sudachidict-core	0
+北中城村	北中城村	bei zhong cheng cun	村	少见	sudachidict-core	0
+北九州	北九州	bei jiu zhou	城市	常用	fusion-ime-zh-japan-places	0
+北九州市	北九州市	bei jiu zhou shi	政令市	常用	sudachidict-core	0
+北区	北区	bei qu	区	常用	sudachidict-core	0
+北千住	北千住	bei qian zhu	车站	一般	fusion-ime-zh-japan-places	0
+北名古屋市	北名古屋市	bei ming gu wu shi	城市	少见	sudachidict-core	0
+北塩原村	北盐原村	bei yan yuan cun	村	少见	sudachidict-core	0
+北大東村	北大东村	bei da dong cun	村	少见	sudachidict-core	0
+北山村	北山村	bei shan cun	村	少见	sudachidict-core	0
+北島町	北岛町	bei dao ting	町	少见	sudachidict-core	0
+北川村	北川村	bei chuan cun	村	少见	sudachidict-core	0
+北広島市	北广岛市	bei guang dao shi	城市	少见	sudachidict-core	0
+北広島町	北广岛町	bei guang dao ting	町	少见	sudachidict-core	0
+北斗	北斗	bei dou	城市	一般	sudachidict-core	1
+北斗市	北斗市	bei dou shi	城市	少见	sudachidict-core	0
+北方町	北方町	bei fang ting	町	少见	sudachidict-core	0
+北本市	北本市	bei ben shi	城市	少见	sudachidict-core	0
+北杜市	北杜市	bei du shi	城市	少见	sudachidict-core	0
+北栄町	北荣町	bei rong ting	町	少见	sudachidict-core	0
+北海道	北海道	bei hai dao	都道府县	常用	fusion-ime-zh-japan-places	99
+北相木村	北相木村	bei xiang mu cun	村	少见	sudachidict-core	0
+北秋田市	北秋田市	bei qiu tian shi	城市	少见	sudachidict-core	0
+北竜町	北龙町	bei long ting	町	少见	sudachidict-core	0
+北茨城市	北茨城市	bei ci cheng shi	城市	少见	sudachidict-core	0
+北見市	北见市	bei jian shi	城市	少见	sudachidict-core	0
+北陸	北陆	bei lu	地区	常用	fusion-ime-zh-japan-places	0
+匝瑳市	匝瑳市	za cuo shi	城市	少见	sudachidict-core	0
+十和田市	十和田市	shi he tian shi	城市	少见	sudachidict-core	0
+十和田湖	十和田湖	shi he tian hu	景点	一般	fusion-ime-zh-japan-places	3
+十島村	十岛村	shi dao cun	村	少见	sudachidict-core	0
+十日町市	十日町市	shi ri ting shi	城市	少见	sudachidict-core	0
+十津川村	十津川村	shi jin chuan cun	村	少见	sudachidict-core	0
+千代田区	千代田区	qian dai tian qu	区	常用	sudachidict-core	0
+千代田町	千代田町	qian dai tian ting	町	少见	sudachidict-core	0
+千早赤阪村	千早赤阪村	qian zao chi ban cun	村	少见	sudachidict-core	0
+千曲市	千曲市	qian qu shi	城市	少见	sudachidict-core	0
+千歳	千岁	qian sui	城市	一般	sudachidict-core	1
+千歳市	千岁市	qian sui shi	城市	少见	sudachidict-core	0
+千葉	千叶	qian ye	都道府县	常用	fusion-ime-zh-japan-places	5
+千葉市	千叶市	qian ye shi	政令市	常用	sudachidict-core	1
+千葉県	千叶县	qian ye xian	都道府县	常用	sudachidict-core	1
+千駄ヶ谷	千驮谷	qian tuo gu	车站	一般	fusion-ime-zh-japan-places	0
+千駄木	千驮木	qian tuo mu	车站	一般	fusion-ime-zh-japan-places	0
+半田市	半田市	ban tian shi	城市	少见	sudachidict-core	0
+南三陸町	南三陆町	nan san lu ting	町	少见	sudachidict-core	0
+南丹市	南丹市	nan dan shi	城市	少见	sudachidict-core	0
+南九州市	南九州市	nan jiu zhou shi	城市	少见	sudachidict-core	0
+南伊勢町	南伊势町	nan yi shi ting	町	少见	sudachidict-core	0
+南伊豆町	南伊豆町	nan yi dou ting	町	少见	sudachidict-core	0
+南会津町	南会津町	nan hui jin ting	町	少见	sudachidict-core	0
+南国市	南国市	nan guo shi	城市	少见	sudachidict-core	0
+南城市	南城市	nan cheng shi	城市	少见	sudachidict-core	0
+南大東村	南大东村	nan da dong cun	村	少见	sudachidict-core	0
+南大隅町	南大隅町	nan da yu ting	町	少见	sudachidict-core	0
+南富良野町	南富良野町	nan fu liang ye ting	町	少见	sudachidict-core	0
+南小国町	南小国町	nan xiao guo ting	町	少见	sudachidict-core	0
+南山城村	南山城村	nan shan cheng cun	村	少见	sudachidict-core	0
+南島原市	南岛原市	nan dao yuan shi	城市	少见	sudachidict-core	0
+南幌町	南幌町	nan huang ting	町	少见	sudachidict-core	0
+南房総市	南房总市	nan fang zong shi	城市	少见	sudachidict-core	0
+南木曽町	南木曾町	nan mu zeng ting	町	少见	sudachidict-core	0
+南牧村	南牧村	nan mu cun	村	少见	sudachidict-core	0
+南相木村	南相木村	nan xiang mu cun	村	少见	sudachidict-core	0
+南相馬市	南相马市	nan xiang ma shi	城市	少见	sudachidict-core	0
+南知多町	南知多町	nan zhi duo ting	町	少见	sudachidict-core	0
+南砺市	南砺市	nan li shi	城市	少见	sudachidict-core	0
+南禅寺	南禅寺	nan chan si	寺社	一般	fusion-ime-zh-japan-places	0
+南種子町	南种子町	nan zhong zi ting	町	少见	sudachidict-core	0
+南箕輪村	南箕轮村	nan ji lun cun	村	少见	sudachidict-core	0
+南紀	南纪	nan ji	地区	一般	fusion-ime-zh-japan-places	0
+南越前町	南越前町	nan yue qian ting	町	少见	sudachidict-core	0
+南足柄市	南足柄市	nan zu bing shi	城市	少见	sudachidict-core	0
+南部町	南部町	nan bu ting	町	少见	sudachidict-core	0
+南関町	南关町	nan guan ting	町	少见	sudachidict-core	0
+南阿蘇村	南阿苏村	nan a su cun	村	少见	sudachidict-core	0
+南陽市	南阳市	nan yang shi	城市	少见	sudachidict-core	0
+南風原町	南风原町	nan feng yuan ting	町	少见	sudachidict-core	0
+南魚沼市	南鱼沼市	nan yu zhao shi	城市	少见	sudachidict-core	0
+博多	博多	bo duo	车站	常用	fusion-ime-zh-japan-places	7
+占冠村	占冠村	zhan guan cun	村	少见	sudachidict-core	0
+印南町	印南町	yin nan ting	町	少见	sudachidict-core	0
+印西市	印西市	yin xi shi	城市	少见	sudachidict-core	0
+厚岸町	厚岸町	hou an ting	町	少见	sudachidict-core	0
+厚木市	厚木市	hou mu shi	城市	少见	sudachidict-core	0
+厚沢部町	厚泽部町	hou ze bu ting	町	少见	sudachidict-core	0
+厚真町	厚真町	hou zhen ting	町	少见	sudachidict-core	0
+原宿	原宿	yuan su	街区	常用	fusion-ime-zh-japan-places	3
+原村	原村	yuan cun	村	少见	sudachidict-core	0
+原爆ドーム	原爆圆顶馆	yuan bao yuan ding guan	景点	常用	fusion-ime-zh-japan-places	0
+厳島	严岛	yan dao	岛屿	一般	fusion-ime-zh-japan-places	0
+厳島神社	严岛神社	yan dao shen she	寺社	常用	fusion-ime-zh-japan-places	0
+双葉町	双叶町	shuang ye ting	町	少见	sudachidict-core	0
+取手市	取手市	qu shou shi	城市	少见	sudachidict-core	0
+古平町	古平町	gu ping ting	町	少见	sudachidict-core	0
+古座川町	古座川町	gu zuo chuan ting	町	少见	sudachidict-core	0
+古殿町	古殿町	gu dian ting	町	少见	sudachidict-core	0
+古河市	古河市	gu he shi	城市	少见	sudachidict-core	0
+古賀	古贺	gu he	城市	一般	sudachidict-core	1
+古賀市	古贺市	gu he shi	城市	少见	sudachidict-core	0
+只見町	只见町	zhi jian ting	町	一般	sudachidict-core	1
+可児市	可儿市	ke er shi	城市	少见	sudachidict-core	0
+台場	台场	tai chang	街区	常用	fusion-ime-zh-japan-places	0
+台東区	台东区	tai dong qu	区	常用	sudachidict-core	0
+各務原市	各务原市	ge wu yuan shi	城市	少见	sudachidict-core	0
+合志市	合志市	he zhi shi	城市	少见	sudachidict-core	0
+吉備中央町	吉备中央町	ji bei zhong yang ting	町	少见	sudachidict-core	0
+吉富町	吉富町	ji fu ting	町	少见	sudachidict-core	0
+吉岡町	吉冈町	ji gang ting	町	少见	sudachidict-core	0
+吉川	吉川	ji chuan	城市	一般	sudachidict-core	2
+吉川市	吉川市	ji chuan shi	城市	少见	sudachidict-core	0
+吉田町	吉田町	ji tian ting	町	少见	sudachidict-core	0
+吉祥寺	吉祥寺	ji xiang si	街区	常用	fusion-ime-zh-japan-places	0
+吉見町	吉见町	ji jian ting	町	少见	sudachidict-core	0
+吉賀町	吉贺町	ji he ting	町	少见	sudachidict-core	0
+吉野川市	吉野川市	ji ye chuan shi	城市	少见	sudachidict-core	0
+吉野町	吉野町	ji ye ting	町	少见	sudachidict-core	0
+名取市	名取市	ming qu shi	城市	少见	sudachidict-core	0
+名古屋	名古屋	ming gu wu	城市	常用	fusion-ime-zh-japan-places	39
+名古屋城	名古屋城	ming gu wu cheng	景点	常用	fusion-ime-zh-japan-places	0
+名古屋市	名古屋市	ming gu wu shi	政令市	常用	sudachidict-core	1
+名寄市	名寄市	ming ji shi	城市	少见	sudachidict-core	0
+名張市	名张市	ming zhang shi	城市	少见	sudachidict-core	0
+名護	名护	ming hu	城市	一般	fusion-ime-zh-japan-places	0
+名護市	名护市	ming hu shi	城市	少见	sudachidict-core	0
+向日	向日	xiang ri	城市	一般	fusion-ime-zh-japan-places	0
+向日市	向日市	xiang ri shi	城市	少见	sudachidict-core	0
+君津市	君津市	jun jin shi	城市	少见	sudachidict-core	0
+吹田	吹田	chui tian	城市	一般	fusion-ime-zh-japan-places	0
+吹田市	吹田市	chui tian shi	城市	少见	sudachidict-core	0
+呉	吴	wu	城市	一般	fusion-ime-zh-japan-places	0
+呉市	吴市	wu shi	城市	少见	sudachidict-core	0
+周南市	周南市	zhou nan shi	城市	少见	sudachidict-core	0
+周防大島町	周防大岛町	zhou fang da dao ting	町	少见	sudachidict-core	0
+和光市	和光市	he guang shi	城市	少见	sudachidict-core	0
+和寒町	和寒町	he han ting	町	少见	sudachidict-core	0
+和木町	和木町	he mu ting	町	少见	sudachidict-core	0
+和束町	和束町	he shu ting	町	少见	sudachidict-core	0
+和歌山	和歌山	he ge shan	都道府县	常用	fusion-ime-zh-japan-places	2
+和歌山市	和歌山市	he ge shan shi	城市	一般	sudachidict-core	1
+和歌山県	和歌山县	he ge shan xian	都道府县	常用	sudachidict-core	1
+和気町	和气町	he qi ting	町	少见	sudachidict-core	0
+和水町	和水町	he shui ting	町	少见	sudachidict-core	0
+和泉市	和泉市	he quan shi	城市	少见	sudachidict-core	0
+和泊町	和泊町	he bo ting	町	少见	sudachidict-core	0
+品川	品川	pin chuan	车站	常用	fusion-ime-zh-japan-places	0
+品川区	品川区	pin chuan qu	区	常用	sudachidict-core	0
+唐招提寺	唐招提寺	tang zhao ti si	寺社	常用	fusion-ime-zh-japan-places	0
+唐津市	唐津市	tang jin shi	城市	少见	sudachidict-core	0
+善光寺	善光寺	shan guang si	寺社	一般	fusion-ime-zh-japan-places	0
+善通寺市	善通寺市	shan tong si shi	城市	少见	sudachidict-core	0
+喜多方市	喜多方市	xi duo fang shi	城市	少见	sudachidict-core	0
+喜界町	喜界町	xi jie ting	町	少见	sudachidict-core	0
+喜茂別町	喜茂别町	xi mao bie ting	町	少见	sudachidict-core	0
+喬木村	乔木村	qiao mu cun	村	少见	sudachidict-core	0
+嘉島町	嘉岛町	jia dao ting	町	少见	sudachidict-core	0
+嘉手納町	嘉手纳町	jia shou na ting	町	少见	sudachidict-core	0
+嘉麻市	嘉麻市	jia ma shi	城市	少见	sudachidict-core	0
+四ツ谷	四谷	si gu	车站	常用	fusion-ime-zh-japan-places	0
+四万十市	四万十市	si wan shi shi	城市	少见	sudachidict-core	0
+四万十町	四万十町	si wan shi ting	町	少见	sudachidict-core	0
+四国	四国	si guo	地区	常用	fusion-ime-zh-japan-places	11
+四国中央市	四国中央市	si guo zhong yang shi	城市	少见	sudachidict-core	0
+四天王寺	四天王寺	si tian wang si	寺社	一般	fusion-ime-zh-japan-places	1
+四日市	四日市	si ri shi	城市	一般	fusion-ime-zh-japan-places	0
+四日市市	四日市市	si ri shi shi	城市	少见	sudachidict-core	0
+四條畷市	四条畷市	si tiao zhui shi	城市	少见	fusion-ime-zh-japan-places	0
+四街道市	四街道市	si jie dao shi	城市	少见	sudachidict-core	0
+国分寺市	国分寺市	guo fen si shi	城市	少见	sudachidict-core	0
+国富町	国富町	guo fu ting	町	少见	sudachidict-core	0
+国東市	国东市	guo dong shi	城市	少见	sudachidict-core	0
+国立市	国立市	guo li shi	城市	少见	sudachidict-core	0
+国立競技場	国立竞技场	guo li jing ji chang	景点	一般	fusion-ime-zh-japan-places	0
+国見町	国见町	guo jian ting	町	少见	sudachidict-core	0
+国頭村	国头村	guo tou cun	村	少见	sudachidict-core	0
+土佐市	土佐市	tu zuo shi	城市	少见	sudachidict-core	0
+土佐清水市	土佐清水市	tu zuo qing shui shi	城市	少见	sudachidict-core	0
+土佐町	土佐町	tu zuo ting	町	少见	sudachidict-core	0
+土岐市	土岐市	tu qi shi	城市	一般	sudachidict-core	1
+土庄町	土庄町	tu zhuang ting	町	少见	sudachidict-core	0
+土浦市	土浦市	tu pu shi	城市	少见	sudachidict-core	0
+坂井市	坂井市	ban jing shi	城市	少见	sudachidict-core	0
+坂出市	坂出市	ban chu shi	城市	少见	sudachidict-core	0
+坂城町	坂城町	ban cheng ting	町	少见	sudachidict-core	0
+坂戸市	坂户市	ban hu shi	城市	少见	sudachidict-core	0
+坂東	坂东	ban dong	城市	一般	sudachidict-core	1
+坂東市	坂东市	ban dong shi	城市	少见	sudachidict-core	0
+坂町	坂町	ban ting	町	少见	sudachidict-core	0
+坂祝町	坂祝町	ban zhu ting	町	少见	sudachidict-core	0
+垂井町	垂井町	chui jing ting	町	少见	sudachidict-core	0
+垂水市	垂水市	chui shui shi	城市	少见	sudachidict-core	0
+城崎温泉	城崎温泉	cheng qi wen quan	温泉	常用	fusion-ime-zh-japan-places	0
+城里町	城里町	cheng li ting	町	少见	sudachidict-core	0
+城陽市	城阳市	cheng yang shi	城市	少见	sudachidict-core	0
+基山町	基山町	ji shan ting	町	少见	sudachidict-core	0
+埼玉	埼玉	qi yu	都道府县	常用	fusion-ime-zh-japan-places	2
+埼玉県	埼玉县	qi yu xian	都道府县	常用	sudachidict-core	1
+堺	堺	jie	城市	常用	fusion-ime-zh-japan-places	0
+堺市	堺市	jie shi	政令市	常用	sudachidict-core	0
+塙町	塙町	que ting	町	少见	sudachidict-core	0
+塩尻市	盐尻市	yan kao shi	城市	少见	sudachidict-core	0
+塩竈市	盐灶市	yan zao shi	城市	少见	sudachidict-core	0
+塩谷町	盐谷町	yan gu ting	町	少见	sudachidict-core	0
+境港市	境港市	jing gang shi	城市	少见	sudachidict-core	0
+境町	境町	jing ting	町	少见	sudachidict-core	0
+増上寺	增上寺	zeng shang si	寺社	一般	fusion-ime-zh-japan-places	0
+増毛町	增毛町	zeng mao ting	町	少见	sudachidict-core	0
+墨田区	墨田区	mo tian qu	区	常用	sudachidict-core	0
+士別市	士别市	shi bie shi	城市	少见	sudachidict-core	0
+士幌町	士幌町	shi huang ting	町	少见	sudachidict-core	0
+壬生町	壬生町	ren sheng ting	町	少见	sudachidict-core	0
+壮瞥町	壮瞥町	zhuang pie ting	町	少见	sudachidict-core	0
+壱岐市	壹岐市	yi qi shi	城市	少见	sudachidict-core	0
+売木村	卖木村	mai mu cun	村	少见	sudachidict-core	0
+夕張市	夕张市	xi zhang shi	城市	少见	sudachidict-core	0
+多久市	多久市	duo jiu shi	城市	少见	sudachidict-core	0
+多古町	多古町	duo gu ting	町	少见	sudachidict-core	0
+多可町	多可町	duo ke ting	町	少见	sudachidict-core	0
+多度津町	多度津町	duo du jin ting	町	少见	sudachidict-core	0
+多摩	多摩	duo mo	城市	一般	sudachidict-core	1
+多摩市	多摩市	duo mo shi	城市	少见	sudachidict-core	0
+多気町	多气町	duo qi ting	町	少见	sudachidict-core	0
+多治見市	多治见市	duo zhi jian shi	城市	少见	sudachidict-core	0
+多良木町	多良木町	duo liang mu ting	町	少见	sudachidict-core	0
+多良間村	多良间村	duo liang jian cun	村	少见	sudachidict-core	0
+多賀城市	多贺城市	duo he cheng shi	城市	少见	sudachidict-core	0
+多賀町	多贺町	duo he ting	町	少见	sudachidict-core	0
+大井町	大井町	da jing ting	町	少见	sudachidict-core	0
+大仙市	大仙市	da xian shi	城市	少见	sudachidict-core	0
+大任町	大任町	da ren ting	町	少见	sudachidict-core	0
+大刀洗町	大刀洗町	da dao xi ting	町	少见	sudachidict-core	0
+大分	大分	da fen	都道府县	常用	fusion-ime-zh-japan-places	10
+大分市	大分市	da fen shi	城市	一般	sudachidict-core	1
+大分県	大分县	da fen xian	都道府县	常用	sudachidict-core	1
+大口町	大口町	da kou ting	町	少见	sudachidict-core	0
+大台町	大台町	da tai ting	町	少见	sudachidict-core	0
+大和	大和	da he	城市	一般	sudachidict-core	1
+大和市	大和市	da he shi	城市	少见	sudachidict-core	0
+大和村	大和村	da he cun	村	少见	sudachidict-core	0
+大和町	大和町	da he ting	町	少见	sudachidict-core	0
+大和郡山市	大和郡山市	da he jun shan shi	城市	少见	sudachidict-core	0
+大和高田市	大和高田市	da he gao tian shi	城市	少见	sudachidict-core	0
+大垣	大垣	da yuan	城市	一般	sudachidict-core	1
+大垣市	大垣市	da yuan shi	城市	少见	sudachidict-core	0
+大多喜町	大多喜町	da duo xi ting	町	少见	sudachidict-core	0
+大子町	大子町	da zi ting	町	少见	sudachidict-core	0
+大宜味村	大宜味村	da yi wei cun	村	少见	sudachidict-core	0
+大山	大山	da shan	景点	一般	fusion-ime-zh-japan-places	2
+大山崎町	大山崎町	da shan qi ting	町	少见	sudachidict-core	0
+大山町	大山町	da shan ting	町	少见	sudachidict-core	0
+大島町	大岛町	da dao ting	町	少见	sudachidict-core	0
+大崎上島町	大崎上岛町	da qi shang dao ting	町	少见	sudachidict-core	0
+大崎市	大崎市	da qi shi	城市	少见	sudachidict-core	0
+大崎町	大崎町	da qi ting	町	少见	sudachidict-core	0
+大川市	大川市	da chuan shi	城市	少见	sudachidict-core	0
+大川村	大川村	da chuan cun	村	少见	sudachidict-core	0
+大府市	大府市	da fu shi	城市	少见	sudachidict-core	0
+大手町	大手町	da shou ting	车站	常用	fusion-ime-zh-japan-places	0
+大月市	大月市	da yue shi	城市	少见	sudachidict-core	0
+大月町	大月町	da yue ting	町	少见	sudachidict-core	0
+大木町	大木町	da mu ting	町	少见	sudachidict-core	0
+大村市	大村市	da cun shi	城市	少见	sudachidict-core	0
+大東	大东	da dong	城市	一般	sudachidict-core	1
+大東市	大东市	da dong shi	城市	少见	sudachidict-core	0
+大桑村	大桑村	da sang cun	村	少见	sudachidict-core	0
+大槌町	大槌町	da chui ting	町	少见	sudachidict-core	0
+大樹町	大树町	da shu ting	町	少见	sudachidict-core	0
+大江町	大江町	da jiang ting	町	少见	sudachidict-core	0
+大河原町	大河原町	da he yuan ting	町	少见	sudachidict-core	0
+大治町	大治町	da zhi ting	町	少见	sudachidict-core	0
+大泉町	大泉町	da quan ting	町	少见	sudachidict-core	0
+大洗町	大洗町	da xi ting	町	少见	sudachidict-core	0
+大津	大津	da jin	城市	一般	fusion-ime-zh-japan-places	0
+大津市	大津市	da jin shi	城市	一般	sudachidict-core	1
+大津町	大津町	da jin ting	町	少见	sudachidict-core	0
+大洲市	大洲市	da zhou shi	城市	少见	sudachidict-core	0
+大淀町	大淀町	da dian ting	町	少见	sudachidict-core	0
+大潟村	大潟村	da xi cun	村	少见	sudachidict-core	0
+大熊町	大熊町	da xiong ting	町	少见	sudachidict-core	0
+大牟田市	大牟田市	da mou tian shi	城市	少见	sudachidict-core	0
+大玉村	大玉村	da yu cun	村	少见	sudachidict-core	0
+大田区	大田区	da tian qu	区	常用	sudachidict-core	0
+大田原市	大田原市	da tian yuan shi	城市	少见	sudachidict-core	0
+大田市	大田市	da tian shi	城市	少见	sudachidict-core	0
+大町市	大町市	da ting shi	城市	少见	sudachidict-core	0
+大町町	大町町	da ting ting	町	少见	sudachidict-core	0
+大石田町	大石田町	da shi tian ting	町	少见	sudachidict-core	0
+大磯町	大矶町	da ji ting	町	少见	sudachidict-core	0
+大空町	大空町	da kong ting	町	少见	sudachidict-core	0
+大竹市	大竹市	da zhu shi	城市	少见	sudachidict-core	0
+大紀町	大纪町	da ji ting	町	少见	sudachidict-core	0
+大網白里市	大网白里市	da wang bai li shi	城市	少见	sudachidict-core	0
+大船渡市	大船渡市	da chuan du shi	城市	少见	sudachidict-core	0
+大蔵村	大藏村	da cang cun	村	少见	sudachidict-core	0
+大衡村	大衡村	da heng cun	村	少见	sudachidict-core	0
+大豊町	大丰町	da feng ting	町	少见	sudachidict-core	0
+大通公園	大通公园	da tong gong yuan	景点	一般	fusion-ime-zh-japan-places	0
+大郷町	大乡町	da xiang ting	町	少见	sudachidict-core	0
+大野	大野	da ye	城市	一般	sudachidict-core	1
+大野城市	大野城市	da ye cheng shi	城市	少见	sudachidict-core	0
+大野市	大野市	da ye shi	城市	少见	sudachidict-core	0
+大野町	大野町	da ye ting	町	少见	sudachidict-core	0
+大間町	大间町	da jian ting	町	少见	sudachidict-core	0
+大阪	大阪	da ban	都道府县	常用	fusion-ime-zh-japan-places	157
+大阪城	大阪城	da ban cheng	景点	常用	fusion-ime-zh-japan-places	0
+大阪城公園	大阪城公园	da ban cheng gong yuan	景点	一般	fusion-ime-zh-japan-places	0
+大阪市	大阪市	da ban shi	政令市	常用	sudachidict-core	3
+大阪府	大阪府	da ban fu	都道府县	常用	sudachidict-core	1
+大阪狭山市	大阪狭山市	da ban xia shan shi	城市	少见	sudachidict-core	0
+大阪駅	大阪站	da ban zhan	车站	常用	fusion-ime-zh-japan-places	0
+大館市	大馆市	da guan shi	城市	少见	sudachidict-core	0
+大鰐町	大鳄町	da e ting	町	少见	sudachidict-core	0
+大鹿村	大鹿村	da lu cun	村	少见	sudachidict-core	0
+天城町	天城町	tian cheng ting	町	少见	sudachidict-core	0
+天塩町	天盐町	tian yan ting	町	少见	sudachidict-core	0
+天川村	天川村	tian chuan cun	村	少见	sudachidict-core	0
+天栄村	天荣村	tian rong cun	村	少见	sudachidict-core	0
+天橋立	天桥立	tian qiao li	景点	常用	fusion-ime-zh-japan-places	0
+天満	天满	tian man	街区	一般	fusion-ime-zh-japan-places	0
+天王寺	天王寺	tian wang si	街区	常用	fusion-ime-zh-japan-places	0
+天理市	天理市	tian li shi	城市	少见	sudachidict-core	0
+天神	天神	tian shen	街区	一般	fusion-ime-zh-japan-places	0
+天童市	天童市	tian tong shi	城市	少见	sudachidict-core	0
+天草	天草	tian cao	城市	一般	fusion-ime-zh-japan-places	0
+天草市	天草市	tian cao shi	城市	少见	sudachidict-core	0
+天龍寺	天龙寺	tian long si	寺社	常用	fusion-ime-zh-japan-places	0
+天龍村	天龙村	tian long cun	村	少见	sudachidict-core	0
+太地町	太地町	tai di ting	町	少见	sudachidict-core	0
+太子町	太子町	tai zi ting	町	少见	sudachidict-core	0
+太宰府	太宰府	tai zai fu	城市	常用	fusion-ime-zh-japan-places	0
+太宰府天満宮	太宰府天满宫	tai zai fu tian man gong	寺社	常用	fusion-ime-zh-japan-places	0
+太宰府市	太宰府市	tai zai fu shi	城市	少见	sudachidict-core	0
+太田市	太田市	tai tian shi	城市	少见	sudachidict-core	0
+太良町	太良町	tai liang ting	町	少见	sudachidict-core	0
+奄美大島	奄美大岛	yan mei da dao	岛屿	一般	fusion-ime-zh-japan-places	0
+奄美市	奄美市	yan mei shi	城市	少见	sudachidict-core	0
+奈井江町	奈井江町	nai jing jiang ting	町	少见	sudachidict-core	0
+奈半利町	奈半利町	nai ban li ting	町	少见	sudachidict-core	0
+奈義町	奈义町	nai yi ting	町	少见	sudachidict-core	0
+奈良	奈良	nai liang	都道府县	常用	fusion-ime-zh-japan-places	45
+奈良公園	奈良公园	nai liang gong yuan	景点	常用	fusion-ime-zh-japan-places	0
+奈良市	奈良市	nai liang shi	城市	一般	sudachidict-core	3
+奈良県	奈良县	nai liang xian	都道府县	常用	sudachidict-core	1
+奥出雲町	奥出云町	ao chu yun ting	町	少见	sudachidict-core	0
+奥多摩町	奥多摩町	ao duo mo ting	町	少见	sudachidict-core	0
+奥尻町	奥尻町	ao kao ting	町	少见	sudachidict-core	0
+奥州市	奥州市	ao zhou shi	城市	少见	sudachidict-core	0
+女川町	女川町	nv chuan ting	町	少见	sudachidict-core	0
+妙高市	妙高市	miao gao shi	城市	少见	sudachidict-core	0
+妹背牛町	妹背牛町	mei bei niu ting	町	少见	sudachidict-core	0
+姫島村	姬岛村	ji dao cun	村	少见	fusion-ime-zh-japan-places	0
+姫路	姬路	ji lu	城市	常用	fusion-ime-zh-japan-places	2
+姫路城	姬路城	ji lu cheng	景点	常用	fusion-ime-zh-japan-places	0
+姫路市	姬路市	ji lu shi	城市	少见	sudachidict-core	0
+姶良市	姶良市	e liang shi	城市	少见	sudachidict-core	0
+嬉野市	嬉野市	xi ye shi	城市	少见	sudachidict-core	0
+嬬恋村	嬬恋村	ru lian cun	村	少见	sudachidict-core	0
+宇佐市	宇佐市	yu zuo shi	城市	少见	sudachidict-core	0
+宇和島	宇和岛	yu he dao	城市	一般	fusion-ime-zh-japan-places	0
+宇和島市	宇和岛市	yu he dao shi	城市	少见	sudachidict-core	0
+宇土市	宇土市	yu tu shi	城市	少见	sudachidict-core	0
+宇城市	宇城市	yu cheng shi	城市	少见	sudachidict-core	0
+宇多津町	宇多津町	yu duo jin ting	町	少见	sudachidict-core	0
+宇検村	宇检村	yu jian cun	村	少见	sudachidict-core	0
+宇治	宇治	yu zhi	城市	常用	fusion-ime-zh-japan-places	1
+宇治市	宇治市	yu zhi shi	城市	少见	sudachidict-core	0
+宇治田原町	宇治田原町	yu zhi tian yuan ting	町	少见	sudachidict-core	0
+宇美町	宇美町	yu mei ting	町	少见	sudachidict-core	0
+宇部市	宇部市	yu bu shi	城市	少见	sudachidict-core	0
+宇都宮	宇都宫	yu du gong	城市	一般	fusion-ime-zh-japan-places	0
+宇都宮市	宇都宫市	yu du gong shi	城市	一般	sudachidict-core	1
+宇陀市	宇陀市	yu tuo shi	城市	少见	sudachidict-core	0
+守口市	守口市	shou kou shi	城市	少见	sudachidict-core	0
+守山市	守山市	shou shan shi	城市	少见	sudachidict-core	0
+守谷市	守谷市	shou gu shi	城市	少见	sudachidict-core	0
+安中市	安中市	an zhong shi	城市	少见	sudachidict-core	0
+安八町	安八町	an ba ting	町	少见	sudachidict-core	0
+安城市	安城市	an cheng shi	城市	少见	sudachidict-core	0
+安堵町	安堵町	an du ting	町	少见	sudachidict-core	0
+安平町	安平町	an ping ting	町	少见	sudachidict-core	0
+安曇野市	安昙野市	an tan ye shi	城市	少见	sudachidict-core	0
+安来市	安来市	an lai shi	城市	少见	sudachidict-core	0
+安田町	安田町	an tian ting	町	少见	sudachidict-core	0
+安芸太田町	安艺太田町	an yi tai tian ting	町	少见	sudachidict-core	0
+安芸市	安艺市	an yi shi	城市	少见	sudachidict-core	0
+安芸高田市	安艺高田市	an yi gao tian shi	城市	少见	sudachidict-core	0
+宍粟市	宍粟市	rou su shi	城市	少见	sudachidict-core	0
+宗像市	宗像市	zong xiang shi	城市	少见	sudachidict-core	0
+定山渓温泉	定山溪温泉	ding shan xi wen quan	温泉	一般	fusion-ime-zh-japan-places	0
+宜野座村	宜野座村	yi ye zuo cun	村	少见	sudachidict-core	0
+宜野湾市	宜野湾市	yi ye wan shi	城市	少见	sudachidict-core	0
+宝塚	宝冢	bao zhong	城市	一般	fusion-ime-zh-japan-places	1
+宝塚市	宝冢市	bao zhong shi	城市	少见	sudachidict-core	0
+宝達志水町	宝达志水町	bao da zhi shui ting	町	少见	sudachidict-core	0
+室戸市	室户市	shi hu shi	城市	少见	sudachidict-core	0
+室蘭	室兰	shi lan	城市	一般	fusion-ime-zh-japan-places	0
+室蘭市	室兰市	shi lan shi	城市	少见	sudachidict-core	0
+宮代町	宫代町	gong dai ting	町	少见	sudachidict-core	0
+宮古島	宫古岛	gong gu dao	岛屿	常用	fusion-ime-zh-japan-places	0
+宮古島市	宫古岛市	gong gu dao shi	城市	少见	sudachidict-core	0
+宮古市	宫古市	gong gu shi	城市	少见	sudachidict-core	0
+宮城	宫城	gong cheng	都道府县	常用	fusion-ime-zh-japan-places	0
+宮城県	宫城县	gong cheng xian	都道府县	常用	sudachidict-core	1
+宮島	宫岛	gong dao	岛屿	常用	fusion-ime-zh-japan-places	1
+宮崎	宫崎	gong qi	都道府县	常用	fusion-ime-zh-japan-places	2
+宮崎市	宫崎市	gong qi shi	城市	一般	sudachidict-core	1
+宮崎県	宫崎县	gong qi xian	都道府县	常用	sudachidict-core	1
+宮津市	宫津市	gong jin shi	城市	少见	sudachidict-core	0
+宮田村	宫田村	gong tian cun	村	少见	sudachidict-core	0
+宮若市	宫若市	gong ruo shi	城市	少见	sudachidict-core	0
+宿毛市	宿毛市	su mao shi	城市	少见	sudachidict-core	0
+寄居町	寄居町	ji ju ting	町	少见	sudachidict-core	0
+富加町	富加町	fu jia ting	町	少见	sudachidict-core	0
+富士	富士	fu shi	城市	一般	sudachidict-core	7
+富士吉田市	富士吉田市	fu shi ji tian shi	城市	少见	sudachidict-core	0
+富士宮市	富士宫市	fu shi gong shi	城市	少见	sudachidict-core	0
+富士山	富士山	fu shi shan	景点	常用	fusion-ime-zh-japan-places	127
+富士川町	富士川町	fu shi chuan ting	町	少见	sudachidict-core	0
+富士市	富士市	fu shi shi	城市	少见	sudachidict-core	0
+富士河口湖町	富士河口湖町	fu shi he kou hu ting	町	少见	sudachidict-core	0
+富士見市	富士见市	fu shi jian shi	城市	少见	sudachidict-core	0
+富士見町	富士见町	fu shi jian ting	町	少见	sudachidict-core	0
+富山	富山	fu shan	都道府县	常用	fusion-ime-zh-japan-places	0
+富山市	富山市	fu shan shi	城市	一般	sudachidict-core	1
+富山県	富山县	fu shan xian	都道府县	常用	sudachidict-core	1
+富岡市	富冈市	fu gang shi	城市	少见	sudachidict-core	0
+富岡町	富冈町	fu gang ting	町	少见	sudachidict-core	0
+富津市	富津市	fu jin shi	城市	少见	sudachidict-core	0
+富田林市	富田林市	fu tian lin shi	城市	少见	sudachidict-core	0
+富良野	富良野	fu liang ye	城市	常用	fusion-ime-zh-japan-places	0
+富良野市	富良野市	fu liang ye shi	城市	少见	sudachidict-core	0
+富谷市	富谷市	fu gu shi	城市	少见	sudachidict-core	0
+富里市	富里市	fu li shi	城市	少见	sudachidict-core	0
+寒川町	寒川町	han chuan ting	町	少见	sudachidict-core	0
+寒河江市	寒河江市	han he jiang shi	城市	少见	sudachidict-core	0
+寝屋川市	寝屋川市	qin wu chuan shi	城市	少见	sudachidict-core	0
+対馬市	对马市	dui ma shi	城市	少见	sudachidict-core	0
+寿都町	寿都町	shou du ting	町	少见	sudachidict-core	0
+射水市	射水市	she shui shi	城市	少见	sudachidict-core	0
+小倉	小仓	xiao cang	车站	常用	fusion-ime-zh-japan-places	1
+小値賀町	小值贺町	xiao zhi he ting	町	少见	fusion-ime-zh-japan-places	0
+小千谷市	小千谷市	xiao qian gu shi	城市	少见	sudachidict-core	0
+小国町	小国町	xiao guo ting	町	少见	sudachidict-core	0
+小坂町	小坂町	xiao ban ting	町	少见	sudachidict-core	0
+小城市	小城市	xiao cheng shi	城市	少见	sudachidict-core	0
+小山市	小山市	xiao shan shi	城市	少见	sudachidict-core	0
+小山町	小山町	xiao shan ting	町	少见	sudachidict-core	0
+小川村	小川村	xiao chuan cun	村	少见	sudachidict-core	0
+小川町	小川町	xiao chuan ting	町	少见	sudachidict-core	0
+小布施町	小布施町	xiao bu shi ting	町	少见	sudachidict-core	0
+小平市	小平市	xiao ping shi	城市	少见	sudachidict-core	0
+小平町	小平町	xiao ping ting	町	少见	sudachidict-core	0
+小松島市	小松岛市	xiao song dao shi	城市	少见	sudachidict-core	0
+小松市	小松市	xiao song shi	城市	少见	sudachidict-core	0
+小林	小林	xiao lin	城市	一般	sudachidict-core	2
+小林市	小林市	xiao lin shi	城市	少见	sudachidict-core	0
+小樽	小樽	xiao zun	城市	常用	fusion-ime-zh-japan-places	2
+小樽市	小樽市	xiao zun shi	城市	少见	sudachidict-core	0
+小樽運河	小樽运河	xiao zun yun he	景点	常用	fusion-ime-zh-japan-places	0
+小浜市	小滨市	xiao bin shi	城市	少见	sudachidict-core	0
+小海町	小海町	xiao hai ting	町	少见	sudachidict-core	0
+小清水町	小清水町	xiao qing shui ting	町	少见	sudachidict-core	0
+小牧市	小牧市	xiao mu shi	城市	少见	sudachidict-core	0
+小田原	小田原	xiao tian yuan	城市	常用	fusion-ime-zh-japan-places	3
+小田原市	小田原市	xiao tian yuan shi	城市	少见	sudachidict-core	0
+小矢部市	小矢部市	xiao shi bu shi	城市	少见	sudachidict-core	0
+小竹町	小竹町	xiao zhu ting	町	少见	sudachidict-core	0
+小笠原村	小笠原村	xiao li yuan cun	村	少见	sudachidict-core	0
+小美玉市	小美玉市	xiao mei yu shi	城市	少见	sudachidict-core	0
+小菅村	小菅村	xiao jian cun	村	少见	sudachidict-core	0
+小諸市	小诸市	xiao zhu shi	城市	少见	sudachidict-core	0
+小谷村	小谷村	xiao gu cun	村	少见	sudachidict-core	0
+小豆島	小豆岛	xiao dou dao	岛屿	一般	fusion-ime-zh-japan-places	0
+小豆島町	小豆岛町	xiao dou dao ting	町	少见	sudachidict-core	0
+小郡市	小郡市	xiao jun shi	城市	少见	sudachidict-core	0
+小野	小野	xiao ye	城市	一般	sudachidict-core	2
+小野市	小野市	xiao ye shi	城市	少见	sudachidict-core	0
+小野町	小野町	xiao ye ting	町	少见	sudachidict-core	0
+小金井市	小金井市	xiao jin jing shi	城市	少见	sudachidict-core	0
+小鹿野町	小鹿野町	xiao lu ye ting	町	少见	sudachidict-core	0
+尼崎	尼崎	ni qi	城市	一般	fusion-ime-zh-japan-places	0
+尼崎市	尼崎市	ni qi shi	城市	少见	sudachidict-core	0
+尾張旭市	尾张旭市	wei zhang xu shi	城市	少见	sudachidict-core	0
+尾花沢市	尾花泽市	wei hua ze shi	城市	少见	sudachidict-core	0
+尾道	尾道	wei dao	城市	一般	fusion-ime-zh-japan-places	0
+尾道市	尾道市	wei dao shi	城市	少见	sudachidict-core	0
+尾鷲市	尾鹫市	wei jiu shi	城市	少见	sudachidict-core	0
+屈斜路湖	屈斜路湖	qu xie lu hu	景点	一般	fusion-ime-zh-japan-places	0
+屋久島	屋久岛	wu jiu dao	岛屿	一般	fusion-ime-zh-japan-places	0
+屋久島町	屋久岛町	wu jiu dao ting	町	少见	sudachidict-core	0
+山中湖	山中湖	shan zhong hu	景点	一般	fusion-ime-zh-japan-places	1
+山中湖村	山中湖村	shan zhong hu cun	村	少见	sudachidict-core	0
+山元町	山元町	shan yuan ting	町	少见	sudachidict-core	0
+山北町	山北町	shan bei ting	町	少见	sudachidict-core	0
+山口	山口	shan kou	都道府县	常用	fusion-ime-zh-japan-places	0
+山口市	山口市	shan kou shi	城市	一般	sudachidict-core	1
+山口県	山口县	shan kou xian	都道府县	常用	sudachidict-core	1
+山形	山形	shan xing	都道府县	常用	fusion-ime-zh-japan-places	0
+山形市	山形市	shan xing shi	城市	一般	sudachidict-core	1
+山形村	山形村	shan xing cun	村	少见	sudachidict-core	0
+山形県	山形县	shan xing xian	都道府县	常用	sudachidict-core	2
+山梨	山梨	shan li	都道府县	常用	fusion-ime-zh-japan-places	2
+山梨市	山梨市	shan li shi	城市	少见	sudachidict-core	0
+山梨県	山梨县	shan li xian	都道府县	常用	sudachidict-core	1
+山武市	山武市	shan wu shi	城市	少见	sudachidict-core	0
+山江村	山江村	shan jiang cun	村	少见	sudachidict-core	0
+山添村	山添村	shan tian cun	村	少见	sudachidict-core	0
+山田町	山田町	shan tian ting	町	少见	sudachidict-core	0
+山県市	山县市	shan xian shi	城市	少见	sudachidict-core	0
+山辺町	山边町	shan bian ting	町	少见	sudachidict-core	0
+山都町	山都町	shan du ting	町	少见	sudachidict-core	0
+山陽小野田市	山阳小野田市	shan yang xiao ye tian shi	城市	少见	sudachidict-core	0
+山鹿市	山鹿市	shan lu shi	城市	少见	sudachidict-core	0
+岐南町	岐南町	qi nan ting	町	少见	sudachidict-core	0
+岐阜	岐阜	qi fu	都道府县	常用	fusion-ime-zh-japan-places	2
+岐阜市	岐阜市	qi fu shi	城市	一般	sudachidict-core	1
+岐阜県	岐阜县	qi fu xian	都道府县	常用	sudachidict-core	1
+岡垣町	冈垣町	gang yuan ting	町	少见	sudachidict-core	0
+岡山	冈山	gang shan	都道府县	常用	fusion-ime-zh-japan-places	2
+岡山市	冈山市	gang shan shi	政令市	常用	sudachidict-core	1
+岡山県	冈山县	gang shan xian	都道府县	常用	sudachidict-core	1
+岡崎市	冈崎市	gang qi shi	城市	少见	sudachidict-core	0
+岡谷市	冈谷市	gang gu shi	城市	少见	sudachidict-core	0
+岩倉市	岩仓市	yan cang shi	城市	少见	sudachidict-core	0
+岩内町	岩内町	yan nei ting	町	少见	sudachidict-core	0
+岩出市	岩出市	yan chu shi	城市	少见	sudachidict-core	0
+岩国	岩国	yan guo	城市	一般	fusion-ime-zh-japan-places	0
+岩国市	岩国市	yan guo shi	城市	少见	sudachidict-core	0
+岩手	岩手	yan shou	都道府县	常用	fusion-ime-zh-japan-places	0
+岩手町	岩手町	yan shou ting	町	少见	sudachidict-core	0
+岩手県	岩手县	yan shou xian	都道府县	常用	sudachidict-core	1
+岩沼市	岩沼市	yan zhao shi	城市	少见	sudachidict-core	0
+岩泉町	岩泉町	yan quan ting	町	少见	sudachidict-core	0
+岩美町	岩美町	yan mei ting	町	少见	sudachidict-core	0
+岩見沢市	岩见泽市	yan jian ze shi	城市	少见	sudachidict-core	0
+岬町	岬町	jia ting	町	少见	sudachidict-core	0
+岸和田	岸和田	an he tian	城市	一般	fusion-ime-zh-japan-places	0
+岸和田市	岸和田市	an he tian shi	城市	少见	sudachidict-core	0
+島原	岛原	dao yuan	城市	一般	fusion-ime-zh-japan-places	0
+島原市	岛原市	dao yuan shi	城市	少见	sudachidict-core	0
+島本町	岛本町	dao ben ting	町	少见	sudachidict-core	0
+島根	岛根	dao gen	都道府县	常用	fusion-ime-zh-japan-places	0
+島根県	岛根县	dao gen xian	都道府县	常用	sudachidict-core	1
+島牧村	岛牧村	dao mu cun	村	少见	sudachidict-core	0
+島田市	岛田市	dao tian shi	城市	少见	sudachidict-core	0
+嵐山	岚山	lan shan	景点	常用	fusion-ime-zh-japan-places	0
+嵐山町	岚山町	lan shan ting	町	少见	sudachidict-core	0
+嵯峨野	嵯峨野	cuo e ye	景点	一般	fusion-ime-zh-japan-places	0
+川上村	川上村	chuan shang cun	村	少见	sudachidict-core	0
+川俣町	川俣町	chuan yu ting	町	少见	sudachidict-core	0
+川内村	川内村	chuan nei cun	村	少见	sudachidict-core	0
+川北町	川北町	chuan bei ting	町	少见	sudachidict-core	0
+川南町	川南町	chuan nan ting	町	少见	sudachidict-core	0
+川口	川口	chuan kou	城市	一般	fusion-ime-zh-japan-places	2
+川口市	川口市	chuan kou shi	城市	少见	sudachidict-core	0
+川場村	川场村	chuan chang cun	村	少见	sudachidict-core	0
+川島町	川岛町	chuan dao ting	町	少见	sudachidict-core	0
+川崎	川崎	chuan qi	城市	常用	fusion-ime-zh-japan-places	2
+川崎市	川崎市	chuan qi shi	政令市	常用	sudachidict-core	0
+川崎町	川崎町	chuan qi ting	町	少见	sudachidict-core	0
+川本町	川本町	chuan ben ting	町	少见	sudachidict-core	0
+川根本町	川根本町	chuan gen ben ting	町	少见	sudachidict-core	0
+川棚町	川棚町	chuan peng ting	町	少见	sudachidict-core	0
+川西市	川西市	chuan xi shi	城市	少见	sudachidict-core	0
+川西町	川西町	chuan xi ting	町	少见	sudachidict-core	0
+川越	川越	chuan yue	城市	一般	fusion-ime-zh-japan-places	2
+川越市	川越市	chuan yue shi	城市	少见	sudachidict-core	0
+川越町	川越町	chuan yue ting	町	少见	sudachidict-core	0
+川辺町	川边町	chuan bian ting	町	少见	sudachidict-core	0
+巣鴨	巢鸭	chao ya	车站	常用	fusion-ime-zh-japan-places	0
+市原市	市原市	shi yuan shi	城市	少见	sudachidict-core	0
+市川三郷町	市川三乡町	shi chuan san xiang ting	町	少见	sudachidict-core	0
+市川市	市川市	shi chuan shi	城市	少见	sudachidict-core	0
+市川町	市川町	shi chuan ting	町	少见	sudachidict-core	0
+市貝町	市贝町	shi bei ting	町	少见	sudachidict-core	0
+帯広	带广	dai guang	城市	一般	fusion-ime-zh-japan-places	3
+帯広市	带广市	dai guang shi	城市	少见	sudachidict-core	0
+常滑市	常滑市	chang hua shi	城市	少见	sudachidict-core	0
+常総市	常总市	chang zong shi	城市	少见	sudachidict-core	0
+常陸大宮市	常陆大宫市	chang lu da gong shi	城市	少见	sudachidict-core	0
+常陸太田市	常陆太田市	chang lu tai tian shi	城市	少见	sudachidict-core	0
+幌加内町	幌加内町	huang jia nei ting	町	少见	sudachidict-core	0
+幌延町	幌延町	huang yan ting	町	少见	sudachidict-core	0
+幕別町	幕别町	mu bie ting	町	少见	sudachidict-core	0
+平内町	平内町	ping nei ting	町	少见	sudachidict-core	0
+平取町	平取町	ping qu ting	町	少见	sudachidict-core	0
+平塚市	平冢市	ping zhong shi	城市	少见	sudachidict-core	0
+平安神宮	平安神宫	ping an shen gong	寺社	常用	fusion-ime-zh-japan-places	0
+平川市	平川市	ping chuan shi	城市	少见	sudachidict-core	0
+平戸市	平户市	ping hu shi	城市	少见	sudachidict-core	0
+平泉町	平泉町	ping quan ting	町	少见	sudachidict-core	0
+平生町	平生町	ping sheng ting	町	少见	sudachidict-core	0
+平田村	平田村	ping tian cun	村	少见	sudachidict-core	0
+平等院	平等院	ping deng yuan	寺社	常用	fusion-ime-zh-japan-places	0
+平群町	平群町	ping qun ting	町	少见	sudachidict-core	0
+平谷村	平谷村	ping gu cun	村	少见	sudachidict-core	0
+幸手市	幸手市	xing shou shi	城市	少见	sudachidict-core	0
+幸田町	幸田町	xing tian ting	町	少见	sudachidict-core	0
+広尾町	广尾町	guang wei ting	町	少见	sudachidict-core	0
+広島	广岛	guang dao	都道府县	常用	fusion-ime-zh-japan-places	23
+広島市	广岛市	guang dao shi	政令市	常用	sudachidict-core	1
+広島平和記念公園	广岛和平纪念公园	guang dao he ping ji nian gong yuan	景点	一般	fusion-ime-zh-japan-places	0
+広島県	广岛县	guang dao xian	都道府县	常用	sudachidict-core	1
+広川町	广川町	guang chuan ting	町	少见	sudachidict-core	0
+広野町	广野町	guang ye ting	町	少见	sudachidict-core	0
+庄原市	庄原市	zhuang yuan shi	城市	少见	sudachidict-core	0
+府中	府中	fu zhong	城市	一般	sudachidict-core	1
+府中市	府中市	fu zhong shi	城市	少见	sudachidict-core	0
+府中町	府中町	fu zhong ting	町	少见	sudachidict-core	0
+度会町	度会町	du hui ting	町	少见	sudachidict-core	0
+座間味村	座间味村	zuo jian wei cun	村	少见	sudachidict-core	0
+座間市	座间市	zuo jian shi	城市	少见	sudachidict-core	0
+延岡市	延冈市	yan gang shi	城市	少见	sudachidict-core	0
+建長寺	建长寺	jian chang si	寺社	一般	fusion-ime-zh-japan-places	0
+廿日市市	廿日市市	nian ri shi shi	城市	少见	sudachidict-core	0
+弘前	弘前	hong qian	城市	一般	fusion-ime-zh-japan-places	0
+弘前城	弘前城	hong qian cheng	景点	一般	fusion-ime-zh-japan-places	0
+弘前市	弘前市	hong qian shi	城市	少见	sudachidict-core	0
+弟子屈町	弟子屈町	di zi qu ting	町	少见	sudachidict-core	0
+弥富市	弥富市	mi fu shi	城市	少见	sudachidict-core	0
+弥彦村	弥彦村	mi yan cun	村	少见	sudachidict-core	0
+当別町	当别町	dang bie ting	町	少见	sudachidict-core	0
+当麻町	当麻町	dang ma ting	町	少见	sudachidict-core	0
+彦根	彦根	yan gen	城市	一般	fusion-ime-zh-japan-places	0
+彦根城	彦根城	yan gen cheng	景点	一般	fusion-ime-zh-japan-places	0
+彦根市	彦根市	yan gen shi	城市	少见	sudachidict-core	0
+後楽園	后乐园	hou le yuan	景点	一般	fusion-ime-zh-japan-places	0
+後楽園駅	后乐园站	hou le yuan zhan	车站	一般	fusion-ime-zh-japan-places	0
+御代田町	御代田町	yu dai tian ting	町	少见	sudachidict-core	0
+御前崎市	御前崎市	yu qian qi shi	城市	少见	sudachidict-core	0
+御坊	御坊	yu fang	城市	一般	sudachidict-core	1
+御坊市	御坊市	yu fang shi	城市	少见	sudachidict-core	0
+御嵩町	御嵩町	yu song ting	町	少见	sudachidict-core	0
+御徒町	御徒町	yu tu ting	车站	一般	fusion-ime-zh-japan-places	0
+御所市	御所市	yu suo shi	城市	少见	sudachidict-core	0
+御杖村	御杖村	yu zhang cun	村	少见	sudachidict-core	0
+御殿場	御殿场	yu dian chang	城市	常用	fusion-ime-zh-japan-places	0
+御殿場市	御殿场市	yu dian chang shi	城市	少见	sudachidict-core	0
+御浜町	御滨町	yu bin ting	町	少见	sudachidict-core	0
+御船町	御船町	yu chuan ting	町	少见	sudachidict-core	0
+御茶ノ水	御茶之水	yu cha zhi shui	车站	常用	fusion-ime-zh-japan-places	0
+御蔵島村	御藏岛村	yu cang dao cun	村	少见	sudachidict-core	0
+徳之島町	德之岛町	de zhi dao ting	町	少见	sudachidict-core	0
+徳島	德岛	de dao	都道府县	常用	fusion-ime-zh-japan-places	0
+徳島市	德岛市	de dao shi	城市	一般	sudachidict-core	1
+徳島県	德岛县	de dao xian	都道府县	常用	sudachidict-core	1
+心斎橋	心斋桥	xin zhai qiao	街区	常用	fusion-ime-zh-japan-places	0
+忍野村	忍野村	ren ye cun	村	少见	sudachidict-core	0
+志免町	志免町	zhi mian ting	町	少见	sudachidict-core	0
+志布志市	志布志市	zhi bu zhi shi	城市	少见	sudachidict-core	0
+志摩市	志摩市	zhi mo shi	城市	少见	sudachidict-core	0
+志木市	志木市	zhi mu shi	城市	少见	sudachidict-core	0
+志賀町	志贺町	zhi he ting	町	少见	sudachidict-core	0
+忠岡町	忠冈町	zhong gang ting	町	少见	sudachidict-core	0
+恐山	恐山	kong shan	景点	一般	fusion-ime-zh-japan-places	0
+恩納村	恩纳村	en na cun	村	少见	sudachidict-core	0
+恵庭市	惠庭市	hui ting shi	城市	少见	sudachidict-core	0
+恵比寿	惠比寿	hui bi shou	车站	常用	fusion-ime-zh-japan-places	0
+恵那市	惠那市	hui na shi	城市	少见	sudachidict-core	0
+愛別町	爱别町	ai bie ting	町	少见	sudachidict-core	0
+愛南町	爱南町	ai nan ting	町	少见	sudachidict-core	0
+愛媛	爱媛	ai yuan	都道府县	常用	fusion-ime-zh-japan-places	0
+愛媛県	爱媛县	ai yuan xian	都道府县	常用	sudachidict-core	1
+愛川町	爱川町	ai chuan ting	町	少见	sudachidict-core	0
+愛知	爱知	ai zhi	都道府县	常用	fusion-ime-zh-japan-places	1
+愛知県	爱知县	ai zhi xian	都道府县	常用	sudachidict-core	2
+愛荘町	爱庄町	ai zhuang ting	町	少见	sudachidict-core	0
+愛西市	爱西市	ai xi shi	城市	少见	sudachidict-core	0
+成田	成田	cheng tian	城市	常用	fusion-ime-zh-japan-places	23
+成田山新勝寺	成田山新胜寺	cheng tian shan xin sheng si	寺社	一般	fusion-ime-zh-japan-places	0
+成田市	成田市	cheng tian shi	城市	少见	sudachidict-core	0
+成田空港	成田机场	cheng tian ji chang	机场	常用	fusion-ime-zh-japan-places	0
+我孫子市	我孙子市	wo sun zi shi	城市	少见	sudachidict-core	0
+戸沢村	户泽村	hu ze cun	村	少见	sudachidict-core	0
+戸田市	户田市	hu tian shi	城市	少见	sudachidict-core	0
+房総半島	房总半岛	fang zong ban dao	地区	一般	fusion-ime-zh-japan-places	0
+所沢市	所泽市	suo ze shi	城市	少见	sudachidict-core	0
+扶桑町	扶桑町	fu sang ting	町	少见	sudachidict-core	0
+押上	押上	ya shang	车站	一般	fusion-ime-zh-japan-places	0
+指宿	指宿	zhi su	城市	一般	fusion-ime-zh-japan-places	3
+指宿市	指宿市	zhi su shi	城市	少见	sudachidict-core	0
+掛川市	挂川市	gua chuan shi	城市	少见	sudachidict-core	0
+揖斐川町	揖斐川町	yi fei chuan ting	町	少见	sudachidict-core	0
+摂津市	摄津市	she jin shi	城市	少见	sudachidict-core	0
+摩周湖	摩周湖	mo zhou hu	景点	一般	fusion-ime-zh-japan-places	0
+播磨町	播磨町	bo mo ting	町	少见	sudachidict-core	0
+支笏湖	支笏湖	zhi hu hu	景点	一般	fusion-ime-zh-japan-places	0
+敦賀	敦贺	dun he	城市	一般	fusion-ime-zh-japan-places	0
+敦賀市	敦贺市	dun he shi	城市	少见	sudachidict-core	0
+文京区	文京区	wen jing qu	区	常用	sudachidict-core	0
+斑鳩町	斑鸠町	ban jiu ting	町	少见	sudachidict-core	0
+斜里町	斜里町	xie li ting	町	少见	sudachidict-core	0
+新上五島町	新上五岛町	xin shang wu dao ting	町	少见	sudachidict-core	0
+新世界	新世界	xin shi jie	街区	一般	fusion-ime-zh-japan-places	0
+新冠町	新冠町	xin guan ting	町	少见	sudachidict-core	0
+新十津川町	新十津川町	xin shi jin chuan ting	町	少见	sudachidict-core	0
+新千歳空港	新千岁机场	xin qian sui ji chang	机场	常用	fusion-ime-zh-japan-places	0
+新地町	新地町	xin di ting	町	少见	sudachidict-core	0
+新城市	新城市	xin cheng shi	城市	少见	sudachidict-core	0
+新大阪	新大阪	xin da ban	车站	常用	fusion-ime-zh-japan-places	1
+新宮市	新宫市	xin gong shi	城市	少见	sudachidict-core	0
+新宮町	新宫町	xin gong ting	町	少见	sudachidict-core	0
+新宿	新宿	xin su	街区	常用	fusion-ime-zh-japan-places	12
+新宿区	新宿区	xin su qu	区	常用	sudachidict-core	1
+新宿御苑	新宿御苑	xin su yu yuan	景点	常用	fusion-ime-zh-japan-places	0
+新宿駅	新宿站	xin su zhan	车站	常用	fusion-ime-zh-japan-places	0
+新富町	新富町	xin fu ting	町	少见	sudachidict-core	0
+新居浜市	新居滨市	xin ju bin shi	城市	少见	sudachidict-core	0
+新島村	新岛村	xin dao cun	村	少见	sudachidict-core	0
+新庄市	新庄市	xin zhuang shi	城市	少见	sudachidict-core	0
+新座市	新座市	xin zuo shi	城市	少见	sudachidict-core	0
+新得町	新得町	xin de ting	町	少见	sudachidict-core	0
+新横浜	新横滨	xin heng bin	车站	一般	fusion-ime-zh-japan-places	0
+新橋	新桥	xin qiao	车站	常用	fusion-ime-zh-japan-places	0
+新温泉町	新温泉町	xin wen quan ting	町	少见	sudachidict-core	0
+新潟	新潟	xin xi	都道府县	常用	fusion-ime-zh-japan-places	5
+新潟市	新潟市	xin xi shi	政令市	常用	sudachidict-core	2
+新潟県	新潟县	xin xi xian	都道府县	常用	sudachidict-core	1
+新発田市	新发田市	xin fa tian shi	城市	少见	sudachidict-core	0
+新神戸	新神户	xin shen hu	车站	一般	fusion-ime-zh-japan-places	0
+新篠津村	新筱津村	xin xiao jin cun	村	少见	fusion-ime-zh-japan-places	0
+新見市	新见市	xin jian shi	城市	少见	sudachidict-core	0
+新郷村	新乡村	xin xiang cun	村	少见	sudachidict-core	0
+日之影町	日之影町	ri zhi ying ting	町	少见	sudachidict-core	0
+日光	日光	ri guang	城市	一般	fusion-ime-zh-japan-places	41
+日光市	日光市	ri guang shi	城市	少见	sudachidict-core	0
+日光東照宮	日光东照宫	ri guang dong zhao gong	寺社	常用	fusion-ime-zh-japan-places	0
+日出町	日出町	ri chu ting	町	少见	sudachidict-core	0
+日南市	日南市	ri nan shi	城市	少见	sudachidict-core	0
+日南町	日南町	ri nan ting	町	少见	sudachidict-core	0
+日吉津村	日吉津村	ri ji jin cun	村	少见	sudachidict-core	0
+日向市	日向市	ri xiang shi	城市	少见	sudachidict-core	0
+日暮里	日暮里	ri mu li	车站	常用	fusion-ime-zh-japan-places	0
+日本橋	日本桥	ri ben qiao	街区	常用	fusion-ime-zh-japan-places	0
+日田市	日田市	ri tian shi	城市	少见	sudachidict-core	0
+日立	日立	ri li	城市	一般	sudachidict-core	1
+日立市	日立市	ri li shi	城市	少见	sudachidict-core	0
+日置市	日置市	ri zhi shi	城市	少见	sudachidict-core	0
+日進市	日进市	ri jin shi	城市	少见	sudachidict-core	0
+日野	日野	ri ye	城市	一般	sudachidict-core	1
+日野市	日野市	ri ye shi	城市	少见	sudachidict-core	0
+日野町	日野町	ri ye ting	町	少见	sudachidict-core	0
+日高川町	日高川町	ri gao chuan ting	町	少见	sudachidict-core	0
+日高市	日高市	ri gao shi	城市	少见	sudachidict-core	0
+日高村	日高村	ri gao cun	村	少见	sudachidict-core	0
+日高町	日高町	ri gao ting	町	少见	sudachidict-core	0
+早島町	早岛町	zao dao ting	町	少见	sudachidict-core	0
+早川町	早川町	zao chuan ting	町	少见	sudachidict-core	0
+早稲田	早稻田	zao dao tian	车站	常用	fusion-ime-zh-japan-places	3
+旭川	旭川	xu chuan	城市	常用	fusion-ime-zh-japan-places	0
+旭川市	旭川市	xu chuan shi	城市	少见	sudachidict-core	0
+旭市	旭市	xu shi	城市	少见	sudachidict-core	0
+明和町	明和町	ming he ting	町	少见	sudachidict-core	0
+明日香村	明日香村	ming ri xiang cun	村	少见	sudachidict-core	0
+明治神宮	明治神宫	ming zhi shen gong	寺社	常用	fusion-ime-zh-japan-places	0
+明石	明石	ming shi	城市	一般	fusion-ime-zh-japan-places	0
+明石市	明石市	ming shi shi	城市	少见	sudachidict-core	0
+春日井市	春日井市	chun ri jing shi	城市	少见	sudachidict-core	0
+春日大社	春日大社	chun ri da she	寺社	常用	fusion-ime-zh-japan-places	0
+春日市	春日市	chun ri shi	城市	少见	sudachidict-core	0
+春日部市	春日部市	chun ri bu shi	城市	少见	sudachidict-core	0
+昭和村	昭和村	zhao he cun	村	少见	sudachidict-core	0
+昭和町	昭和町	zhao he ting	町	少见	sudachidict-core	0
+昭島市	昭岛市	zhao dao shi	城市	少见	sudachidict-core	0
+時津町	时津町	shi jin ting	町	少见	sudachidict-core	0
+普代村	普代村	pu dai cun	村	少见	sudachidict-core	0
+智頭町	智头町	zhi tou ting	町	少见	sudachidict-core	0
+更別村	更别村	geng bie cun	村	少见	sudachidict-core	0
+曽於市	曾于市	zeng yu shi	城市	少见	sudachidict-core	0
+曽爾村	曾尔村	zeng er cun	村	少见	sudachidict-core	0
+最上町	最上町	zui shang ting	町	少见	sudachidict-core	0
+月形町	月形町	yue xing ting	町	少见	sudachidict-core	0
+有楽町	有乐町	you le ting	车站	常用	fusion-ime-zh-japan-places	1
+有田川町	有田川町	you tian chuan ting	町	少见	sudachidict-core	0
+有田市	有田市	you tian shi	城市	少见	sudachidict-core	0
+有田町	有田町	you tian ting	町	少见	sudachidict-core	0
+有馬温泉	有马温泉	you ma wen quan	温泉	常用	fusion-ime-zh-japan-places	0
+朝倉市	朝仓市	chao cang shi	城市	少见	sudachidict-core	0
+朝日村	朝日村	zhao ri cun	村	少见	fusion-ime-zh-japan-places	0
+朝日町	朝日町	zhao ri ting	町	少见	fusion-ime-zh-japan-places	0
+朝来市	朝来市	chao lai shi	城市	少见	sudachidict-core	0
+朝霞市	朝霞市	zhao xia shi	城市	一般	fusion-ime-zh-japan-places	0
+木古内町	木古内町	mu gu nei ting	町	少见	sudachidict-core	0
+木城町	木城町	mu cheng ting	町	少见	sudachidict-core	0
+木島平村	木岛平村	mu dao ping cun	村	少见	sudachidict-core	0
+木更津市	木更津市	mu geng jin shi	城市	少见	sudachidict-core	0
+木曽岬町	木曾岬町	mu zeng jia ting	町	少见	sudachidict-core	0
+木曽町	木曾町	mu zeng ting	町	少见	sudachidict-core	0
+木津川市	木津川市	mu jin chuan shi	城市	少见	sudachidict-core	0
+木祖村	木祖村	mu zu cun	村	少见	sudachidict-core	0
+本別町	本别町	ben bie ting	町	少见	sudachidict-core	0
+本宮市	本宫市	ben gong shi	城市	少见	sudachidict-core	0
+本山町	本山町	ben shan ting	町	少见	sudachidict-core	0
+本州	本州	ben zhou	地区	常用	fusion-ime-zh-japan-places	4
+本巣市	本巢市	ben chao shi	城市	少见	sudachidict-core	0
+本部町	本部町	ben bu ting	町	少见	sudachidict-core	0
+札幌	札幌	zha huang	城市	常用	fusion-ime-zh-japan-places	19
+札幌市	札幌市	zha huang shi	政令市	常用	sudachidict-core	1
+杉並区	杉并区	shan bing qu	区	常用	sudachidict-core	0
+杉戸町	杉户町	shan hu ting	町	少见	sudachidict-core	0
+村上	村上	cun shang	城市	一般	sudachidict-core	2
+村上市	村上市	cun shang shi	城市	少见	sudachidict-core	0
+村山市	村山市	cun shan shi	城市	少见	sudachidict-core	0
+村田町	村田町	cun tian ting	町	少见	sudachidict-core	0
+東串良町	东串良町	dong chuan liang ting	町	少见	sudachidict-core	0
+東久留米市	东久留米市	dong jiu liu mi shi	城市	少见	sudachidict-core	0
+東京	东京	dong jing	都道府县	常用	fusion-ime-zh-japan-places	557
+東京スカイツリー	东京晴空塔	dong jing qing kong ta	景点	常用	fusion-ime-zh-japan-places	0
+東京タワー	东京塔	dong jing ta	景点	常用	fusion-ime-zh-japan-places	0
+東京ディズニーシー	东京迪士尼海洋	dong jing di shi ni hai yang	景点	常用	fusion-ime-zh-japan-places	0
+東京ディズニーランド	东京迪士尼乐园	dong jing di shi ni le yuan	景点	常用	fusion-ime-zh-japan-places	0
+東京ドーム	东京巨蛋	dong jing ju dan	景点	常用	fusion-ime-zh-japan-places	0
+東京都	东京都	dong jing du	都道府县	常用	sudachidict-core	3
+東京駅	东京站	dong jing zhan	车站	常用	fusion-ime-zh-japan-places	0
+東伊豆町	东伊豆町	dong yi dou ting	町	少见	sudachidict-core	0
+東北地方	东北地方	dong bei di fang	地区	一般	fusion-ime-zh-japan-places	0
+東北町	东北町	dong bei ting	町	少见	sudachidict-core	0
+東吉野村	东吉野村	dong ji ye cun	村	少见	sudachidict-core	0
+東吾妻町	东吾妻町	dong wu qi ting	町	少见	sudachidict-core	0
+東員町	东员町	dong yuan ting	町	少见	sudachidict-core	0
+東大和市	东大和市	dong da he shi	城市	少见	sudachidict-core	0
+東大寺	东大寺	dong da si	寺社	常用	fusion-ime-zh-japan-places	1
+東大阪市	东大阪市	dong da ban shi	城市	少见	sudachidict-core	0
+東峰村	东峰村	dong feng cun	村	少见	sudachidict-core	0
+東川町	东川町	dong chuan ting	町	少见	sudachidict-core	0
+東広島市	东广岛市	dong guang dao shi	城市	少见	sudachidict-core	0
+東庄町	东庄町	dong zhuang ting	町	少见	sudachidict-core	0
+東彼杵町	东彼杵町	dong bi chu ting	町	少见	sudachidict-core	0
+東御市	东御市	dong yu shi	城市	少见	sudachidict-core	0
+東成瀬村	东成濑村	dong cheng lai cun	村	少见	sudachidict-core	0
+東村	东村	dong cun	村	少见	sudachidict-core	0
+東村山市	东村山市	dong cun shan shi	城市	少见	sudachidict-core	0
+東松山市	东松山市	dong song shan shi	城市	少见	sudachidict-core	0
+東松島市	东松岛市	dong song dao shi	城市	少见	sudachidict-core	0
+東栄町	东荣町	dong rong ting	町	少见	sudachidict-core	0
+東根市	东根市	dong gen shi	城市	少见	sudachidict-core	0
+東洋町	东洋町	dong yang ting	町	少见	sudachidict-core	0
+東浦町	东浦町	dong pu ting	町	少见	sudachidict-core	0
+東海	东海	dong hai	城市	一般	sudachidict-core	2
+東海地方	东海地方	dong hai di fang	地区	一般	fusion-ime-zh-japan-places	0
+東海市	东海市	dong hai shi	城市	少见	sudachidict-core	0
+東海村	东海村	dong hai cun	村	少见	sudachidict-core	0
+東温市	东温市	dong wen shi	城市	少见	sudachidict-core	0
+東白川村	东白川村	dong bai chuan cun	村	少见	sudachidict-core	0
+東神楽町	东神乐町	dong shen le ting	町	少见	sudachidict-core	0
+東福寺	东福寺	dong fu si	寺社	一般	fusion-ime-zh-japan-places	0
+東秩父村	东秩父村	dong zhi fu cun	村	少见	sudachidict-core	0
+東近江市	东近江市	dong jin jiang shi	城市	少见	sudachidict-core	0
+東通村	东通村	dong tong cun	村	少见	sudachidict-core	0
+東郷町	东乡町	dong xiang ting	町	少见	sudachidict-core	0
+東金市	东金市	dong jin shi	城市	少见	sudachidict-core	0
+杵築市	杵筑市	chu zhu shi	城市	少见	sudachidict-core	0
+松伏町	松伏町	song fu ting	町	少见	sudachidict-core	0
+松前町	松前町	song qian ting	町	少见	sudachidict-core	0
+松原市	松原市	song yuan shi	城市	少见	sudachidict-core	0
+松山	松山	song shan	城市	常用	fusion-ime-zh-japan-places	7
+松山市	松山市	song shan shi	城市	一般	sudachidict-core	1
+松島	松岛	song dao	景点	常用	fusion-ime-zh-japan-places	2
+松島町	松岛町	song dao ting	町	少见	sudachidict-core	0
+松崎町	松崎町	song qi ting	町	少见	sudachidict-core	0
+松川村	松川村	song chuan cun	村	少见	sudachidict-core	0
+松川町	松川町	song chuan ting	町	少见	sudachidict-core	0
+松戸市	松户市	song hu shi	城市	少见	sudachidict-core	0
+松本	松本	song ben	城市	一般	fusion-ime-zh-japan-places	3
+松本城	松本城	song ben cheng	景点	常用	fusion-ime-zh-japan-places	0
+松本市	松本市	song ben shi	城市	少见	sudachidict-core	0
+松江	松江	song jiang	城市	一般	fusion-ime-zh-japan-places	1
+松江城	松江城	song jiang cheng	景点	一般	fusion-ime-zh-japan-places	0
+松江市	松江市	song jiang shi	城市	一般	sudachidict-core	1
+松浦市	松浦市	song pu shi	城市	少见	sudachidict-core	0
+松田町	松田町	song tian ting	町	少见	sudachidict-core	0
+松茂町	松茂町	song mao ting	町	少见	sudachidict-core	0
+松野町	松野町	song ye ting	町	少见	sudachidict-core	0
+松阪	松阪	song ban	城市	一般	fusion-ime-zh-japan-places	0
+松阪市	松阪市	song ban shi	城市	少见	sudachidict-core	0
+板倉町	板仓町	ban cang ting	町	少见	sudachidict-core	0
+板柳町	板柳町	ban liu ting	町	少见	sudachidict-core	0
+板橋区	板桥区	ban qiao qu	区	常用	sudachidict-core	0
+板野町	板野町	ban ye ting	町	少见	sudachidict-core	0
+枕崎市	枕崎市	zhen qi shi	城市	少见	sudachidict-core	0
+枚方	枚方	mei fang	城市	一般	fusion-ime-zh-japan-places	0
+枚方市	枚方市	mei fang shi	城市	少见	sudachidict-core	0
+枝幸町	枝幸町	zhi xing ting	町	少见	sudachidict-core	0
+柏原市	柏原市	bai yuan shi	城市	少见	sudachidict-core	0
+柏崎市	柏崎市	bai qi shi	城市	少见	sudachidict-core	0
+柏市	柏市	bai shi	城市	少见	sudachidict-core	0
+柳井市	柳井市	liu jing shi	城市	少见	sudachidict-core	0
+柳川市	柳川市	liu chuan shi	城市	少见	sudachidict-core	0
+柳津町	柳津町	liu jin ting	町	少见	sudachidict-core	0
+柴田町	柴田町	chai tian ting	町	少见	sudachidict-core	0
+栃木	栃木	li mu	都道府县	常用	fusion-ime-zh-japan-places	0
+栃木市	栃木市	li mu shi	城市	少见	sudachidict-core	0
+栃木県	栃木县	li mu xian	都道府县	常用	sudachidict-core	1
+栄村	荣村	rong cun	村	少见	sudachidict-core	0
+栄町	荣町	rong ting	町	少见	sudachidict-core	0
+栗原市	栗原市	li yuan shi	城市	少见	sudachidict-core	0
+栗山町	栗山町	li shan ting	町	少见	sudachidict-core	0
+栗東市	栗东市	li dong shi	城市	少见	sudachidict-core	0
+根室市	根室市	gen shi shi	城市	少见	sudachidict-core	0
+根羽村	根羽村	gen yu cun	村	少见	sudachidict-core	0
+桂川町	桂川町	gui chuan ting	町	少见	sudachidict-core	0
+桐生市	桐生市	tong sheng shi	城市	少见	sudachidict-core	0
+桑名	桑名	sang ming	城市	一般	fusion-ime-zh-japan-places	0
+桑名市	桑名市	sang ming shi	城市	少见	sudachidict-core	0
+桑折町	桑折町	sang zhe ting	町	少见	sudachidict-core	0
+桜井市	樱井市	ying jing shi	城市	少见	sudachidict-core	0
+桜島	樱岛	ying dao	景点	常用	fusion-ime-zh-japan-places	0
+桜川市	樱川市	ying chuan shi	城市	少见	sudachidict-core	0
+桜木町	樱木町	ying mu ting	车站	一般	fusion-ime-zh-japan-places	0
+桶川市	桶川市	tong chuan shi	城市	少见	sudachidict-core	0
+梅田	梅田	mei tian	街区	常用	fusion-ime-zh-japan-places	0
+梼原町	梼原町	tao yuan ting	町	少见	sudachidict-core	0
+棚倉町	棚仓町	peng cang ting	町	少见	sudachidict-core	0
+森町	森町	sen ting	町	少见	sudachidict-core	0
+椎葉村	椎叶村	zhui ye cun	村	少见	sudachidict-core	0
+楢葉町	楢叶町	you ye ting	町	少见	sudachidict-core	0
+榛東村	榛东村	zhen dong cun	村	少见	sudachidict-core	0
+槍ヶ岳	枪岳	qiang yue	景点	一般	fusion-ime-zh-japan-places	1
+様似町	样似町	yang si ting	町	少见	sudachidict-core	0
+標津町	标津町	biao jin ting	町	少见	sudachidict-core	0
+標茶町	标茶町	biao cha ting	町	少见	sudachidict-core	0
+横手市	横手市	heng shou shi	城市	少见	sudachidict-core	0
+横浜	横滨	heng bin	城市	常用	fusion-ime-zh-japan-places	31
+横浜市	横滨市	heng bin shi	政令市	常用	sudachidict-core	3
+横浜町	横滨町	heng bin ting	町	少见	sudachidict-core	0
+横瀬町	横濑町	heng lai ting	町	少见	sudachidict-core	0
+横芝光町	横芝光町	heng zhi guang ting	町	少见	sudachidict-core	0
+横須賀	横须贺	heng xu he	城市	常用	fusion-ime-zh-japan-places	0
+横須賀市	横须贺市	heng xu he shi	城市	少见	sudachidict-core	0
+橋本	桥本	qiao ben	城市	一般	sudachidict-core	11
+橋本市	桥本市	qiao ben shi	城市	少见	sudachidict-core	0
+橿原市	橿原市	jiang yuan shi	城市	少见	sudachidict-core	0
+檜原村	桧原村	gui yuan cun	村	少见	sudachidict-core	0
+檜枝岐村	桧枝岐村	gui zhi qi cun	村	少见	sudachidict-core	0
+歌志内市	歌志内市	ge zhi nei shi	城市	少见	sudachidict-core	0
+歌舞伎町	歌舞伎町	ge wu ji ting	街区	常用	fusion-ime-zh-japan-places	0
+武蔵村山市	武藏村山市	wu cang cun shan shi	城市	少见	sudachidict-core	0
+武蔵野市	武藏野市	wu cang ye shi	城市	少见	sudachidict-core	0
+武豊町	武丰町	wu feng ting	町	少见	sudachidict-core	0
+武雄	武雄	wu xiong	城市	一般	sudachidict-core	1
+武雄市	武雄市	wu xiong shi	城市	少见	sudachidict-core	0
+比叡山	比叡山	bi rui shan	景点	一般	fusion-ime-zh-japan-places	0
+比布町	比布町	bi bu ting	町	少见	sudachidict-core	0
+毛呂山町	毛吕山町	mao lv shan ting	町	少见	sudachidict-core	0
+気仙沼	气仙沼	qi xian zhao	城市	一般	fusion-ime-zh-japan-places	0
+気仙沼市	气仙沼市	qi xian zhao shi	城市	少见	sudachidict-core	0
+水上村	水上村	shui shang cun	村	少见	sudachidict-core	0
+水俣市	水俣市	shui yu shi	城市	少见	sudachidict-core	0
+水巻町	水卷町	shui juan ting	町	少见	sudachidict-core	0
+水戸	水户	shui hu	城市	一般	fusion-ime-zh-japan-places	1
+水戸市	水户市	shui hu shi	城市	一般	sudachidict-core	2
+氷川町	冰川町	bing chuan ting	町	少见	sudachidict-core	0
+氷見市	冰见市	bing jian shi	城市	少见	sudachidict-core	0
+永平寺町	永平寺町	yong ping si ting	町	少见	sudachidict-core	0
+汐留	汐留	xi liu	车站	一般	fusion-ime-zh-japan-places	0
+江の島	江之岛	jiang zhi dao	岛屿	常用	fusion-ime-zh-japan-places	0
+江ノ島	江之岛	jiang zhi dao	车站	常用	fusion-ime-zh-japan-places	0
+江別市	江别市	jiang bie shi	城市	少见	sudachidict-core	0
+江北町	江北町	jiang bei ting	町	少见	sudachidict-core	0
+江南	江南	jiang nan	城市	一般	sudachidict-core	1
+江南市	江南市	jiang nan shi	城市	少见	sudachidict-core	0
+江差町	江差町	jiang cha ting	町	少见	fusion-ime-zh-japan-places	0
+江府町	江府町	jiang fu ting	町	少见	sudachidict-core	0
+江戸川区	江户川区	jiang hu chuan qu	区	常用	sudachidict-core	0
+江東区	江东区	jiang dong qu	区	常用	sudachidict-core	0
+江津市	江津市	jiang jin shi	城市	少见	sudachidict-core	0
+江田島市	江田岛市	jiang tian dao shi	城市	少见	sudachidict-core	0
+池田	池田	chi tian	城市	一般	sudachidict-core	10
+池田市	池田市	chi tian shi	城市	少见	sudachidict-core	0
+池田町	池田町	chi tian ting	町	少见	sudachidict-core	0
+池袋	池袋	chi dai	街区	常用	fusion-ime-zh-japan-places	1
+沖縄	冲绳	chong sheng	都道府县	常用	fusion-ime-zh-japan-places	28
+沖縄市	冲绳市	chong sheng shi	城市	少见	sudachidict-core	0
+沖縄県	冲绳县	chong sheng xian	都道府县	常用	sudachidict-core	2
+河内町	河内町	he nei ting	町	少见	sudachidict-core	0
+河内長野市	河内长野市	he nei chang ye shi	城市	少见	sudachidict-core	0
+河北町	河北町	he bei ting	町	少见	sudachidict-core	0
+河南町	河南町	he nan ting	町	少见	sudachidict-core	0
+河原町	河原町	he yuan ting	街区	一般	fusion-ime-zh-japan-places	0
+河口湖	河口湖	he kou hu	景点	常用	fusion-ime-zh-japan-places	0
+河合町	河合町	he he ting	町	少见	sudachidict-core	0
+河津町	河津町	he jin ting	町	少见	sudachidict-core	0
+沼津	沼津	zhao jin	城市	一般	fusion-ime-zh-japan-places	0
+沼津市	沼津市	zhao jin shi	城市	少见	sudachidict-core	0
+沼田	沼田	zhao tian	城市	一般	sudachidict-core	1
+沼田市	沼田市	zhao tian shi	城市	少见	sudachidict-core	0
+沼田町	沼田町	zhao tian ting	町	少见	sudachidict-core	0
+泉佐野	泉佐野	quan zuo ye	城市	一般	fusion-ime-zh-japan-places	0
+泉佐野市	泉佐野市	quan zuo ye shi	城市	少见	sudachidict-core	0
+泉南市	泉南市	quan nan shi	城市	少见	sudachidict-core	0
+泉大津市	泉大津市	quan da jin shi	城市	少见	sudachidict-core	0
+泉岳寺	泉岳寺	quan yue si	寺社	一般	fusion-ime-zh-japan-places	0
+泉崎村	泉崎村	quan qi cun	村	少见	sudachidict-core	0
+泊村	泊村	bo cun	村	少见	sudachidict-core	0
+法隆寺	法隆寺	fa long si	寺社	常用	fusion-ime-zh-japan-places	3
+波佐見町	波佐见町	bo zuo jian ting	町	少见	sudachidict-core	0
+泰阜村	泰阜村	tai fu cun	村	少见	sudachidict-core	0
+洋野町	洋野町	yang ye ting	町	少见	sudachidict-core	0
+洞爺湖	洞爷湖	dong ye hu	景点	常用	fusion-ime-zh-japan-places	0
+洞爺湖町	洞爷湖町	dong ye hu ting	町	少见	sudachidict-core	0
+津久見市	津久见市	jin jiu jian shi	城市	少见	sudachidict-core	0
+津別町	津别町	jin bie ting	町	少见	sudachidict-core	0
+津南町	津南町	jin nan ting	町	少见	sudachidict-core	0
+津和野町	津和野町	jin he ye ting	町	少见	sudachidict-core	0
+津奈木町	津奈木町	jin nai mu ting	町	少见	sudachidict-core	0
+津山	津山	jin shan	城市	一般	sudachidict-core	1
+津山市	津山市	jin shan shi	城市	少见	sudachidict-core	0
+津島市	津岛市	jin dao shi	城市	少见	sudachidict-core	0
+津市	津市	jin shi	城市	一般	sudachidict-core	1
+津幡町	津幡町	jin fan ting	町	少见	sudachidict-core	0
+津軽半島	津轻半岛	jin qing ban dao	地区	一般	fusion-ime-zh-japan-places	0
+津野町	津野町	jin ye ting	町	少见	sudachidict-core	0
+洲本市	洲本市	zhou ben shi	城市	少见	sudachidict-core	0
+流山市	流山市	liu shan shi	城市	少见	sudachidict-core	0
+浅口市	浅口市	qian kou shi	城市	少见	sudachidict-core	0
+浅川町	浅川町	qian chuan ting	町	少见	sudachidict-core	0
+浅草	浅草	qian cao	街区	常用	fusion-ime-zh-japan-places	3
+浅草寺	浅草寺	qian cao si	寺社	常用	fusion-ime-zh-japan-places	0
+浅間山	浅间山	qian jian shan	景点	一般	fusion-ime-zh-japan-places	0
+浜中町	滨中町	bin zhong ting	町	少见	sudachidict-core	0
+浜松	滨松	bin song	城市	常用	fusion-ime-zh-japan-places	1
+浜松市	滨松市	bin song shi	政令市	常用	sudachidict-core	0
+浜松町	滨松町	bin song ting	车站	常用	fusion-ime-zh-japan-places	0
+浜田市	滨田市	bin tian shi	城市	少见	sudachidict-core	0
+浜頓別町	滨顿别町	bin dun bie ting	町	少见	sudachidict-core	0
+浦安	浦安	pu an	城市	一般	fusion-ime-zh-japan-places	0
+浦安市	浦安市	pu an shi	城市	少见	sudachidict-core	0
+浦幌町	浦幌町	pu huang ting	町	少见	sudachidict-core	0
+浦河町	浦河町	pu he ting	町	少见	sudachidict-core	0
+浦添市	浦添市	pu tian shi	城市	少见	sudachidict-core	0
+浦臼町	浦臼町	pu jiu ting	町	少见	sudachidict-core	0
+浪江町	浪江町	lang jiang ting	町	少见	sudachidict-core	0
+海南市	海南市	hai nan shi	城市	少见	sudachidict-core	0
+海士町	海士町	hai shi ting	町	少见	sudachidict-core	0
+海津市	海津市	hai jin shi	城市	少见	sudachidict-core	0
+海田町	海田町	hai tian ting	町	少见	sudachidict-core	0
+海老名市	海老名市	hai lao ming shi	城市	少见	sudachidict-core	0
+海遊館	海游馆	hai you guan	景点	常用	fusion-ime-zh-japan-places	0
+海陽町	海阳町	hai yang ting	町	少见	sudachidict-core	0
+涌谷町	涌谷町	yong gu ting	町	少见	sudachidict-core	0
+淡路	淡路	dan lu	城市	一般	fusion-ime-zh-japan-places	1
+淡路島	淡路岛	dan lu dao	岛屿	一般	fusion-ime-zh-japan-places	0
+淡路市	淡路市	dan lu shi	城市	少见	sudachidict-core	0
+深川市	深川市	shen chuan shi	城市	少见	sudachidict-core	0
+深浦町	深浦町	shen pu ting	町	少见	sudachidict-core	0
+深谷市	深谷市	shen gu shi	城市	少见	sudachidict-core	0
+添田町	添田町	tian tian ting	町	少见	sudachidict-core	0
+清川村	清川村	qing chuan cun	村	少见	sudachidict-core	0
+清水寺	清水寺	qing shui si	寺社	常用	fusion-ime-zh-japan-places	0
+清水町	清水町	qing shui ting	町	少见	sudachidict-core	0
+清瀬市	清濑市	qing lai shi	城市	少见	sudachidict-core	0
+清里町	清里町	qing li ting	町	少见	sudachidict-core	0
+清須市	清须市	qing xu shi	城市	少见	sudachidict-core	0
+渋川市	涩川市	se chuan shi	城市	少见	sudachidict-core	0
+渋谷	涩谷	se gu	街区	常用	fusion-ime-zh-japan-places	10
+渋谷区	涩谷区	se gu qu	区	常用	sudachidict-core	0
+渋谷駅	涩谷站	se gu zhan	车站	常用	fusion-ime-zh-japan-places	0
+渡名喜村	渡名喜村	du ming xi cun	村	少见	sudachidict-core	0
+渡嘉敷村	渡嘉敷村	du jia fu cun	村	少见	sudachidict-core	0
+渡月橋	渡月桥	du yue qiao	景点	常用	fusion-ime-zh-japan-places	0
+港区	港区	gang qu	区	常用	sudachidict-core	0
+湖南市	湖南市	hu nan shi	城市	少见	sudachidict-core	0
+湖西市	湖西市	hu xi shi	城市	少见	sudachidict-core	0
+湧別町	涌别町	yong bie ting	町	少见	sudachidict-core	0
+湧水町	涌水町	yong shui ting	町	少见	sudachidict-core	0
+湯前町	汤前町	tang qian ting	町	少见	sudachidict-core	0
+湯川村	汤川村	tang chuan cun	村	少见	sudachidict-core	0
+湯布院	汤布院	tang bu yuan	温泉	常用	fusion-ime-zh-japan-places	0
+湯梨浜町	汤梨滨町	tang li bin ting	町	少见	sudachidict-core	0
+湯沢市	汤泽市	tang ze shi	城市	少见	sudachidict-core	0
+湯沢町	汤泽町	tang ze ting	町	少见	sudachidict-core	0
+湯河原町	汤河原町	tang he yuan ting	町	少见	sudachidict-core	0
+湯浅町	汤浅町	tang qian ting	町	少见	sudachidict-core	0
+滋賀	滋贺	zi he	都道府县	常用	fusion-ime-zh-japan-places	0
+滋賀県	滋贺县	zi he xian	都道府县	常用	sudachidict-core	1
+滑川市	滑川市	hua chuan shi	城市	少见	sudachidict-core	0
+滑川町	滑川町	hua chuan ting	町	少见	sudachidict-core	0
+滝上町	泷上町	long shang ting	町	少见	sudachidict-core	0
+滝川市	泷川市	long chuan shi	城市	少见	sudachidict-core	0
+滝沢市	泷泽市	long ze shi	城市	少见	sudachidict-core	0
+潟上市	潟上市	xi shang shi	城市	少见	sudachidict-core	0
+潮来	潮来	chao lai	城市	一般	fusion-ime-zh-japan-places	0
+潮来市	潮来市	chao lai shi	城市	少见	sudachidict-core	0
+瀬戸	濑户	lai hu	城市	一般	sudachidict-core	2
+瀬戸内市	濑户内市	lai hu nei shi	城市	少见	sudachidict-core	0
+瀬戸内町	濑户内町	lai hu nei ting	町	少见	sudachidict-core	0
+瀬戸市	濑户市	lai hu shi	城市	少见	sudachidict-core	0
+焼津市	烧津市	shao jin shi	城市	少见	sudachidict-core	0
+熊取町	熊取町	xiong qu ting	町	少见	sudachidict-core	0
+熊本	熊本	xiong ben	都道府县	常用	fusion-ime-zh-japan-places	3
+熊本城	熊本城	xiong ben cheng	景点	常用	fusion-ime-zh-japan-places	0
+熊本市	熊本市	xiong ben shi	政令市	常用	sudachidict-core	1
+熊本県	熊本县	xiong ben xian	都道府县	常用	sudachidict-core	1
+熊谷市	熊谷市	xiong gu shi	城市	少见	sudachidict-core	0
+熊野古道	熊野古道	xiong ye gu dao	景点	常用	fusion-ime-zh-japan-places	0
+熊野市	熊野市	xiong ye shi	城市	少见	sudachidict-core	0
+熊野町	熊野町	xiong ye ting	町	少见	sudachidict-core	0
+熱海	热海	re hai	城市	常用	fusion-ime-zh-japan-places	1
+熱海市	热海市	re hai shi	城市	少见	sudachidict-core	0
+熱田神宮	热田神宫	re tian shen gong	寺社	一般	fusion-ime-zh-japan-places	0
+燕市	燕市	yan shi	城市	少见	sudachidict-core	0
+片品村	片品村	pian pin cun	村	少见	sudachidict-core	0
+牛久市	牛久市	niu jiu shi	城市	少见	sudachidict-core	0
+牟岐町	牟岐町	mou qi ting	町	少见	sudachidict-core	0
+牧之原市	牧之原市	mu zhi yuan shi	城市	少见	sudachidict-core	0
+犬山	犬山	quan shan	城市	一般	fusion-ime-zh-japan-places	0
+犬山城	犬山城	quan shan cheng	景点	一般	fusion-ime-zh-japan-places	0
+犬山市	犬山市	quan shan shi	城市	少见	sudachidict-core	0
+狛江市	狛江市	bo jiang shi	城市	少见	sudachidict-core	0
+狭山市	狭山市	xia shan shi	城市	少见	sudachidict-core	0
+猪名川町	猪名川町	zhu ming chuan ting	町	少见	sudachidict-core	0
+猪苗代町	猪苗代町	zhu miao dai ting	町	少见	sudachidict-core	0
+猿払村	猿拂村	yuan fu cun	村	少见	sudachidict-core	0
+玄海町	玄海町	xuan hai ting	町	少见	sudachidict-core	0
+玉名市	玉名市	yu ming shi	城市	少见	sudachidict-core	0
+玉城町	玉城町	yu cheng ting	町	少见	sudachidict-core	0
+玉川村	玉川村	yu chuan cun	村	少见	sudachidict-core	0
+玉村町	玉村町	yu cun ting	町	少见	sudachidict-core	0
+玉東町	玉东町	yu dong ting	町	少见	sudachidict-core	0
+玉野市	玉野市	yu ye shi	城市	少见	sudachidict-core	0
+王寺町	王寺町	wang si ting	町	少见	sudachidict-core	0
+王滝村	王泷村	wang long cun	村	少见	sudachidict-core	0
+玖珠町	玖珠町	jiu zhu ting	町	少见	sudachidict-core	0
+珠洲市	珠洲市	zhu zhou shi	城市	少见	sudachidict-core	0
+球磨村	球磨村	qiu mo cun	村	少见	sudachidict-core	0
+琴平町	琴平町	qin ping ting	町	少见	sudachidict-core	0
+琴浦町	琴浦町	qin pu ting	町	少见	sudachidict-core	0
+琵琶湖	琵琶湖	pi pa hu	景点	常用	fusion-ime-zh-japan-places	9
+瑞巌寺	瑞岩寺	rui yan si	寺社	一般	fusion-ime-zh-japan-places	0
+瑞浪市	瑞浪市	rui lang shi	城市	少见	sudachidict-core	0
+瑞穂市	瑞穗市	rui sui shi	城市	少见	sudachidict-core	0
+瑞穂町	瑞穗町	rui sui ting	町	少见	sudachidict-core	0
+甘楽町	甘乐町	gan le ting	町	少见	sudachidict-core	0
+生坂村	生坂村	sheng ban cun	村	少见	sudachidict-core	0
+生駒市	生驹市	sheng ju shi	城市	少见	sudachidict-core	0
+産山村	产山村	chan shan cun	村	少见	sudachidict-core	0
+田上町	田上町	tian shang ting	町	少见	sudachidict-core	0
+田原市	田原市	tian yuan shi	城市	少见	sudachidict-core	0
+田原本町	田原本町	tian yuan ben ting	町	少见	sudachidict-core	0
+田子町	田子町	tian zi ting	町	少见	sudachidict-core	0
+田尻町	田尻町	tian kao ting	町	少见	sudachidict-core	0
+田川市	田川市	tian chuan shi	城市	少见	sudachidict-core	0
+田布施町	田布施町	tian bu shi ting	町	少见	sudachidict-core	0
+田村	田村	tian cun	城市	一般	sudachidict-core	1
+田村市	田村市	tian cun shi	城市	少见	sudachidict-core	0
+田舎館村	田舍馆村	tian she guan cun	村	少见	sudachidict-core	0
+田辺	田边	tian bian	城市	一般	sudachidict-core	2
+田辺市	田边市	tian bian shi	城市	少见	sudachidict-core	0
+田野町	田野町	tian ye ting	町	少见	sudachidict-core	0
+田野畑村	田野畑村	tian ye tian cun	村	少见	sudachidict-core	0
+由仁町	由仁町	you ren ting	町	少见	sudachidict-core	0
+由利本荘市	由利本庄市	you li ben zhuang shi	城市	少见	sudachidict-core	0
+由布	由布	you bu	城市	一般	fusion-ime-zh-japan-places	0
+由布市	由布市	you bu shi	城市	少见	sudachidict-core	0
+由布院	由布院	you bu yuan	温泉	常用	fusion-ime-zh-japan-places	0
+由良町	由良町	you liang ting	町	少见	sudachidict-core	0
+甲佐町	甲佐町	jia zuo ting	町	少见	sudachidict-core	0
+甲州市	甲州市	jia zhou shi	城市	少见	sudachidict-core	0
+甲府	甲府	jia fu	城市	一般	fusion-ime-zh-japan-places	0
+甲府市	甲府市	jia fu shi	城市	一般	sudachidict-core	1
+甲斐	甲斐	jia fei	城市	一般	sudachidict-core	12
+甲斐市	甲斐市	jia fei shi	城市	少见	sudachidict-core	0
+甲良町	甲良町	jia liang ting	町	少见	sudachidict-core	0
+甲賀市	甲贺市	jia he shi	城市	少见	sudachidict-core	0
+男鹿市	男鹿市	nan lu shi	城市	少见	sudachidict-core	0
+町田	町田	ting tian	城市	一般	fusion-ime-zh-japan-places	1
+町田市	町田市	ting tian shi	城市	少见	sudachidict-core	0
+留寿都村	留寿都村	liu shou du cun	村	少见	sudachidict-core	0
+留萌市	留萌市	liu meng shi	城市	少见	sudachidict-core	0
+登別	登别	deng bie	城市	一般	sudachidict-core	1
+登別市	登别市	deng bie shi	城市	少见	sudachidict-core	0
+登別温泉	登别温泉	deng bie wen quan	温泉	常用	fusion-ime-zh-japan-places	0
+登米市	登米市	deng mi shi	城市	少见	sudachidict-core	0
+白井市	白井市	bai jing shi	城市	少见	sudachidict-core	0
+白子町	白子町	bai zi ting	町	少见	sudachidict-core	0
+白山	白山	bai shan	城市	一般	sudachidict-core	1
+白山市	白山市	bai shan shi	城市	少见	sudachidict-core	0
+白岡市	白冈市	bai gang shi	城市	少见	sudachidict-core	0
+白川村	白川村	bai chuan cun	村	少见	sudachidict-core	0
+白川町	白川町	bai chuan ting	町	少见	sudachidict-core	0
+白川郷	白川乡	bai chuan xiang	景点	常用	fusion-ime-zh-japan-places	0
+白河市	白河市	bai he shi	城市	少见	sudachidict-core	0
+白浜町	白滨町	bai bin ting	町	少见	sudachidict-core	0
+白石市	白石市	bai shi shi	城市	少见	sudachidict-core	0
+白石町	白石町	bai shi ting	町	少见	sudachidict-core	0
+白神山地	白神山地	bai shen shan di	景点	一般	fusion-ime-zh-japan-places	0
+白糠町	白糠町	bai kang ting	町	少见	sudachidict-core	0
+白老町	白老町	bai lao ting	町	少见	sudachidict-core	0
+白馬村	白马村	bai ma cun	村	少见	sudachidict-core	0
+白鷹町	白鹰町	bai ying ting	町	少见	sudachidict-core	0
+皆野町	皆野町	jie ye ting	町	少见	sudachidict-core	0
+皇居	皇居	huang ju	景点	常用	fusion-ime-zh-japan-places	0
+益城町	益城町	yi cheng ting	町	少见	sudachidict-core	0
+益子町	益子町	yi zi ting	町	少见	sudachidict-core	0
+益田市	益田市	yi tian shi	城市	少见	sudachidict-core	0
+盛岡	盛冈	sheng gang	城市	一般	fusion-ime-zh-japan-places	1
+盛岡市	盛冈市	sheng gang shi	城市	一般	sudachidict-core	1
+目黒	目黑	mu hei	车站	常用	fusion-ime-zh-japan-places	1
+目黒区	目黑区	mu hei qu	区	常用	sudachidict-core	0
+直島町	直岛町	zhi dao ting	町	少见	sudachidict-core	0
+直方市	直方市	zhi fang shi	城市	少见	sudachidict-core	0
+相模原	相模原	xiang mo yuan	城市	常用	fusion-ime-zh-japan-places	0
+相模原市	相模原市	xiang mo yuan shi	政令市	常用	sudachidict-core	0
+相生市	相生市	xiang sheng shi	城市	少见	sudachidict-core	0
+相良村	相良村	xiang liang cun	村	少见	sudachidict-core	0
+相馬市	相马市	xiang ma shi	城市	少见	sudachidict-core	0
+真室川町	真室川町	zhen shi chuan ting	町	少见	sudachidict-core	0
+真岡市	真冈市	zhen gang shi	城市	少见	sudachidict-core	0
+真庭市	真庭市	zhen ting shi	城市	少见	sudachidict-core	0
+真狩村	真狩村	zhen shou cun	村	少见	sudachidict-core	0
+真鶴町	真鹤町	zhen he ting	町	少见	sudachidict-core	0
+睦沢町	睦泽町	mu ze ting	町	少见	sudachidict-core	0
+矢吹町	矢吹町	shi chui ting	町	少见	sudachidict-core	0
+矢巾町	矢巾町	shi jin ting	町	少见	sudachidict-core	0
+矢掛町	矢挂町	shi gua ting	町	少见	sudachidict-core	0
+矢板市	矢板市	shi ban shi	城市	少见	sudachidict-core	0
+矢祭町	矢祭町	shi ji ting	町	少见	sudachidict-core	0
+知内町	知内町	zhi nei ting	町	少见	sudachidict-core	0
+知名町	知名町	zhi ming ting	町	少见	sudachidict-core	0
+知多市	知多市	zhi duo shi	城市	少见	sudachidict-core	0
+知夫村	知夫村	zhi fu cun	村	少见	sudachidict-core	0
+知床	知床	zhi chuang	景点	常用	fusion-ime-zh-japan-places	0
+知立市	知立市	zhi li shi	城市	少见	sudachidict-core	0
+石井町	石井町	shi jing ting	町	少见	sudachidict-core	0
+石垣	石垣	shi yuan	城市	一般	fusion-ime-zh-japan-places	2
+石垣島	石垣岛	shi yuan dao	岛屿	常用	fusion-ime-zh-japan-places	0
+石垣市	石垣市	shi yuan shi	城市	少见	sudachidict-core	0
+石岡市	石冈市	shi gang shi	城市	少见	sudachidict-core	0
+石川	石川	shi chuan	都道府县	常用	fusion-ime-zh-japan-places	1
+石川町	石川町	shi chuan ting	町	少见	sudachidict-core	0
+石川県	石川县	shi chuan xian	都道府县	常用	sudachidict-core	1
+石巻	石卷	shi juan	城市	一般	fusion-ime-zh-japan-places	0
+石巻市	石卷市	shi juan shi	城市	少见	sudachidict-core	0
+石狩市	石狩市	shi shou shi	城市	少见	sudachidict-core	0
+砂川市	砂川市	sha chuan shi	城市	少见	sudachidict-core	0
+砥部町	砥部町	di bu ting	町	少见	sudachidict-core	0
+砺波市	砺波市	li bo shi	城市	少见	sudachidict-core	0
+碧南市	碧南市	bi nan shi	城市	少见	sudachidict-core	0
+磐梯町	磐梯町	pan ti ting	町	少见	sudachidict-core	0
+磐田市	磐田市	pan tian shi	城市	少见	sudachidict-core	0
+礼文島	礼文岛	li wen dao	岛屿	一般	fusion-ime-zh-japan-places	0
+礼文町	礼文町	li wen ting	町	少见	sudachidict-core	0
+祇園	祇园	qi yuan	街区	常用	fusion-ime-zh-japan-places	2
+祖谷渓	祖谷溪	zu gu xi	景点	一般	fusion-ime-zh-japan-places	0
+神埼市	神埼市	shen qi shi	城市	少见	sudachidict-core	0
+神奈川	神奈川	shen nai chuan	都道府县	常用	fusion-ime-zh-japan-places	0
+神奈川県	神奈川县	shen nai chuan xian	都道府县	常用	sudachidict-core	2
+神山町	神山町	shen shan ting	町	少见	sudachidict-core	0
+神崎町	神崎町	shen qi ting	町	少见	sudachidict-core	0
+神川町	神川町	shen chuan ting	町	少见	sudachidict-core	0
+神恵内村	神惠内村	shen hui nei cun	村	少见	sudachidict-core	0
+神戸	神户	shen hu	城市	常用	fusion-ime-zh-japan-places	62
+神戸市	神户市	shen hu shi	政令市	常用	sudachidict-core	1
+神戸町	神户町	shen hu ting	町	少见	sudachidict-core	0
+神栖市	神栖市	shen qi shi	城市	少见	sudachidict-core	0
+神楽坂	神乐坂	shen le ban	街区	一般	fusion-ime-zh-japan-places	0
+神河町	神河町	shen he ting	町	少见	sudachidict-core	0
+神津島村	神津岛村	shen jin dao cun	村	少见	sudachidict-core	0
+神流町	神流町	shen liu ting	町	少见	sudachidict-core	0
+神石高原町	神石高原町	shen shi gao yuan ting	町	少见	sudachidict-core	0
+福井	福井	fu jing	都道府县	常用	fusion-ime-zh-japan-places	3
+福井市	福井市	fu jing shi	城市	一般	sudachidict-core	1
+福井県	福井县	fu jing xian	都道府县	常用	sudachidict-core	1
+福山	福山	fu shan	城市	一般	fusion-ime-zh-japan-places	0
+福山市	福山市	fu shan shi	城市	少见	sudachidict-core	0
+福岡	福冈	fu gang	都道府县	常用	fusion-ime-zh-japan-places	9
+福岡市	福冈市	fu gang shi	政令市	常用	sudachidict-core	2
+福岡県	福冈县	fu gang xian	都道府县	常用	sudachidict-core	1
+福岡空港	福冈机场	fu gang ji chang	机场	常用	fusion-ime-zh-japan-places	0
+福島	福岛	fu dao	都道府县	常用	fusion-ime-zh-japan-places	7
+福島市	福岛市	fu dao shi	城市	一般	sudachidict-core	1
+福島町	福岛町	fu dao ting	町	少见	sudachidict-core	0
+福島県	福岛县	fu dao xian	都道府县	常用	sudachidict-core	3
+福崎町	福崎町	fu qi ting	町	少见	sudachidict-core	0
+福智町	福智町	fu zhi ting	町	少见	sudachidict-core	0
+福津市	福津市	fu jin shi	城市	少见	sudachidict-core	0
+福生市	福生市	fu sheng shi	城市	少见	sudachidict-core	0
+福知山	福知山	fu zhi shan	城市	一般	fusion-ime-zh-japan-places	0
+福知山市	福知山市	fu zhi shan shi	城市	少见	sudachidict-core	0
+秋田	秋田	qiu tian	都道府县	常用	fusion-ime-zh-japan-places	6
+秋田市	秋田市	qiu tian shi	城市	一般	sudachidict-core	1
+秋田県	秋田县	qiu tian xian	都道府县	常用	sudachidict-core	1
+秋葉原	秋叶原	qiu ye yuan	街区	常用	fusion-ime-zh-japan-places	2
+秋葉原駅	秋叶原站	qiu ye yuan zhan	车站	常用	fusion-ime-zh-japan-places	0
+秦野市	秦野市	qin ye shi	城市	少见	sudachidict-core	0
+秩父別町	秩父别町	zhi fu bie ting	町	少见	sudachidict-core	0
+秩父市	秩父市	zhi fu shi	城市	少见	sudachidict-core	0
+稚内	稚内	zhi nei	城市	一般	fusion-ime-zh-japan-places	0
+稚内市	稚内市	zhi nei shi	城市	少见	sudachidict-core	0
+稲城市	稻城市	dao cheng shi	城市	少见	sudachidict-core	0
+稲敷市	稻敷市	dao fu shi	城市	少见	sudachidict-core	0
+稲沢市	稻泽市	dao ze shi	城市	少见	sudachidict-core	0
+稲美町	稻美町	dao mei ting	町	少见	sudachidict-core	0
+積丹町	积丹町	ji dan ting	町	少见	sudachidict-core	0
+穴水町	穴水町	xue shui ting	町	少见	sudachidict-core	0
+立山町	立山町	li shan ting	町	少见	sudachidict-core	0
+立山黒部	立山黑部	li shan hei bu	景点	常用	fusion-ime-zh-japan-places	0
+立川市	立川市	li chuan shi	城市	少见	sudachidict-core	0
+立科町	立科町	li ke ting	町	少见	sudachidict-core	0
+竹原市	竹原市	zhu yuan shi	城市	少见	sudachidict-core	0
+竹富島	竹富岛	zhu fu dao	岛屿	一般	fusion-ime-zh-japan-places	0
+竹富町	竹富町	zhu fu ting	町	少见	sudachidict-core	0
+竹田市	竹田市	zhu tian shi	城市	少见	sudachidict-core	0
+笛吹市	笛吹市	di chui shi	城市	少见	sudachidict-core	0
+笠岡市	笠冈市	li gang shi	城市	少见	sudachidict-core	0
+笠松町	笠松町	li song ting	町	少见	sudachidict-core	0
+笠置町	笠置町	li zhi ting	町	少见	sudachidict-core	0
+笠間市	笠间市	li jian shi	城市	少见	sudachidict-core	0
+筑前町	筑前町	zhu qian ting	町	少见	sudachidict-core	0
+筑北村	筑北村	zhu bei cun	村	少见	sudachidict-core	0
+筑後市	筑后市	zhu hou shi	城市	少见	sudachidict-core	0
+筑紫野市	筑紫野市	zhu zi ye shi	城市	少见	sudachidict-core	0
+筑西市	筑西市	zhu xi shi	城市	少见	sudachidict-core	0
+箕輪町	箕轮町	ji lun ting	町	少见	sudachidict-core	0
+箕面	箕面	ji mian	城市	一般	fusion-ime-zh-japan-places	0
+箕面市	箕面市	ji mian shi	城市	少见	sudachidict-core	0
+箱根	箱根	xiang gen	町	常用	fusion-ime-zh-japan-places	8
+箱根湯本	箱根汤本	xiang gen tang ben	车站	常用	fusion-ime-zh-japan-places	0
+箱根町	箱根町	xiang gen ting	町	少见	sudachidict-core	0
+築上町	筑上町	zhu shang ting	町	少见	sudachidict-core	0
+築地	筑地	zhu di	街区	常用	fusion-ime-zh-japan-places	0
+篠栗町	筱栗町	xiao li ting	町	少见	fusion-ime-zh-japan-places	0
+米原市	米原市	mi yuan shi	城市	少见	sudachidict-core	0
+米子	米子	mi zi	城市	一般	fusion-ime-zh-japan-places	0
+米子市	米子市	mi zi shi	城市	少见	sudachidict-core	0
+米沢市	米泽市	mi ze shi	城市	少见	sudachidict-core	0
+粕屋町	粕屋町	po wu ting	町	少见	sudachidict-core	0
+粟国村	粟国村	su guo cun	村	少见	sudachidict-core	0
+粟島浦村	粟岛浦村	su dao pu cun	村	少见	sudachidict-core	0
+精華町	精华町	jing hua ting	町	少见	sudachidict-core	0
+糸島市	丝岛市	si dao shi	城市	少见	sudachidict-core	0
+糸満市	丝满市	si man shi	城市	少见	sudachidict-core	0
+糸田町	丝田町	si tian ting	町	少见	sudachidict-core	0
+糸魚川市	丝鱼川市	si yu chuan shi	城市	少见	sudachidict-core	0
+紀北町	纪北町	ji bei ting	町	少见	sudachidict-core	0
+紀宝町	纪宝町	ji bao ting	町	少见	sudachidict-core	0
+紀美野町	纪美野町	ji mei ye ting	町	少见	sudachidict-core	0
+紋別市	纹别市	wen bie shi	城市	少见	sudachidict-core	0
+紫波町	紫波町	zi bo ting	町	少见	sudachidict-core	0
+結城市	结城市	jie cheng shi	城市	少见	sudachidict-core	0
+網走	网走	wang zou	城市	一般	fusion-ime-zh-japan-places	0
+網走市	网走市	wang zou shi	城市	少见	sudachidict-core	0
+綾川町	绫川町	ling chuan ting	町	少见	sudachidict-core	0
+綾瀬市	绫濑市	ling lai shi	城市	少见	sudachidict-core	0
+綾町	绫町	ling ting	町	少见	sudachidict-core	0
+綾部市	绫部市	ling bu shi	城市	少见	sudachidict-core	0
+練馬区	练马区	lian ma qu	区	常用	sudachidict-core	0
+置戸町	置户町	zhi hu ting	町	少见	sudachidict-core	0
+羅臼町	罗臼町	luo jiu ting	町	少见	sudachidict-core	0
+美作市	美作市	mei zuo shi	城市	少见	sudachidict-core	0
+美咲町	美咲町	mei xiao ting	町	少见	sudachidict-core	0
+美唄市	美呗市	mei bei shi	城市	少见	sudachidict-core	0
+美幌町	美幌町	mei huang ting	町	少见	sudachidict-core	0
+美波町	美波町	mei bo ting	町	少见	sudachidict-core	0
+美浜町	美滨町	mei bin ting	町	少见	sudachidict-core	0
+美浦村	美浦村	mei pu cun	村	少见	sudachidict-core	0
+美深町	美深町	mei shen ting	町	少见	sudachidict-core	0
+美濃加茂市	美浓加茂市	mei nong jia mao shi	城市	少见	sudachidict-core	0
+美濃市	美浓市	mei nong shi	城市	少见	sudachidict-core	0
+美瑛町	美瑛町	mei ying ting	町	少见	sudachidict-core	0
+美祢市	美祢市	mei mi shi	城市	少见	sudachidict-core	0
+美郷町	美乡町	mei xiang ting	町	少见	sudachidict-core	0
+美里町	美里町	mei li ting	町	少见	sudachidict-core	0
+美馬市	美马市	mei ma shi	城市	少见	sudachidict-core	0
+群馬	群马	qun ma	都道府县	常用	fusion-ime-zh-japan-places	0
+群馬県	群马县	qun ma xian	都道府县	常用	sudachidict-core	1
+羽咋市	羽咋市	yu za shi	城市	少见	sudachidict-core	0
+羽島市	羽岛市	yu dao shi	城市	少见	sudachidict-core	0
+羽幌町	羽幌町	yu huang ting	町	少见	sudachidict-core	0
+羽後町	羽后町	yu hou ting	町	少见	sudachidict-core	0
+羽曳野市	羽曳野市	yu ye ye shi	城市	少见	sudachidict-core	0
+羽村市	羽村市	yu cun shi	城市	少见	sudachidict-core	0
+羽田空港	羽田机场	yu tian ji chang	机场	常用	fusion-ime-zh-japan-places	0
+習志野市	习志野市	xi zhi ye shi	城市	少见	sudachidict-core	0
+聖籠町	圣笼町	sheng long ting	町	少见	sudachidict-core	0
+肝付町	肝付町	gan fu ting	町	少见	sudachidict-core	0
+胎内	胎内	tai nei	城市	一般	sudachidict-core	1
+胎内市	胎内市	tai nei shi	城市	少见	sudachidict-core	0
+能代市	能代市	neng dai shi	城市	少见	sudachidict-core	0
+能勢町	能势町	neng shi ting	町	少见	sudachidict-core	0
+能登半島	能登半岛	neng deng ban dao	地区	常用	fusion-ime-zh-japan-places	0
+能登町	能登町	neng deng ting	町	少见	sudachidict-core	0
+能美市	能美市	neng mei shi	城市	少见	sudachidict-core	0
+臼杵市	臼杵市	jiu chu shi	城市	少见	sudachidict-core	0
+興福寺	兴福寺	xing fu si	寺社	常用	fusion-ime-zh-japan-places	0
+興部町	兴部町	xing bu ting	町	少见	sudachidict-core	0
+舞鶴市	舞鹤市	wu he shi	城市	少见	sudachidict-core	0
+舟形町	舟形町	zhou xing ting	町	少见	sudachidict-core	0
+舟橋村	舟桥村	zhou qiao cun	村	少见	sudachidict-core	0
+船橋市	船桥市	chuan qiao shi	城市	少见	sudachidict-core	0
+色麻町	色麻町	se ma ting	町	少见	sudachidict-core	0
+芝山町	芝山町	zhi shan ting	町	少见	sudachidict-core	0
+芦ノ湖	芦之湖	lu zhi hu	景点	常用	fusion-ime-zh-japan-places	0
+芦別市	芦别市	lu bie shi	城市	少见	sudachidict-core	0
+芦北町	芦北町	lu bei ting	町	少见	sudachidict-core	0
+芦屋	芦屋	lu wu	城市	一般	fusion-ime-zh-japan-places	0
+芦屋市	芦屋市	lu wu shi	城市	少见	sudachidict-core	0
+芦屋町	芦屋町	lu wu ting	町	少见	sudachidict-core	0
+花巻市	花卷市	hua juan shi	城市	少见	sudachidict-core	0
+芳賀町	芳贺町	fang he ting	町	少见	sudachidict-core	0
+芸西村	艺西村	yi xi cun	村	少见	sudachidict-core	0
+芽室町	芽室町	ya shi ting	町	少见	sudachidict-core	0
+苅田町	苅田町	yi tian ting	町	少见	sudachidict-core	0
+苓北町	苓北町	ling bei ting	町	少见	sudachidict-core	0
+若桜町	若樱町	ruo ying ting	町	少见	sudachidict-core	0
+若狭町	若狭町	ruo xia ting	町	少见	sudachidict-core	0
+苫前町	苫前町	shan qian ting	町	少见	sudachidict-core	0
+苫小牧市	苫小牧市	shan xiao mu shi	城市	少见	sudachidict-core	0
+茂原市	茂原市	mao yuan shi	城市	少见	sudachidict-core	0
+茂木町	茂木町	mao mu ting	町	少见	sudachidict-core	0
+茅野市	茅野市	mao ye shi	城市	少见	sudachidict-core	0
+茨城	茨城	ci cheng	都道府县	常用	fusion-ime-zh-japan-places	1
+茨城町	茨城町	ci cheng ting	町	少见	sudachidict-core	0
+茨城県	茨城县	ci cheng xian	都道府县	常用	sudachidict-core	1
+茨木市	茨木市	ci mu shi	城市	少见	sudachidict-core	0
+草加市	草加市	cao jia shi	城市	少见	sudachidict-core	0
+草津	草津	cao jin	城市	常用	fusion-ime-zh-japan-places	0
+草津市	草津市	cao jin shi	城市	少见	sudachidict-core	0
+草津温泉	草津温泉	cao jin wen quan	温泉	常用	fusion-ime-zh-japan-places	0
+草津町	草津町	cao jin ting	町	少见	sudachidict-core	0
+荒尾市	荒尾市	huang wei shi	城市	少见	sudachidict-core	0
+荒川区	荒川区	huang chuan qu	区	常用	sudachidict-core	0
+菊川市	菊川市	ju chuan shi	城市	少见	sudachidict-core	0
+菊池市	菊池市	ju chi shi	城市	少见	sudachidict-core	0
+菊陽町	菊阳町	ju yang ting	町	少见	sudachidict-core	0
+菰野町	菰野町	gu ye ting	町	少见	sudachidict-core	0
+萩市	萩市	qiu shi	城市	少见	sudachidict-core	0
+葉山町	叶山町	ye shan ting	町	少见	sudachidict-core	0
+葛城市	葛城市	ge cheng shi	城市	少见	sudachidict-core	0
+葛尾村	葛尾村	ge wei cun	村	少见	sudachidict-core	0
+葛巻町	葛卷町	ge juan ting	町	少见	sudachidict-core	0
+葛飾区	葛饰区	ge shi qu	区	常用	sudachidict-core	0
+蒲郡市	蒲郡市	pu jun shi	城市	少见	sudachidict-core	0
+蓬田村	蓬田村	peng tian cun	村	少见	sudachidict-core	0
+蓮田市	莲田市	lian tian shi	城市	少见	sudachidict-core	0
+蔵前	藏前	cang qian	街区	一般	fusion-ime-zh-japan-places	0
+蔵王町	藏王町	cang wang ting	町	少见	sudachidict-core	0
+蕨市	蕨市	jue shi	城市	少见	sudachidict-core	0
+薩摩川内市	萨摩川内市	sa mo chuan nei shi	城市	少见	sudachidict-core	0
+藍住町	蓝住町	lan zhu ting	町	少见	sudachidict-core	0
+藤井寺市	藤井寺市	teng jing si shi	城市	少见	sudachidict-core	0
+藤岡市	藤冈市	teng gang shi	城市	少见	sudachidict-core	0
+藤崎町	藤崎町	teng qi ting	町	少见	sudachidict-core	0
+藤枝市	藤枝市	teng zhi shi	城市	少见	sudachidict-core	0
+藤沢	藤泽	teng ze	城市	一般	fusion-ime-zh-japan-places	0
+藤沢市	藤泽市	teng ze shi	城市	少见	sudachidict-core	0
+藤里町	藤里町	teng li ting	町	少见	sudachidict-core	0
+蘭越町	兰越町	lan yue ting	町	少见	sudachidict-core	0
+蟹江町	蟹江町	xie jiang ting	町	少见	sudachidict-core	0
+行方市	行方市	xing fang shi	城市	少见	sudachidict-core	0
+行橋市	行桥市	xing qiao shi	城市	少见	sudachidict-core	0
+表参道	表参道	biao can dao	街区	常用	fusion-ime-zh-japan-places	0
+袋井市	袋井市	dai jing shi	城市	少见	sudachidict-core	0
+裾野市	裾野市	ju ye shi	城市	少见	sudachidict-core	0
+西之表市	西之表市	xi zhi biao shi	城市	少见	sudachidict-core	0
+西予市	西豫市	xi yu shi	城市	少见	sudachidict-core	0
+西伊豆町	西伊豆町	xi yi dou ting	町	少见	sudachidict-core	0
+西会津町	西会津町	xi hui jin ting	町	少见	sudachidict-core	0
+西原村	西原村	xi yuan cun	村	少见	sudachidict-core	0
+西原町	西原町	xi yuan ting	町	少见	sudachidict-core	0
+西和賀町	西和贺町	xi he he ting	町	少见	sudachidict-core	0
+西宮	西宫	xi gong	城市	一般	fusion-ime-zh-japan-places	0
+西宮市	西宫市	xi gong shi	城市	少见	sudachidict-core	0
+西尾市	西尾市	xi wei shi	城市	少见	sudachidict-core	0
+西川町	西川町	xi chuan ting	町	少见	sudachidict-core	0
+西日暮里	西日暮里	xi ri mu li	车站	一般	fusion-ime-zh-japan-places	0
+西条市	西条市	xi tiao shi	城市	少见	sudachidict-core	0
+西東京市	西东京市	xi dong jing shi	城市	少见	sudachidict-core	0
+西桂町	西桂町	xi gui ting	町	少见	sudachidict-core	0
+西海市	西海市	xi hai shi	城市	少见	sudachidict-core	0
+西目屋村	西目屋村	xi mu wu cun	村	少见	sudachidict-core	0
+西米良村	西米良村	xi mi liang cun	村	少见	sudachidict-core	0
+西粟倉村	西粟仓村	xi su cang cun	村	少见	sudachidict-core	0
+西脇市	西胁市	xi xie shi	城市	少见	fusion-ime-zh-japan-places	0
+西興部村	西兴部村	xi xing bu cun	村	少见	sudachidict-core	0
+西船橋	西船桥	xi chuan qiao	车站	一般	fusion-ime-zh-japan-places	0
+西表島	西表岛	xi biao dao	岛屿	一般	fusion-ime-zh-japan-places	0
+西郷村	西乡村	xi xiang cun	村	少见	sudachidict-core	0
+西都市	西都市	xi du shi	城市	少见	sudachidict-core	0
+見附市	见附市	jian fu shi	城市	少见	sudachidict-core	0
+観音寺市	观音寺市	guan yin si shi	城市	少见	sudachidict-core	0
+角田市	角田市	jiao tian shi	城市	少见	sudachidict-core	0
+訓子府町	训子府町	xun zi fu ting	町	少见	sudachidict-core	0
+設楽町	设乐町	she le ting	町	少见	sudachidict-core	0
+読谷村	读谷村	du gu cun	村	少见	sudachidict-core	0
+調布市	调布市	diao bu shi	城市	少见	sudachidict-core	0
+諏訪	诹访	zou fang	城市	一般	fusion-ime-zh-japan-places	0
+諏訪市	诹访市	zou fang shi	城市	少见	sudachidict-core	0
+諏訪湖	诹访湖	zou fang hu	景点	一般	fusion-ime-zh-japan-places	0
+諫早市	谏早市	jian zao shi	城市	少见	sudachidict-core	0
+諸塚村	诸冢村	zhu zhong cun	村	少见	sudachidict-core	0
+谷中	谷中	gu zhong	街区	一般	fusion-ime-zh-japan-places	0
+豊丘村	丰丘村	feng qiu cun	村	少见	sudachidict-core	0
+豊中	丰中	feng zhong	城市	一般	fusion-ime-zh-japan-places	0
+豊中市	丰中市	feng zhong shi	城市	少见	sudachidict-core	0
+豊前市	丰前市	feng qian shi	城市	少见	sudachidict-core	0
+豊富町	丰富町	feng fu ting	町	少见	sudachidict-core	0
+豊山町	丰山町	feng shan ting	町	少见	sudachidict-core	0
+豊岡市	丰冈市	feng gang shi	城市	少见	sudachidict-core	0
+豊島区	丰岛区	feng dao qu	区	常用	sudachidict-core	1
+豊川市	丰川市	feng chuan shi	城市	少见	sudachidict-core	0
+豊後大野市	丰后大野市	feng hou da ye shi	城市	少见	sudachidict-core	0
+豊後高田市	丰后高田市	feng hou gao tian shi	城市	少见	sudachidict-core	0
+豊明市	丰明市	feng ming shi	城市	少见	sudachidict-core	0
+豊根村	丰根村	feng gen cun	村	少见	sudachidict-core	0
+豊橋市	丰桥市	feng qiao shi	城市	少见	sudachidict-core	0
+豊浦町	丰浦町	feng pu ting	町	少见	sudachidict-core	0
+豊田	丰田	feng tian	城市	一般	fusion-ime-zh-japan-places	0
+豊田市	丰田市	feng tian shi	城市	一般	sudachidict-core	1
+豊能町	丰能町	feng neng ting	町	少见	sudachidict-core	0
+豊見城市	丰见城市	feng jian cheng shi	城市	少见	sudachidict-core	0
+豊郷町	丰乡町	feng xiang ting	町	少见	sudachidict-core	0
+豊頃町	丰顷町	feng qing ting	町	少见	sudachidict-core	0
+貝塚市	贝冢市	bei zhong shi	城市	少见	sudachidict-core	0
+貴船神社	贵船神社	gui chuan shen she	寺社	一般	fusion-ime-zh-japan-places	0
+赤井川村	赤井川村	chi jing chuan cun	村	少见	sudachidict-core	0
+赤平市	赤平市	chi ping shi	城市	少见	sudachidict-core	0
+赤村	赤村	chi cun	村	少见	sudachidict-core	0
+赤磐市	赤磐市	chi pan shi	城市	少见	sudachidict-core	0
+赤穂市	赤穗市	chi sui shi	城市	少见	sudachidict-core	0
+赤羽	赤羽	chi yu	车站	一般	fusion-ime-zh-japan-places	0
+越前市	越前市	yue qian shi	城市	少见	sudachidict-core	0
+越前町	越前町	yue qian ting	町	少见	sudachidict-core	0
+越生町	越生町	yue sheng ting	町	少见	sudachidict-core	0
+越知町	越知町	yue zhi ting	町	少见	sudachidict-core	0
+越谷	越谷	yue gu	城市	一般	fusion-ime-zh-japan-places	0
+越谷市	越谷市	yue gu shi	城市	少见	sudachidict-core	0
+足利市	足利市	zu li shi	城市	少见	sudachidict-core	0
+足寄町	足寄町	zu ji ting	町	少见	sudachidict-core	0
+足立区	足立区	zu li qu	区	常用	sudachidict-core	0
+身延町	身延町	shen yan ting	町	少见	sudachidict-core	0
+軽井沢	轻井泽	qing jing ze	町	常用	fusion-ime-zh-japan-places	6
+軽井沢町	轻井泽町	qing jing ze ting	町	少见	sudachidict-core	0
+軽米町	轻米町	qing mi ting	町	少见	sudachidict-core	0
+輪之内町	轮之内町	lun zhi nei ting	町	少见	sudachidict-core	0
+輪島	轮岛	lun dao	城市	一般	fusion-ime-zh-japan-places	0
+輪島市	轮岛市	lun dao shi	城市	少见	sudachidict-core	0
+辰野町	辰野町	chen ye ting	町	少见	sudachidict-core	0
+近江八幡市	近江八幡市	jin jiang ba fan shi	城市	少见	sudachidict-core	0
+近畿	近畿	jin ji	地区	一般	fusion-ime-zh-japan-places	1
+逗子	逗子	dou zi	城市	一般	fusion-ime-zh-japan-places	0
+逗子市	逗子市	dou zi shi	城市	少见	sudachidict-core	0
+通天閣	通天阁	tong tian ge	景点	常用	fusion-ime-zh-japan-places	0
+遊佐町	游佐町	you zuo ting	町	少见	sudachidict-core	0
+道後温泉	道后温泉	dao hou wen quan	温泉	常用	fusion-ime-zh-japan-places	0
+道志村	道志村	dao zhi cun	村	少见	sudachidict-core	0
+道頓堀	道顿堀	dao dun ku	街区	常用	fusion-ime-zh-japan-places	0
+遠別町	远别町	yuan bie ting	町	少见	sudachidict-core	0
+遠賀町	远贺町	yuan he ting	町	少见	sudachidict-core	0
+遠軽町	远轻町	yuan qing ting	町	少见	sudachidict-core	0
+遠野市	远野市	yuan ye shi	城市	少见	sudachidict-core	0
+邑南町	邑南町	yi nan ting	町	少见	sudachidict-core	0
+邑楽町	邑乐町	yi le ting	町	少见	sudachidict-core	0
+那智勝浦町	那智胜浦町	na zhi sheng pu ting	町	少见	sudachidict-core	0
+那珂川市	那珂川市	na ke chuan shi	城市	少见	sudachidict-core	0
+那珂川町	那珂川町	na ke chuan ting	町	少见	sudachidict-core	0
+那珂市	那珂市	na ke shi	城市	少见	sudachidict-core	0
+那覇	那霸	na ba	城市	常用	fusion-ime-zh-japan-places	0
+那覇市	那霸市	na ba shi	城市	一般	sudachidict-core	1
+那覇空港	那霸机场	na ba ji chang	机场	常用	fusion-ime-zh-japan-places	0
+那賀町	那贺町	na he ting	町	少见	sudachidict-core	0
+那須塩原市	那须盐原市	na xu yan yuan shi	城市	少见	sudachidict-core	0
+那須烏山市	那须乌山市	na xu wu shan shi	城市	少见	sudachidict-core	0
+那須町	那须町	na xu ting	町	少见	sudachidict-core	0
+郡上市	郡上市	jun shang shi	城市	少见	sudachidict-core	0
+郡山	郡山	jun shan	城市	一般	fusion-ime-zh-japan-places	0
+郡山市	郡山市	jun shan shi	城市	少见	sudachidict-core	0
+都城市	都城市	du cheng shi	城市	少见	sudachidict-core	0
+都留市	都留市	du liu shi	城市	少见	sudachidict-core	0
+都農町	都农町	du nong ting	町	少见	sudachidict-core	0
+酒田市	酒田市	jiu tian shi	城市	少见	sudachidict-core	0
+里庄町	里庄町	li zhuang ting	町	少见	sudachidict-core	0
+野木町	野木町	ye mu ting	町	少见	sudachidict-core	0
+野沢温泉村	野泽温泉村	ye ze wen quan cun	村	少见	sudachidict-core	0
+野洲市	野洲市	ye zhou shi	城市	少见	sudachidict-core	0
+野田	野田	ye tian	城市	一般	sudachidict-core	1
+野田市	野田市	ye tian shi	城市	少见	sudachidict-core	0
+野田村	野田村	ye tian cun	村	少见	sudachidict-core	0
+野辺地町	野边地町	ye bian di ting	町	少见	sudachidict-core	0
+野迫川村	野迫川村	ye po chuan cun	村	少见	sudachidict-core	0
+金山町	金山町	jin shan ting	町	少见	sudachidict-core	0
+金武町	金武町	jin wu ting	町	少见	sudachidict-core	0
+金沢	金泽	jin ze	城市	常用	fusion-ime-zh-japan-places	5
+金沢市	金泽市	jin ze shi	城市	一般	sudachidict-core	1
+金閣寺	金阁寺	jin ge si	寺社	常用	fusion-ime-zh-japan-places	0
+釜石市	釜石市	fu shi shi	城市	少见	sudachidict-core	0
+釧路	钏路	chuan lu	城市	一般	fusion-ime-zh-japan-places	4
+釧路市	钏路市	chuan lu shi	城市	少见	sudachidict-core	0
+釧路町	钏路町	chuan lu ting	町	少见	sudachidict-core	0
+鈴鹿	铃鹿	ling lu	城市	一般	fusion-ime-zh-japan-places	1
+鈴鹿市	铃鹿市	ling lu shi	城市	少见	sudachidict-core	0
+鉾田市	𫓴田市	mao tian shi	城市	少见	sudachidict-core	0
+銀山温泉	银山温泉	yin shan wen quan	温泉	常用	fusion-ime-zh-japan-places	0
+銀座	银座	yin zuo	街区	常用	fusion-ime-zh-japan-places	10
+銀閣寺	银阁寺	yin ge si	寺社	常用	fusion-ime-zh-japan-places	0
+銚子市	铫子市	diao zi shi	城市	一般	fusion-ime-zh-japan-places	0
+錦市場	锦市场	jin shi chang	街区	一般	fusion-ime-zh-japan-places	0
+錦帯橋	锦带桥	jin dai qiao	景点	一般	fusion-ime-zh-japan-places	0
+錦江町	锦江町	jin jiang ting	町	少见	sudachidict-core	0
+錦町	锦町	jin ting	町	少见	sudachidict-core	0
+錦糸町	锦糸町	jin mi ting	车站	常用	fusion-ime-zh-japan-places	0
+鎌ケ谷市	镰谷市	lian gu shi	城市	一般	fusion-ime-zh-japan-places	0
+鎌倉	镰仓	lian cang	城市	常用	fusion-ime-zh-japan-places	7
+鎌倉市	镰仓市	lian cang shi	城市	少见	sudachidict-core	0
+鏡石町	镜石町	jing shi ting	町	少见	sudachidict-core	0
+鏡野町	镜野町	jing ye ting	町	少见	sudachidict-core	0
+長万部町	长万部町	chang wan bu ting	町	少见	sudachidict-core	0
+長与町	长与町	chang yu ting	町	少见	sudachidict-core	0
+長久手市	长久手市	chang jiu shou shi	城市	少见	sudachidict-core	0
+長井	长井	chang jing	城市	一般	sudachidict-core	1
+長井市	长井市	chang jing shi	城市	少见	sudachidict-core	0
+長南町	长南町	chang nan ting	町	少见	sudachidict-core	0
+長和町	长和町	chang he ting	町	少见	sudachidict-core	0
+長岡京	长冈京	chang gang jing	城市	一般	fusion-ime-zh-japan-places	0
+長岡京市	长冈京市	chang gang jing shi	城市	少见	sudachidict-core	0
+長岡市	长冈市	chang gang shi	城市	少见	sudachidict-core	0
+長島町	长岛町	chang dao ting	町	少见	sudachidict-core	0
+長崎	长崎	chang qi	都道府县	常用	fusion-ime-zh-japan-places	12
+長崎市	长崎市	chang qi shi	城市	一般	sudachidict-core	1
+長崎県	长崎县	chang qi xian	都道府县	常用	sudachidict-core	1
+長柄町	长柄町	chang bing ting	町	少见	sudachidict-core	0
+長沼町	长沼町	chang zhao ting	町	少见	sudachidict-core	0
+長泉町	长泉町	chang quan ting	町	少见	sudachidict-core	0
+長洲町	长洲町	chang zhou ting	町	少见	sudachidict-core	0
+長浜市	长滨市	chang bin shi	城市	少见	sudachidict-core	0
+長瀞町	长瀞町	chang jing ting	町	少见	sudachidict-core	0
+長生村	长生村	chang sheng cun	村	少见	sudachidict-core	0
+長谷寺	长谷寺	chang gu si	寺社	一般	fusion-ime-zh-japan-places	0
+長野	长野	chang ye	都道府县	常用	fusion-ime-zh-japan-places	10
+長野原町	长野原町	chang ye yuan ting	町	少见	sudachidict-core	0
+長野市	长野市	chang ye shi	城市	一般	sudachidict-core	1
+長野県	长野县	chang ye xian	都道府县	常用	sudachidict-core	3
+長門市	长门市	chang men shi	城市	少见	sudachidict-core	0
+門川町	门川町	men chuan ting	町	少见	sudachidict-core	0
+門真市	门真市	men zhen shi	城市	少见	sudachidict-core	0
+開成町	开成町	kai cheng ting	町	少见	sudachidict-core	0
+関内	关内	guan nei	车站	一般	fusion-ime-zh-japan-places	0
+関川村	关川村	guan chuan cun	村	少见	sudachidict-core	0
+関市	关市	guan shi	城市	少见	sudachidict-core	0
+関東	关东	guan dong	地区	常用	fusion-ime-zh-japan-places	6
+関西	关西	guan xi	地区	常用	fusion-ime-zh-japan-places	5
+関西国際空港	关西国际机场	guan xi guo ji ji chang	机场	常用	fusion-ime-zh-japan-places	0
+阪南市	阪南市	ban nan shi	城市	少见	sudachidict-core	0
+防府市	防府市	fang fu shi	城市	少见	sudachidict-core	0
+阿久根市	阿久根市	a jiu gen shi	城市	少见	sudachidict-core	0
+阿久比町	阿久比町	a jiu bi ting	町	少见	sudachidict-core	0
+阿南市	阿南市	a nan shi	城市	少见	sudachidict-core	0
+阿南町	阿南町	a nan ting	町	少见	sudachidict-core	0
+阿寒湖	阿寒湖	a han hu	景点	一般	fusion-ime-zh-japan-places	0
+阿智村	阿智村	a zhi cun	村	少见	sudachidict-core	0
+阿武町	阿武町	a wu ting	町	少见	sudachidict-core	0
+阿波市	阿波市	a bo shi	城市	少见	sudachidict-core	0
+阿蘇	阿苏	a su	城市	常用	fusion-ime-zh-japan-places	1
+阿蘇市	阿苏市	a su shi	城市	少见	sudachidict-core	0
+阿見町	阿见町	a jian ting	町	少见	sudachidict-core	0
+阿賀町	阿贺町	a he ting	町	少见	sudachidict-core	0
+阿賀野	阿贺野	a he ye	城市	一般	sudachidict-core	1
+阿賀野市	阿贺野市	a he ye shi	城市	少见	sudachidict-core	0
+陸別町	陆别町	lu bie ting	町	少见	sudachidict-core	0
+陸前高田市	陆前高田市	lu qian gao tian shi	城市	少见	sudachidict-core	0
+階上町	阶上町	jie shang ting	町	少见	sudachidict-core	0
+雄武町	雄武町	xiong wu ting	町	少见	sudachidict-core	0
+難波	难波	nan bo	街区	常用	fusion-ime-zh-japan-places	3
+雨竜町	雨龙町	yu long ting	町	少见	sudachidict-core	0
+雫石町	雫石町	na shi ting	町	少见	sudachidict-core	0
+雲仙	云仙	yun xian	城市	一般	sudachidict-core	1
+雲仙市	云仙市	yun xian shi	城市	少见	sudachidict-core	0
+雲南市	云南市	yun nan shi	城市	少见	sudachidict-core	0
+霞ヶ浦	霞浦	xia pu	景点	一般	fusion-ime-zh-japan-places	0
+霧島	雾岛	wu dao	城市	常用	fusion-ime-zh-japan-places	0
+霧島市	雾岛市	wu dao shi	城市	少见	sudachidict-core	0
+青木村	青木村	qing mu cun	村	少见	sudachidict-core	0
+青梅	青梅	qing mei	城市	一般	sudachidict-core	1
+青梅市	青梅市	qing mei shi	城市	少见	sudachidict-core	0
+青森	青森	qing sen	都道府县	常用	fusion-ime-zh-japan-places	8
+青森市	青森市	qing sen shi	城市	一般	sudachidict-core	1
+青森県	青森县	qing sen xian	都道府县	常用	sudachidict-core	2
+靖国神社	靖国神社	jing guo shen she	寺社	常用	fusion-ime-zh-japan-places	0
+静岡	静冈	jing gang	都道府县	常用	fusion-ime-zh-japan-places	7
+静岡市	静冈市	jing gang shi	政令市	常用	sudachidict-core	2
+静岡県	静冈县	jing gang xian	都道府县	常用	sudachidict-core	2
+鞍手町	鞍手町	an shou ting	町	少见	sudachidict-core	0
+韮崎市	韮崎市	jiu qi shi	城市	少见	sudachidict-core	0
+音威子府村	音威子府村	yin wei zi fu cun	村	少见	sudachidict-core	0
+音更町	音更町	yin geng ting	町	少见	sudachidict-core	0
+須坂市	须坂市	xu ban shi	城市	少见	sudachidict-core	0
+須崎市	须崎市	xu qi shi	城市	少见	sudachidict-core	0
+須恵町	须惠町	xu hui ting	町	少见	sudachidict-core	0
+須賀川市	须贺川市	xu he chuan shi	城市	少见	sudachidict-core	0
+風間浦村	风间浦村	feng jian pu cun	村	少见	sudachidict-core	0
+飛島村	飞岛村	fei dao cun	村	少见	sudachidict-core	0
+飛騨	飞驒	fei tuo	城市	一般	fusion-ime-zh-japan-places	1
+飛騨市	飞驒市	fei tuo shi	城市	少见	sudachidict-core	0
+飯南町	饭南町	fan nan ting	町	少见	sudachidict-core	0
+飯塚市	饭冢市	fan zhong shi	城市	少见	sudachidict-core	0
+飯山市	饭山市	fan shan shi	城市	少见	sudachidict-core	0
+飯島町	饭岛町	fan dao ting	町	少见	sudachidict-core	0
+飯田	饭田	fan tian	城市	一般	sudachidict-core	1
+飯田市	饭田市	fan tian shi	城市	少见	sudachidict-core	0
+飯綱町	饭纲町	fan gang ting	町	少见	sudachidict-core	0
+飯能市	饭能市	fan neng shi	城市	少见	sudachidict-core	0
+飯舘村	饭馆村	fan guan cun	村	少见	sudachidict-core	0
+飯豊町	饭丰町	fan feng ting	町	少见	sudachidict-core	0
+養父市	养父市	yang fu shi	城市	少见	sudachidict-core	0
+養老町	养老町	yang lao ting	町	少见	sudachidict-core	0
+館山市	馆山市	guan shan shi	城市	少见	sudachidict-core	0
+館林市	馆林市	guan lin shi	城市	少见	sudachidict-core	0
+首里城	首里城	shou li cheng	景点	常用	fusion-ime-zh-japan-places	0
+香南市	香南市	xiang nan shi	城市	少见	sudachidict-core	0
+香取市	香取市	xiang qu shi	城市	少见	sudachidict-core	0
+香川	香川	xiang chuan	都道府县	常用	fusion-ime-zh-japan-places	1
+香川県	香川县	xiang chuan xian	都道府县	常用	sudachidict-core	1
+香春町	香春町	xiang chun ting	町	少见	sudachidict-core	0
+香美市	香美市	xiang mei shi	城市	少见	sudachidict-core	0
+香美町	香美町	xiang mei ting	町	少见	sudachidict-core	0
+香芝市	香芝市	xiang zhi shi	城市	少见	sudachidict-core	0
+馬喰町	马喰町	ma can ting	车站	一般	fusion-ime-zh-japan-places	0
+馬路村	马路村	ma lu cun	村	少见	sudachidict-core	0
+高千穂町	高千穗町	gao qian sui ting	町	少见	sudachidict-core	0
+高原町	高原町	gao yuan ting	町	少见	sudachidict-core	0
+高取町	高取町	gao qu ting	町	少见	sudachidict-core	0
+高山	高山	gao shan	城市	一般	fusion-ime-zh-japan-places	1
+高山市	高山市	gao shan shi	城市	少见	sudachidict-core	0
+高山村	高山村	gao shan cun	村	少见	sudachidict-core	0
+高岡	高冈	gao gang	城市	一般	sudachidict-core	1
+高岡市	高冈市	gao gang shi	城市	少见	sudachidict-core	0
+高島市	高岛市	gao dao shi	城市	少见	sudachidict-core	0
+高崎	高崎	gao qi	城市	一般	fusion-ime-zh-japan-places	0
+高崎市	高崎市	gao qi shi	城市	少见	sudachidict-core	0
+高松	高松	gao song	城市	常用	fusion-ime-zh-japan-places	2
+高松市	高松市	gao song shi	城市	一般	sudachidict-core	1
+高根沢町	高根泽町	gao gen ze ting	町	少见	sudachidict-core	0
+高梁市	高梁市	gao liang shi	城市	少见	sudachidict-core	0
+高森町	高森町	gao sen ting	町	少见	sudachidict-core	0
+高槻市	高槻市	gao gui shi	城市	少见	sudachidict-core	0
+高浜市	高滨市	gao bin shi	城市	少见	sudachidict-core	0
+高浜町	高滨町	gao bin ting	町	少见	sudachidict-core	0
+高田馬場	高田马场	gao tian ma chang	车站	常用	fusion-ime-zh-japan-places	1
+高畠町	高畠町	gao tian ting	町	少见	sudachidict-core	0
+高知	高知	gao zhi	都道府县	常用	fusion-ime-zh-japan-places	1
+高知市	高知市	gao zhi shi	城市	一般	sudachidict-core	1
+高知県	高知县	gao zhi xian	都道府县	常用	sudachidict-core	1
+高石市	高石市	gao shi shi	城市	少见	sudachidict-core	0
+高砂市	高砂市	gao sha shi	城市	少见	sudachidict-core	0
+高萩市	高萩市	gao qiu shi	城市	少见	sudachidict-core	0
+高野山	高野山	gao ye shan	景点	常用	fusion-ime-zh-japan-places	0
+高野町	高野町	gao ye ting	町	少见	sudachidict-core	0
+高鍋町	高锅町	gao guo ting	町	少见	sudachidict-core	0
+鬼北町	鬼北町	gui bei ting	町	少见	sudachidict-core	0
+鬼怒川温泉	鬼怒川温泉	gui nu chuan wen quan	温泉	常用	fusion-ime-zh-japan-places	0
+魚沼市	鱼沼市	yu zhao shi	城市	少见	sudachidict-core	0
+魚津市	鱼津市	yu jin shi	城市	少见	sudachidict-core	0
+鮫川村	鲛川村	jiao chuan cun	村	少见	sudachidict-core	0
+鮭川村	鲑川村	gui chuan cun	村	少见	sudachidict-core	0
+鯖江	鲭江	qing jiang	城市	一般	fusion-ime-zh-japan-places	0
+鯖江市	鲭江市	qing jiang shi	城市	少见	sudachidict-core	0
+鳥取	鸟取	niao qu	都道府县	常用	fusion-ime-zh-japan-places	1
+鳥取市	鸟取市	niao qu shi	城市	一般	sudachidict-core	1
+鳥取県	鸟取县	niao qu xian	都道府县	常用	sudachidict-core	1
+鳥取砂丘	鸟取沙丘	niao qu sha qiu	景点	常用	fusion-ime-zh-japan-places	0
+鳥栖	鸟栖	niao qi	城市	一般	fusion-ime-zh-japan-places	0
+鳥栖市	鸟栖市	niao qi shi	城市	少见	sudachidict-core	0
+鳥羽市	鸟羽市	niao yu shi	城市	少见	sudachidict-core	0
+鳩山町	鸠山町	jiu shan ting	町	少见	sudachidict-core	0
+鳴沢村	鸣泽村	ming ze cun	村	少见	sudachidict-core	0
+鳴門	鸣门	ming men	城市	一般	fusion-ime-zh-japan-places	0
+鳴門市	鸣门市	ming men shi	城市	少见	sudachidict-core	0
+鴨川	鸭川	ya chuan	城市	一般	sudachidict-core	1
+鴨川市	鸭川市	ya chuan shi	城市	少见	sudachidict-core	0
+鴻巣市	鸿巢市	hong chao shi	城市	少见	sudachidict-core	0
+鶴居村	鹤居村	he ju cun	村	少见	sudachidict-core	0
+鶴岡八幡宮	鹤冈八幡宫	he gang ba fan gong	寺社	常用	fusion-ime-zh-japan-places	0
+鶴岡市	鹤冈市	he gang shi	城市	少见	sudachidict-core	0
+鶴田町	鹤田町	he tian ting	町	少见	sudachidict-core	0
+鷹栖町	鹰栖町	ying qi ting	町	少见	sudachidict-core	0
+鹿児島	鹿儿岛	lu er dao	都道府县	常用	fusion-ime-zh-japan-places	2
+鹿児島市	鹿儿岛市	lu er dao shi	城市	一般	sudachidict-core	1
+鹿児島県	鹿儿岛县	lu er dao xian	都道府县	常用	sudachidict-core	1
+鹿屋市	鹿屋市	lu wu shi	城市	少见	sudachidict-core	0
+鹿島	鹿岛	lu dao	城市	一般	sudachidict-core	1
+鹿島市	鹿岛市	lu dao shi	城市	少见	sudachidict-core	0
+鹿嶋市	鹿嶋市	lu dao shi	城市	少见	sudachidict-core	0
+鹿沼市	鹿沼市	lu zhao shi	城市	少见	sudachidict-core	0
+鹿角市	鹿角市	lu jiao shi	城市	少见	sudachidict-core	0
+鹿追町	鹿追町	lu zhui ting	町	少见	sudachidict-core	0
+鹿部町	鹿部町	lu bu ting	町	少见	sudachidict-core	0
+麻績村	麻绩村	ma ji cun	村	少见	sudachidict-core	0
+黒川温泉	黑川温泉	hei chuan wen quan	温泉	常用	fusion-ime-zh-japan-places	0
+黒松内町	黑松内町	hei song nei ting	町	少见	sudachidict-core	0
+黒滝村	黑泷村	hei long cun	村	少见	sudachidict-core	0
+黒潮町	黑潮町	hei chao ting	町	少见	sudachidict-core	0
+黒石市	黑石市	hei shi shi	城市	少见	sudachidict-core	0
+黒部峡谷	黑部峡谷	hei bu xia gu	景点	一般	fusion-ime-zh-japan-places	0
+黒部市	黑部市	hei bu shi	城市	少见	sudachidict-core	0
+黒門市場	黑门市场	hei men shi chang	景点	一般	fusion-ime-zh-japan-places	0
+龍安寺	龙安寺	long an si	寺社	一般	fusion-ime-zh-japan-places	1
+龍郷町	龙乡町	long xiang ting	町	少见	sudachidict-core	0

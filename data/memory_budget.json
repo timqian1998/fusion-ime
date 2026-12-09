@@ -1,0 +1,7 @@
+{
+  "peak_live_bytes": 3407872,
+  "max_block_bytes": 1048576,
+  "average_bytes_per_key": 2250000,
+  "max_growth_percent": 10,
+  "long_composition_average_bytes_per_key": 9000000
+}

@@ -1,0 +1,35 @@
+{
+  "fill": {
+    "solid": "srgb:0.32549,0.29020,0.71765,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.66275,0.63922,0.95294,1.00000"
+              }
+            }
+          ],
+          "glass": true,
+          "image-name": "rong.svg",
+          "name": "rong"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

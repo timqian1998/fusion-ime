@@ -1,0 +1,206 @@
+[
+  {
+    "source_id": "opencc-japanese-variants",
+    "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/ver.1.1.9/data/dictionary/JPVariants.txt",
+    "filename": "JPVariants.txt",
+    "size": 2960,
+    "sha256": "db09543db11ffd42a2556070f3d0a8e2c0168726463bd5f8d530f3e54a5afab8",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "opencc-japanese-variants",
+    "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/ver.1.1.9/data/dictionary/TSCharacters.txt",
+    "filename": "TSCharacters.txt",
+    "size": 34627,
+    "sha256": "6b5a0a799bea2bb22c001f635eaa3fc2904310f0c08addbff275477a80ecf09a",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "aishell-1-transcript",
+    "url": "https://huggingface.co/datasets/AISHELL/AISHELL-1/resolve/bbe295d530192a4cd41644b711c9aecd087df653/data_aishell/transcript/aishell_transcript_v0.8.txt",
+    "filename": "aishell-1-transcript.txt",
+    "size": 10091431,
+    "sha256": "b5f33b9e0b47548e20a5ea4e504297f80df41d559133924c4e5b7b544c15b5c4",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "aosp-pinyinime",
+    "url": "https://android.googlesource.com/platform/packages/inputmethods/PinyinIME/+/256dc3edea464afb7696d807791cd12ac2be3c2b/jni/data/rawdict_utf16_65105_freq.txt?format=TEXT",
+    "filename": "aosp.b64",
+    "size": 4760464,
+    "sha256": "40037fa60dc5ff5b3b94a572a9cadf5fd107830903895172fcb70edd5917cebb",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "sudachidict-small",
+    "url": "https://raw.githubusercontent.com/WorksApplications/SudachiDict/v20260723/LICENSE-2.0.txt",
+    "filename": "apache-2.0.txt",
+    "size": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "unicode-cjk-radicals",
+    "url": "https://www.unicode.org/Public/17.0.0/ucd/CJKRadicals.txt",
+    "filename": "cjk-radicals.txt",
+    "size": 5491,
+    "sha256": "826f83be25cd18fb8a5015a514704504e1982e840ea14d058bf583e1cc620c83",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "flores-200",
+    "url": "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz",
+    "filename": "flores200.tar.gz",
+    "size": 25585843,
+    "sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "jieba-dict",
+    "url": "https://raw.githubusercontent.com/fxsjy/jieba/v0.42.1/jieba/dict.txt",
+    "filename": "jieba-dict.txt",
+    "size": 5071852,
+    "sha256": "7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "jmdict-loanwords",
+    "url": "https://www.edrdg.org/pub/Nihongo/JMdict_e.gz",
+    "filename": "jmdict.gz",
+    "size": 10636136,
+    "sha256": "f2b5db89867a735734385878383f2a613871a872be664b458176e04b5f2e6735",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "mozillazg-pinyin-data",
+    "url": "https://raw.githubusercontent.com/mozillazg/pinyin-data/v0.15.0/kMandarin.txt",
+    "filename": "mozillazg-kmandarin.txt",
+    "size": 866878,
+    "sha256": "313ca5491f88ad2e1c934319e879ee1a35724f6cf838ca3ab660c488cd5ab7ff",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "mozillazg-phrase-pinyin-data",
+    "url": "https://raw.githubusercontent.com/mozillazg/phrase-pinyin-data/v0.19.0/pinyin.txt",
+    "filename": "mozillazg-phrase-pinyin.txt",
+    "size": 1256063,
+    "sha256": "dcc769607c220b312fea3e71cb63421298b4b891b1f7356a95ab58f2c96fff81",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "sudachidict-core",
+    "url": "https://sudachi.s3.ap-northeast-1.amazonaws.com/sudachidict-raw/20260723/core_lex.zip",
+    "filename": "sudachi-core.zip",
+    "size": 21648026,
+    "sha256": "a2b39e1572adab08a649b1390b134517adc55f1d733c59358b113298788bf31c",
+    "download_date": "2026-12-08",
+    "http_validators": {
+      "ETag": "\"c3fafb37f446fded4ea5361db889cace\"",
+      "Last-Modified": "Fri, 24 Jul 2026 08:14:52 GMT"
+    }
+  },
+  {
+    "source_id": "sudachidict-small",
+    "url": "https://raw.githubusercontent.com/WorksApplications/SudachiDict/v20260723/LEGAL",
+    "filename": "sudachi-legal.txt",
+    "size": 6037,
+    "sha256": "725a8776b38e058b185e905594bc9a2437dbf3787df022fffeefedb9a84e4665",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "sudachidict-small",
+    "url": "https://sudachi.s3.ap-northeast-1.amazonaws.com/sudachidict-raw/20260723/small_lex.zip",
+    "filename": "sudachi-small.zip",
+    "size": 13641526,
+    "sha256": "b578ac9545899783d5d7e30d5d78d5d9dcf40b36965d4af0663ec2eb041c1093",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "sudachidict-core-python",
+    "url": "https://files.pythonhosted.org/packages/46/fe/68a146fced55319af40d25a4fe19b94c3a988406ce4674a8b2f0237fbc9f/sudachidict_core-20260723-py3-none-any.whl",
+    "filename": "sudachidict_core-20260723-py3-none-any.whl",
+    "size": 72275897,
+    "sha256": "b3869ce6b12b4bfa09575dc19030703bb669ab41bac12a74cafcbb28c6be2498",
+    "download_date": "2026-12-08"
+  },
+  {
+    "source_id": "mic-municipality-codes",
+    "url": "https://www.soumu.go.jp/main_content/000925835.xlsx",
+    "filename": "t05h-000925835.xlsx",
+    "size": 97186,
+    "sha256": "7d04c8a7f6a6e76a7823a0414a8422bf2b26bb6070766971df76eab58ea6ff78",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "tatoeba-cmn",
+    "url": "https://downloads.tatoeba.org/exports/per_language/cmn/cmn_sentences_detailed.tsv.bz2",
+    "filename": "tatoeba-cmn-detailed.tsv.bz2",
+    "size": 1729016,
+    "sha256": "290d80dda604c8b507bdec9a9cf7ad0c2f29ea423e424d92de41c22f3aefbf07",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "tatoeba-eng",
+    "url": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_detailed.tsv.bz2",
+    "filename": "tatoeba-eng-detailed.tsv.bz2",
+    "size": 35032607,
+    "sha256": "ee9eda9177f28eae95eaa3c4a88f4ac57db02095c9061374c89c23054bbcfcb6",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "tatoeba-jpn",
+    "url": "https://downloads.tatoeba.org/exports/per_language/jpn/jpn_sentences_detailed.tsv.bz2",
+    "filename": "tatoeba-jpn-detailed.tsv.bz2",
+    "size": 4464182,
+    "sha256": "cbf85d24159df371df975566771411425f84403b105bc38cc9be0f871a1aeb15",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "thuocl",
+    "url": "https://codeload.github.com/thunlp/THUOCL/zip/a30ce79d895d01ab5132a5c74c29703ff7efb4cc",
+    "filename": "thuocl.zip",
+    "size": 1261616,
+    "sha256": "0c710aeaf9b75b345c944c3c4f625bb4c8135ee97518dc5be5f444bf5ed1f89b",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "unihan-mandarin",
+    "url": "https://www.unicode.org/license.txt",
+    "filename": "unicode-license.txt",
+    "size": 1995,
+    "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "unidic-loanwords",
+    "url": "https://lindera.dev/unidic-mecab-2.1.2.tar.gz",
+    "filename": "unidic.tar.gz",
+    "size": 140515741,
+    "sha256": "24ac75fe4e44d973b55e65847c35fa4aec2db7a41a07b49ca125146db9fc1189",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "unihan-mandarin",
+    "url": "https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip",
+    "filename": "unihan.zip",
+    "size": 8518517,
+    "sha256": "f7a48b2b545acfaa77b2d607ae28747404ce02baefee16396c5d2d7a8ef34b5e",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "zhwikinews-articles",
+    "url": "https://dumps.wikimedia.org/zhwikinews/20261201/zhwikinews-20261201-pages-articles.xml.bz2",
+    "filename": "wikinews.xml.bz2",
+    "size": 33815454,
+    "sha256": "70ce7a0b130f78fa81ce996c7189b6a3a923d4c7977a2cee24e565239468ba59",
+    "download_date": "2026-12-07"
+  },
+  {
+    "source_id": "wold-japanese",
+    "url": "https://codeload.github.com/lexibank/wold/zip/refs/tags/v4.0",
+    "filename": "wold-v4.zip",
+    "size": 15728091,
+    "sha256": "98210c3bb66a5b8047c6b568bc04ab76a0dc1bef4f18ac0c465cc215feb2a525",
+    "download_date": "2026-12-07"
+  }
+]

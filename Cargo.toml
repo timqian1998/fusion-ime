@@ -1,0 +1,17 @@
+[workspace]
+members = [
+    "engine/fusion-core",
+    "engine/fusion-session",
+    "engine/fusion-cli",
+    "engine/fusion-ffi",
+    "engine/fusion-playground",
+    "engine/fusion-web",
+    "platforms/windows/fusion-tsf",
+    "platforms/windows/fusion-setup",
+]
+resolver = "3"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "GPL-3.0-only"

@@ -1,0 +1,11 @@
+[
+  {"scheme":"quanpin","keys":"xiaoku","first4":["笑哭","咲く","小","効く"]},
+  {"scheme":"quanpin","keys":"tsunami","first4":["津波","tsunami","津浪","海嘯"]},
+  {"scheme":"quanpin","keys":"keyboard","first4":["keyboard","キーボード","可","课"]},
+  {"scheme":"quanpin","keys":"arubaito","first4":["アルバイト","Arbeit","アルバイト所得","アルバイト代"]},
+  {"scheme":"quanpin","keys":"nihaoshijie","first4":["你好世界","你好师姐","你好时节","你好"]},
+  {"scheme":"quanpin","keys":"zhongguo","first4":["中国","中古","忠骨","中"]},
+  {"scheme":"quanpin","keys":"chengri","contains":"承り"},
+  {"scheme":"xiaohe","keys":"pcru","contains":"抛る"},
+  {"scheme":"xiaohe","keys":"uju","first":"繕う"}
+]

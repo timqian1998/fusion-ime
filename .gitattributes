@@ -1,0 +1,16 @@
+# Normalize text to LF so the repo reads the same on Windows and macOS
+* text=auto eol=lf
+
+# Windows batch files need CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.icns binary
+*.gz binary
+*.zip binary
+*.xz binary
+*.bin binary

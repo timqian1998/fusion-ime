@@ -1,0 +1,630 @@
+import Foundation
+import FusionKit
+
+public enum KeyboardKey: Equatable, Hashable {
+    case letter(Unicode.Scalar), symbol(Unicode.Scalar), digit(Unicode.Scalar)
+    case backspace, space, enter, shift, english, numbers, more, alphabet, globe, comma
+
+    public func sessionKey(capitalized: Bool = false, repeating: Bool = false) -> Key? {
+        switch self {
+        case .letter(let scalar):
+            if capitalized, (97...122).contains(scalar.value), let upper = Unicode.Scalar(scalar.value - 32) {
+                return Key(character: upper, modifiers: .shift)
+            }
+            return Key(character: scalar)
+        case .symbol(let scalar): return Key(character: scalar)
+        case .comma: return Key(character: ",")
+        case .space: return Key(character: " ")
+        case .backspace: return Key(.backspace, modifiers: repeating ? .repeating : [])
+        case .enter: return Key(.enter)
+        default: return nil
+        }
+    }
+}
+
+public enum ShiftState: Equatable {
+    case lower, once, locked
+}
+
+public enum KeyboardPanel: Equatable {
+    case letters, numbers, symbols
+}
+
+public struct KeyState {
+    public private(set) var panel: KeyboardPanel = .letters
+    public private(set) var shift: ShiftState = .lower
+    private var lastShift: TimeInterval?
+
+    public init() {}
+
+    public mutating func tap(_ key: KeyboardKey, at time: TimeInterval, repeating: Bool = false,
+                             heldShift: Bool = false) -> InputAction? {
+        if key == .shift {
+            let doubleTap = lastShift.map { (0...0.32).contains(time - $0) } ?? false
+            switch shift {
+            case .lower: shift = .once
+            case .once: shift = doubleTap ? .locked : .lower
+            case .locked: shift = .lower
+            }
+            lastShift = shift == .once ? time : nil
+            return nil
+        }
+        lastShift = nil
+        switch key {
+        case .numbers: panel = .numbers
+        case .more: panel = panel == .numbers ? .symbols : .numbers
+        case .alphabet: panel = .letters
+        case .english: return .toggleEnglish
+        case .digit(let scalar): return .digit(scalar)
+        default:
+            guard let translated = key.sessionKey(capitalized: heldShift || shift != .lower, repeating: repeating) else {
+                return nil
+            }
+            if case .letter = key, shift == .once { shift = .lower }
+            return .key(translated, time)
+        }
+        return nil
+    }
+
+    public mutating func resetShift() {
+        shift = .lower
+        lastShift = nil
+    }
+}
+
+public enum DeleteRepeat {
+    public static let delay: TimeInterval = 0.42
+
+    public static func interval(after count: Int) -> TimeInterval {
+        switch count {
+        case ..<5: return 0.11
+        case ..<13: return 0.075
+        default: return 0.045
+        }
+    }
+}
+
+public enum InputAction: Equatable {
+    case key(Key, TimeInterval)
+    case digit(Unicode.Scalar)
+    case select(Int)
+    case filter(Language)
+    case language, nextPage, previousPage, toggleEnglish, finish
+}
+
+public protocol InputHost: AnyObject {
+    var beforeInput: String? { get }
+    var hasSelection: Bool { get }
+    func insertText(_ text: String)
+    func setMarkedText(_ text: String, selectedRange: NSRange)
+    func unmarkText()
+    func deleteBackward()
+}
+
+public enum InputIssue: String {
+    case dictionary = "dictionary-open"
+    case session = "session-update"
+    case memory = "memory-write"
+    case memoryClear = "memory-clear"
+}
+
+/// Construct on the loader queue, then use exclusively on the keyboard's main thread.
+public final class Typing {
+    public static let markedReadingInterval: TimeInterval = 0.032
+    public private(set) var lastEngineKeyTime: TimeInterval?
+    public private(set) var settings: Settings
+    public private(set) var composition: Composition?
+    public private(set) var dictionaryFailed = false
+    public private(set) var memoryUnsaved = false
+    public private(set) var memoryAttached = false
+    public private(set) var containerWritable: Bool?
+    private let engine: Engine?
+    private let session: Session?
+    private let preferences: KeyboardPreferences
+    private var loadedSettings: Settings
+    private var markedText: String?
+    private var pendingReading: String?
+    public var hasPendingReading: Bool { pendingReading != nil }
+    private struct PartialChoice {
+        let candidate: Candidate
+        let page: Int
+        let filter: Language
+    }
+    private var partialChoices: [PartialChoice] = []
+    private let diagnostic: (InputIssue) -> Void
+    private var memoryPathFailed = false
+    private var lastPunctuation: (scalar: Unicode.Scalar, time: TimeInterval, before: String, suffix: String)?
+    private var lastCommitLanguage: Language?
+    private lazy var punctuationPreview = try? engine?.makeSession()
+
+    public init(
+        dictionary: URL, directory: URL? = nil, settings initial: Settings? = nil,
+        groupContainer: @escaping () -> URL? = { nil },
+        diagnostic: @escaping (InputIssue) -> Void = { _ in }
+    ) {
+        let preferences = KeyboardPreferences(local: directory, groupContainer: groupContainer)
+        self.preferences = preferences
+        self.diagnostic = diagnostic
+        settings = initial ?? preferences.load().settings
+        loadedSettings = settings
+
+        do {
+            let loaded = try Engine(settings: settings)
+            try loaded.attachDictionaries(at: dictionary)
+            let created = try loaded.makeSession()
+            _ = try created.setEnglishMode(settings.englishMode)
+            engine = loaded
+            session = created
+        } catch {
+            engine = nil
+            session = nil
+            dictionaryFailed = true
+            diagnostic(.dictionary)
+        }
+
+        if let directory {
+            let probe = directory.appendingPathComponent(".write-test-" + UUID().uuidString)
+            do {
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                defer { try? FileManager.default.removeItem(at: probe) }
+                try Data([0]).write(to: probe, options: .withoutOverwriting)
+                containerWritable = true
+            } catch {
+                containerWritable = false
+            }
+            if let engine {
+                do {
+                    try engine.setMemoryFile(directory.appendingPathComponent("memory.log"))
+                } catch {
+                    memoryPathFailed = (try? engine.memoryStatus().lastError) == nil
+                }
+                pollMemory()
+            }
+        }
+    }
+
+    public func pollMemory(maintain: Bool = false) {
+        guard let engine else { return }
+        if maintain {
+            do { _ = try engine.maintainMemory() }
+            catch { diagnostic(.memory) }
+        }
+        _ = try? session?.takeMemoryStatusChanged()
+        let status = try? engine.memoryStatus()
+        memoryAttached = status?.fileAttached == true
+        let unsaved = memoryPathFailed || containerWritable == false || status?.lastError != nil
+        if unsaved && !memoryUnsaved { diagnostic(.memory) }
+        memoryUnsaved = unsaved
+    }
+
+    public func prepareAppearance(
+        source: (KeyboardPreferences.Source) -> Void, cleared: (UUID) -> Void
+    ) {
+        let loaded = preferences.load()
+        source(loaded.source)
+        if loaded.settings != loadedSettings {
+            var next = loaded.settings
+            if next.englishMode == loadedSettings.englishMode { next.englishMode = settings.englishMode }
+            if replaceSettings(next) { loadedSettings = loaded.settings }
+        }
+        do {
+            if let request = try preferences.processClear(clearMemory) { cleared(request) }
+        } catch {
+            diagnostic(.memoryClear)
+        }
+    }
+
+    // Settings are applied between presentations, before replaying queued keys.
+    @discardableResult
+    func replaceSettings(_ next: Settings) -> Bool {
+        do {
+            try engine?.update(next)
+            if next.englishMode != settings.englishMode { _ = try session?.setEnglishMode(next.englishMode) }
+            settings = next
+            return true
+        } catch {
+            diagnostic(.session)
+            return false
+        }
+    }
+
+    /// Preview the ordinary comma press on an idle session sharing the engine.
+    /// The live session keeps its composition, prediction and punctuation cycle.
+    public func commaTitle(before: String?) -> String {
+        guard !settings.englishMode, let punctuationPreview else { return "," }
+        let prefix: String?
+        if composition?.isActive == true, let candidate = composition?.candidates.first {
+            prefix = punctuationAnchor(for: candidate.language)
+        } else if lastCommitLanguage == .japanese,
+                  let last = before?.trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars.last,
+                  last.properties.isIdeographic {
+            // An idle preview session has no last-language state for bare Han.
+            prefix = settings.japanese ? "あ" : "，"
+        } else if before?.isEmpty != false, let lastCommitLanguage {
+            prefix = punctuationAnchor(for: lastCommitLanguage)
+        } else {
+            prefix = before
+        }
+        let edit = try? punctuationPreview.punctuation(Key(character: ","), context: InputContext(before: prefix),
+                                                       repeatMode: .disabled)
+        let commit = edit?.composition.commit ?? ""
+        return commit.isEmpty ? "," : commit
+    }
+
+    private func punctuationAnchor(for language: Language) -> String {
+        switch language {
+        case .japanese: return settings.japanese ? "あ" : "，"
+        case .chinese: return "，"
+        default: return settings.english ? "a" : "，"
+        }
+    }
+
+    @discardableResult
+    private func clearMemory() -> Bool {
+        guard let engine, containerWritable == true, memoryAttached else { return false }
+        defer { pollMemory() }
+        do {
+            if settings.incognito {
+                // An explicit, confirmed reset has to reach the disk even in incognito mode.
+                var writable = settings
+                writable.incognito = false
+                try engine.update(writable)
+                defer { try? engine.update(settings) }
+                try engine.clearMemory()
+            } else {
+                try engine.clearMemory()
+            }
+            return true
+        } catch {
+            diagnostic(.memoryClear)
+            return false
+        }
+    }
+
+    public func send(_ action: InputAction, to host: InputHost, deferReading: Bool = false) {
+        lastEngineKeyTime = nil
+        if action == .finish {
+            finish(host)
+            return
+        }
+        if action == .toggleEnglish {
+            do {
+                if let session { try apply(session.setEnglishMode(!settings.englishMode), to: host) }
+                settings.englishMode.toggle()
+                lastPunctuation = nil
+            } catch {
+                diagnostic(.session)
+            }
+            return
+        }
+        guard let session else {
+            Self.sendVerbatim(action, to: host)
+            return
+        }
+
+        defer { pollMemory() }
+        do {
+            switch action {
+            case let .key(key, time):
+                try send(key, at: time, session: session, to: host, deferReading: deferReading)
+            case let .digit(digit):
+                try flushForLiteral(session, to: host)
+                host.insertText(String(digit))
+            case let .select(index):
+                guard composition?.candidates.indices.contains(index) == true else { return }
+                lastPunctuation = nil
+                let candidate = composition?.candidates[index]
+                if let result = try? session.select(index, context: context(host)) {
+                    apply(result, to: host, candidate: candidate)
+                } else {
+                    // A prediction can become stale if the host changed its context.
+                    finish(host)
+                }
+            case .language, .previousPage, .nextPage:
+                let kind: Key.Kind = action == .language ? .tab : (action == .nextPage ? .pageDown : .pageUp)
+                try send(Key(kind), at: 0, session: session, to: host)
+            case .filter(let language):
+                try filter(language, session: session, host: host)
+            case .finish, .toggleEnglish:
+                break
+            }
+        } catch {
+            diagnostic(.session)
+            finish(host)
+            Self.sendVerbatim(action, to: host)
+        }
+    }
+
+    /// Flush pending keystrokes as text if the host moves before loading finishes.
+    public static func sendVerbatim(_ action: InputAction, to host: InputHost) {
+        switch action {
+        case let .key(key, _): fallback(key, to: host)
+        case let .digit(digit): host.insertText(String(digit))
+        default: break
+        }
+    }
+
+    private func context(_ host: InputHost) -> InputContext {
+        InputContext(before: host.beforeInput.map { String($0.suffix(256)) }, allowLearning: !settings.incognito)
+    }
+
+    /// The shared session exposes relative paging. Walk to the requested page without
+    /// publishing intermediate pages to the candidate strip or the document.
+    public func goToPage(_ page: Int, host: InputHost) -> Bool {
+        guard let session, let composition else { return false }
+        do {
+            let result = try pageView(page, from: composition, session: session, context: context(host))
+            self.composition = result
+            return result.page.index == page
+        } catch {
+            diagnostic(.session)
+            finish(host)
+            return false
+        }
+    }
+
+    private func pageView(_ page: Int, from start: Composition, session: Session,
+                          context: InputContext) throws -> Composition {
+        var view = start
+        while view.page.index != page {
+            let forward = view.page.index < page
+            guard forward ? view.page.hasNext : view.page.hasPrevious else { break }
+            let next = try session.key(Key(forward ? .pageDown : .pageUp), context: context)
+            guard next.page.index != view.page.index else { break }
+            view = next
+        }
+        return view
+    }
+
+    private func cycleFilter(to language: Language, from start: Composition, session: Session,
+                             context: InputContext) throws -> Composition {
+        var view = start
+        for _ in 0..<3 {
+            if view.forcedLanguage == language { break }
+            let next = try session.key(Key(.tab), context: context)
+            guard next.forcedLanguage != view.forcedLanguage else { break }
+            view = next
+        }
+        return view
+    }
+
+    private func filter(_ language: Language, session: Session, host: InputHost) throws {
+        guard let start = composition, start.isActive, start.forcedLanguage != language else { return }
+        let context = context(host)
+        if language == .auto {
+            composition = try automaticView(from: start, session: session, context: context)
+        } else {
+            let view = try cycleFilter(to: language, from: start, session: session, context: context)
+            if view.forcedLanguage == language {
+                composition = view
+            } else if start.forcedLanguage == .auto {
+                composition = try automaticView(from: view, session: session, context: context)
+            } else {
+                composition = try cycleFilter(to: start.forcedLanguage, from: view, session: session, context: context)
+            }
+        }
+    }
+
+    /// A key edit resets the session's forced language. Reverse the edit before exposing
+    /// any result. At the key limit, undo and restore a key or the last partial choice.
+    private func automaticView(from start: Composition, session: Session,
+                               context: InputContext) throws -> Composition {
+        guard start.forcedLanguage != .auto else { return start }
+        if !start.isCompositionFull {
+            _ = try session.key(Key(character: "a"), context: context)
+            return try session.key(Key(.backspace), context: context)
+        }
+        var view = try session.key(Key(.backspace), context: context)
+        if view.selected == start.selected, let last = start.remaining.unicodeScalars.last {
+            return try session.key(Key(character: last), context: context)
+        }
+        if let choice = partialChoices.last {
+            view = try cycleFilter(to: choice.filter, from: view, session: session, context: context)
+            view = try pageView(choice.page, from: view, session: session, context: context)
+            if let index = view.candidates.firstIndex(of: choice.candidate) {
+                return try session.select(index, context: context)
+            }
+        }
+        throw KeyboardDiagnostics.Failure("could not restore the partial selection")
+    }
+
+    private func send(_ key: Key, at time: TimeInterval, session: Session, to host: InputHost,
+                      deferReading: Bool = false) throws {
+        if let scalar = key.scalar, scalar.value > 127 {
+            try flushForLiteral(session, to: host)
+        }
+        let context = context(host)
+        let candidate = composition?.isActive == true ? composition?.candidates.first : nil
+        if key.isPunctuation, let scalar = key.scalar {
+            var mode = PunctuationRepeatMode.disabled
+            let before = host.beforeInput.map { String($0.suffix(256)) }
+            // T64: both punctuation modes repeat; only pure English mode turns it off.
+            if settings.punctuationRepeat && !session.englishMode {
+                mode = .track
+                if composition?.isActive != true, !host.hasSelection, let last = lastPunctuation,
+                   last.scalar == scalar, last.before == before,
+                   (0...Double(settings.punctuationRepeatMS) / 1000).contains(time - last.time),
+                   last.suffix.unicodeScalars.count == last.suffix.count {
+                    mode = .continued
+                }
+            }
+            let started = ProcessInfo.processInfo.systemUptime
+            let edit = try session.punctuation(key, context: context, repeatMode: mode)
+            lastEngineKeyTime = ProcessInfo.processInfo.systemUptime - started
+            for _ in 0..<edit.deleteBefore { host.deleteBackward() }
+            apply(edit.composition, to: host, candidate: candidate, deferReading: deferReading)
+            lastPunctuation = nil
+            if mode != .disabled, !edit.suffix.isEmpty, !host.hasSelection,
+               let after = host.beforeInput, after.hasSuffix(edit.suffix), after != before {
+                lastPunctuation = (scalar, time, String(after.suffix(256)), edit.suffix)
+            }
+            if !edit.composition.handled { Self.fallback(key, to: host) }
+        } else {
+            lastPunctuation = nil
+            let started = ProcessInfo.processInfo.systemUptime
+            let result = try session.key(key, context: context)
+            lastEngineKeyTime = ProcessInfo.processInfo.systemUptime - started
+            apply(result, to: host, candidate: key.scalar == " " ? candidate : nil, deferReading: deferReading)
+            if !result.handled { Self.fallback(key, to: host) }
+        }
+    }
+
+    private func flushForLiteral(_ session: Session, to host: InputHost) throws {
+        if composition?.isActive == true {
+            let candidate = composition?.candidates.first
+            apply(try session.key(Key(character: " "), context: context(host)), to: host, candidate: candidate)
+            if composition?.isActive == true {
+                // A partial first candidate leaves keys. Finish them before inserting the literal.
+                apply(try session.key(Key(.enter), context: context(host)), to: host)
+            }
+        }
+        if composition?.isPredicting == true {
+            // Dismiss the prediction before inserting a literal.
+            composition = try session.key(Key(.escape), context: context(host))
+        }
+        lastPunctuation = nil
+    }
+
+    func resetSession() {
+        composition = nil
+        markedText = nil
+        pendingReading = nil
+        partialChoices.removeAll()
+        lastPunctuation = nil
+        lastCommitLanguage = nil
+        do { try session?.clear() }
+        catch { diagnostic(.session) }
+    }
+
+    fileprivate func finish(_ host: InputHost, preservingPendingReading: Bool = true) {
+        if preservingPendingReading { flushPendingReading(to: host) }
+        if markedText != nil { host.unmarkText() }
+        resetSession()
+    }
+
+    public func flushPendingReading(to host: InputHost) {
+        guard let reading = pendingReading else { return }
+        pendingReading = nil
+        markReading(reading, to: host)
+    }
+
+    private func markReading(_ reading: String, to host: InputHost) {
+        guard reading != markedText else { return }
+        host.setMarkedText(reading, selectedRange: NSRange(location: reading.utf16.count, length: 0))
+        markedText = reading
+    }
+
+    private func apply(_ result: Composition, to host: InputHost, candidate: Candidate? = nil,
+                       deferReading: Bool = false) {
+        let previous = composition
+        composition = result
+        if !result.isActive {
+            partialChoices.removeAll()
+        } else if let previous, result.selected != previous.selected {
+            if let candidate {
+                partialChoices.append(PartialChoice(candidate: candidate, page: previous.page.index,
+                                                    filter: previous.forcedLanguage))
+            } else {
+                _ = partialChoices.popLast()
+            }
+        }
+        if !result.commit.isEmpty {
+            // If a mark already exists, replace it directly with the commit.
+            if markedText == nil { flushPendingReading(to: host) }
+            pendingReading = nil
+            if let candidate { lastCommitLanguage = candidate.language }
+            if markedText != nil {
+                // The proxy explicitly guarantees that marking replaces the old marked range.
+                host.setMarkedText(result.commit, selectedRange: NSRange(location: result.commit.utf16.count, length: 0))
+                host.unmarkText()
+            } else {
+                host.insertText(result.commit)
+            }
+            markedText = nil
+        }
+        if result.isActive {
+            // Paging and filtering candidates should not move the host caret or rewrite the reading.
+            guard previous?.selected != result.selected || previous?.remaining != result.remaining else { return }
+            let reading = inlineReading(result)
+            if deferReading {
+                pendingReading = reading == markedText ? nil : reading
+            } else {
+                pendingReading = nil
+                markReading(reading, to: host)
+            }
+        } else {
+            if markedText == nil { flushPendingReading(to: host) }
+            pendingReading = nil
+            if markedText != nil {
+                host.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
+                host.unmarkText()
+                markedText = nil
+            }
+        }
+    }
+
+    private func inlineReading(_ result: Composition) -> String {
+        var remaining = result.remaining
+        if settings.scheme == "quanpin" {
+            let reading = result.displayReading.dropFirst(result.selected.count)
+            let syllables = reading.split(whereSeparator: \.isWhitespace)
+            // Suggestions may expand a shorthand or correct a typo. Mark the letters the
+            // user actually typed and only borrow syllable boundaries that align with them.
+            if syllables.joined().hasPrefix(remaining) {
+                var count = remaining.count
+                var typedSyllables: [String] = []
+                for syllable in syllables {
+                    guard count > 0 else { break }
+                    let typed = syllable.prefix(count)
+                    count -= typed.count
+                    typedSyllables.append(String(typed))
+                }
+                remaining = typedSyllables.joined(separator: " ")
+            }
+        }
+        return result.selected.isEmpty ? remaining : result.selected + " " + remaining
+    }
+
+    private static func fallback(_ key: Key, to host: InputHost) {
+        switch key.kind {
+        case .character:
+            if let scalar = key.scalar { host.insertText(String(scalar)) }
+        case .enter: host.insertText("\n")
+        case .backspace: host.deleteBackward()
+        default: break
+        }
+    }
+
+}
+
+/// Buffers actions, including panel digits and Shift-produced keys, in tap order.
+public final class StartupInput {
+    public private(set) var typing: Typing?
+    private var pending: [InputAction] = []
+
+    public init() {}
+
+    public func send(_ action: InputAction, to host: InputHost, deferReading: Bool = false) {
+        if let typing { typing.send(action, to: host, deferReading: deferReading) }
+        else { pending.append(action) }
+    }
+
+    public func ready(_ loaded: Typing, host: InputHost) {
+        typing = loaded
+        for action in pending { loaded.send(action, to: host) }
+        pending.removeAll()
+    }
+
+    public func finish(host: InputHost, preservingPendingReading: Bool = true) {
+        if let typing { typing.finish(host, preservingPendingReading: preservingPendingReading) }
+        else {
+            for action in pending { Typing.sendVerbatim(action, to: host) }
+            pending.removeAll()
+        }
+    }
+
+    func detach() {
+        typing = nil
+        pending.removeAll()
+    }
+}

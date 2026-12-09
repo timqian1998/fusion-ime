@@ -1,0 +1,2462 @@
+[
+  {
+    "syllable": "a",
+    "initial": "",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "o",
+    "initial": "",
+    "final": "o",
+    "rare": false
+  },
+  {
+    "syllable": "e",
+    "initial": "",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "ai",
+    "initial": "",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "ei",
+    "initial": "",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "ao",
+    "initial": "",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "ou",
+    "initial": "",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "an",
+    "initial": "",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "en",
+    "initial": "",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "ang",
+    "initial": "",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "eng",
+    "initial": "",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "er",
+    "initial": "",
+    "final": "er",
+    "rare": false
+  },
+  {
+    "syllable": "ba",
+    "initial": "b",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "bo",
+    "initial": "b",
+    "final": "o",
+    "rare": false
+  },
+  {
+    "syllable": "bai",
+    "initial": "b",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "bei",
+    "initial": "b",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "bao",
+    "initial": "b",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "ban",
+    "initial": "b",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "ben",
+    "initial": "b",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "bang",
+    "initial": "b",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "beng",
+    "initial": "b",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "bi",
+    "initial": "b",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "bie",
+    "initial": "b",
+    "final": "ie",
+    "rare": false
+  },
+  {
+    "syllable": "biao",
+    "initial": "b",
+    "final": "iao",
+    "rare": false
+  },
+  {
+    "syllable": "bian",
+    "initial": "b",
+    "final": "ian",
+    "rare": false
+  },
+  {
+    "syllable": "bin",
+    "initial": "b",
+    "final": "in",
+    "rare": false
+  },
+  {
+    "syllable": "bing",
+    "initial": "b",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "bu",
+    "initial": "b",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "pa",
+    "initial": "p",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "po",
+    "initial": "p",
+    "final": "o",
+    "rare": false
+  },
+  {
+    "syllable": "pai",
+    "initial": "p",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "pei",
+    "initial": "p",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "pao",
+    "initial": "p",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "pou",
+    "initial": "p",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "pan",
+    "initial": "p",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "pen",
+    "initial": "p",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "pang",
+    "initial": "p",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "peng",
+    "initial": "p",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "pi",
+    "initial": "p",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "pie",
+    "initial": "p",
+    "final": "ie",
+    "rare": false
+  },
+  {
+    "syllable": "piao",
+    "initial": "p",
+    "final": "iao",
+    "rare": false
+  },
+  {
+    "syllable": "pian",
+    "initial": "p",
+    "final": "ian",
+    "rare": false
+  },
+  {
+    "syllable": "pin",
+    "initial": "p",
+    "final": "in",
+    "rare": false
+  },
+  {
+    "syllable": "ping",
+    "initial": "p",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "pu",
+    "initial": "p",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "ma",
+    "initial": "m",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "mo",
+    "initial": "m",
+    "final": "o",
+    "rare": false
+  },
+  {
+    "syllable": "me",
+    "initial": "m",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "mai",
+    "initial": "m",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "mei",
+    "initial": "m",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "mao",
+    "initial": "m",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "mou",
+    "initial": "m",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "man",
+    "initial": "m",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "men",
+    "initial": "m",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "mang",
+    "initial": "m",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "meng",
+    "initial": "m",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "mi",
+    "initial": "m",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "mie",
+    "initial": "m",
+    "final": "ie",
+    "rare": false
+  },
+  {
+    "syllable": "miao",
+    "initial": "m",
+    "final": "iao",
+    "rare": false
+  },
+  {
+    "syllable": "miu",
+    "initial": "m",
+    "final": "iu",
+    "rare": false
+  },
+  {
+    "syllable": "mian",
+    "initial": "m",
+    "final": "ian",
+    "rare": false
+  },
+  {
+    "syllable": "min",
+    "initial": "m",
+    "final": "in",
+    "rare": false
+  },
+  {
+    "syllable": "ming",
+    "initial": "m",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "mu",
+    "initial": "m",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "fa",
+    "initial": "f",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "fo",
+    "initial": "f",
+    "final": "o",
+    "rare": false
+  },
+  {
+    "syllable": "fei",
+    "initial": "f",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "fou",
+    "initial": "f",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "fan",
+    "initial": "f",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "fen",
+    "initial": "f",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "fang",
+    "initial": "f",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "feng",
+    "initial": "f",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "fu",
+    "initial": "f",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "da",
+    "initial": "d",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "de",
+    "initial": "d",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "dai",
+    "initial": "d",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "dei",
+    "initial": "d",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "dao",
+    "initial": "d",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "dou",
+    "initial": "d",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "dan",
+    "initial": "d",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "den",
+    "initial": "d",
+    "final": "en",
+    "rare": true
+  },
+  {
+    "syllable": "dang",
+    "initial": "d",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "deng",
+    "initial": "d",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "dong",
+    "initial": "d",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "di",
+    "initial": "d",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "dia",
+    "initial": "d",
+    "final": "ia",
+    "rare": true
+  },
+  {
+    "syllable": "die",
+    "initial": "d",
+    "final": "ie",
+    "rare": false
+  },
+  {
+    "syllable": "diao",
+    "initial": "d",
+    "final": "iao",
+    "rare": false
+  },
+  {
+    "syllable": "diu",
+    "initial": "d",
+    "final": "iu",
+    "rare": false
+  },
+  {
+    "syllable": "dian",
+    "initial": "d",
+    "final": "ian",
+    "rare": false
+  },
+  {
+    "syllable": "ding",
+    "initial": "d",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "du",
+    "initial": "d",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "duo",
+    "initial": "d",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "dui",
+    "initial": "d",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "duan",
+    "initial": "d",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "dun",
+    "initial": "d",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "ta",
+    "initial": "t",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "te",
+    "initial": "t",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "tai",
+    "initial": "t",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "tao",
+    "initial": "t",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "tou",
+    "initial": "t",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "tan",
+    "initial": "t",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "tang",
+    "initial": "t",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "teng",
+    "initial": "t",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "tong",
+    "initial": "t",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "ti",
+    "initial": "t",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "tie",
+    "initial": "t",
+    "final": "ie",
+    "rare": false
+  },
+  {
+    "syllable": "tiao",
+    "initial": "t",
+    "final": "iao",
+    "rare": false
+  },
+  {
+    "syllable": "tian",
+    "initial": "t",
+    "final": "ian",
+    "rare": false
+  },
+  {
+    "syllable": "ting",
+    "initial": "t",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "tu",
+    "initial": "t",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "tuo",
+    "initial": "t",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "tui",
+    "initial": "t",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "tuan",
+    "initial": "t",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "tun",
+    "initial": "t",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "na",
+    "initial": "n",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "ne",
+    "initial": "n",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "nai",
+    "initial": "n",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "nei",
+    "initial": "n",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "nao",
+    "initial": "n",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "nou",
+    "initial": "n",
+    "final": "ou",
+    "rare": true
+  },
+  {
+    "syllable": "nan",
+    "initial": "n",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "nen",
+    "initial": "n",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "nang",
+    "initial": "n",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "neng",
+    "initial": "n",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "nong",
+    "initial": "n",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "ni",
+    "initial": "n",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "nie",
+    "initial": "n",
+    "final": "ie",
+    "rare": false
+  },
+  {
+    "syllable": "niao",
+    "initial": "n",
+    "final": "iao",
+    "rare": false
+  },
+  {
+    "syllable": "niu",
+    "initial": "n",
+    "final": "iu",
+    "rare": false
+  },
+  {
+    "syllable": "nian",
+    "initial": "n",
+    "final": "ian",
+    "rare": false
+  },
+  {
+    "syllable": "nin",
+    "initial": "n",
+    "final": "in",
+    "rare": false
+  },
+  {
+    "syllable": "niang",
+    "initial": "n",
+    "final": "iang",
+    "rare": false
+  },
+  {
+    "syllable": "ning",
+    "initial": "n",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "nu",
+    "initial": "n",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "nuo",
+    "initial": "n",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "nuan",
+    "initial": "n",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "nv",
+    "initial": "n",
+    "final": "v",
+    "rare": false
+  },
+  {
+    "syllable": "nve",
+    "initial": "n",
+    "final": "ve",
+    "rare": false
+  },
+  {
+    "syllable": "la",
+    "initial": "l",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "lo",
+    "initial": "l",
+    "final": "o",
+    "rare": true
+  },
+  {
+    "syllable": "le",
+    "initial": "l",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "lai",
+    "initial": "l",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "lei",
+    "initial": "l",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "lao",
+    "initial": "l",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "lou",
+    "initial": "l",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "lan",
+    "initial": "l",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "lang",
+    "initial": "l",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "leng",
+    "initial": "l",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "long",
+    "initial": "l",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "li",
+    "initial": "l",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "lia",
+    "initial": "l",
+    "final": "ia",
+    "rare": false
+  },
+  {
+    "syllable": "lie",
+    "initial": "l",
+    "final": "ie",
+    "rare": false
+  },
+  {
+    "syllable": "liao",
+    "initial": "l",
+    "final": "iao",
+    "rare": false
+  },
+  {
+    "syllable": "liu",
+    "initial": "l",
+    "final": "iu",
+    "rare": false
+  },
+  {
+    "syllable": "lian",
+    "initial": "l",
+    "final": "ian",
+    "rare": false
+  },
+  {
+    "syllable": "lin",
+    "initial": "l",
+    "final": "in",
+    "rare": false
+  },
+  {
+    "syllable": "liang",
+    "initial": "l",
+    "final": "iang",
+    "rare": false
+  },
+  {
+    "syllable": "ling",
+    "initial": "l",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "lu",
+    "initial": "l",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "luo",
+    "initial": "l",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "luan",
+    "initial": "l",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "lun",
+    "initial": "l",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "lv",
+    "initial": "l",
+    "final": "v",
+    "rare": false
+  },
+  {
+    "syllable": "lve",
+    "initial": "l",
+    "final": "ve",
+    "rare": false
+  },
+  {
+    "syllable": "ga",
+    "initial": "g",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "ge",
+    "initial": "g",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "gai",
+    "initial": "g",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "gei",
+    "initial": "g",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "gao",
+    "initial": "g",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "gou",
+    "initial": "g",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "gan",
+    "initial": "g",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "gen",
+    "initial": "g",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "gang",
+    "initial": "g",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "geng",
+    "initial": "g",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "gong",
+    "initial": "g",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "gu",
+    "initial": "g",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "gua",
+    "initial": "g",
+    "final": "ua",
+    "rare": false
+  },
+  {
+    "syllable": "guo",
+    "initial": "g",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "guai",
+    "initial": "g",
+    "final": "uai",
+    "rare": false
+  },
+  {
+    "syllable": "gui",
+    "initial": "g",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "guan",
+    "initial": "g",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "gun",
+    "initial": "g",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "guang",
+    "initial": "g",
+    "final": "uang",
+    "rare": false
+  },
+  {
+    "syllable": "ka",
+    "initial": "k",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "ke",
+    "initial": "k",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "kai",
+    "initial": "k",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "kei",
+    "initial": "k",
+    "final": "ei",
+    "rare": true
+  },
+  {
+    "syllable": "kao",
+    "initial": "k",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "kou",
+    "initial": "k",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "kan",
+    "initial": "k",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "ken",
+    "initial": "k",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "kang",
+    "initial": "k",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "keng",
+    "initial": "k",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "kong",
+    "initial": "k",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "ku",
+    "initial": "k",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "kua",
+    "initial": "k",
+    "final": "ua",
+    "rare": false
+  },
+  {
+    "syllable": "kuo",
+    "initial": "k",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "kuai",
+    "initial": "k",
+    "final": "uai",
+    "rare": false
+  },
+  {
+    "syllable": "kui",
+    "initial": "k",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "kuan",
+    "initial": "k",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "kun",
+    "initial": "k",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "kuang",
+    "initial": "k",
+    "final": "uang",
+    "rare": false
+  },
+  {
+    "syllable": "ha",
+    "initial": "h",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "he",
+    "initial": "h",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "hai",
+    "initial": "h",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "hei",
+    "initial": "h",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "hao",
+    "initial": "h",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "hou",
+    "initial": "h",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "han",
+    "initial": "h",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "hen",
+    "initial": "h",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "hang",
+    "initial": "h",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "heng",
+    "initial": "h",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "hong",
+    "initial": "h",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "hu",
+    "initial": "h",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "hua",
+    "initial": "h",
+    "final": "ua",
+    "rare": false
+  },
+  {
+    "syllable": "huo",
+    "initial": "h",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "huai",
+    "initial": "h",
+    "final": "uai",
+    "rare": false
+  },
+  {
+    "syllable": "hui",
+    "initial": "h",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "huan",
+    "initial": "h",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "hun",
+    "initial": "h",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "huang",
+    "initial": "h",
+    "final": "uang",
+    "rare": false
+  },
+  {
+    "syllable": "ji",
+    "initial": "j",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "jia",
+    "initial": "j",
+    "final": "ia",
+    "rare": false
+  },
+  {
+    "syllable": "jie",
+    "initial": "j",
+    "final": "ie",
+    "rare": false
+  },
+  {
+    "syllable": "jiao",
+    "initial": "j",
+    "final": "iao",
+    "rare": false
+  },
+  {
+    "syllable": "jiu",
+    "initial": "j",
+    "final": "iu",
+    "rare": false
+  },
+  {
+    "syllable": "jian",
+    "initial": "j",
+    "final": "ian",
+    "rare": false
+  },
+  {
+    "syllable": "jin",
+    "initial": "j",
+    "final": "in",
+    "rare": false
+  },
+  {
+    "syllable": "jiang",
+    "initial": "j",
+    "final": "iang",
+    "rare": false
+  },
+  {
+    "syllable": "jing",
+    "initial": "j",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "jiong",
+    "initial": "j",
+    "final": "iong",
+    "rare": false
+  },
+  {
+    "syllable": "ju",
+    "initial": "j",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "jue",
+    "initial": "j",
+    "final": "ue",
+    "rare": false
+  },
+  {
+    "syllable": "juan",
+    "initial": "j",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "jun",
+    "initial": "j",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "qi",
+    "initial": "q",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "qia",
+    "initial": "q",
+    "final": "ia",
+    "rare": false
+  },
+  {
+    "syllable": "qie",
+    "initial": "q",
+    "final": "ie",
+    "rare": false
+  },
+  {
+    "syllable": "qiao",
+    "initial": "q",
+    "final": "iao",
+    "rare": false
+  },
+  {
+    "syllable": "qiu",
+    "initial": "q",
+    "final": "iu",
+    "rare": false
+  },
+  {
+    "syllable": "qian",
+    "initial": "q",
+    "final": "ian",
+    "rare": false
+  },
+  {
+    "syllable": "qin",
+    "initial": "q",
+    "final": "in",
+    "rare": false
+  },
+  {
+    "syllable": "qiang",
+    "initial": "q",
+    "final": "iang",
+    "rare": false
+  },
+  {
+    "syllable": "qing",
+    "initial": "q",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "qiong",
+    "initial": "q",
+    "final": "iong",
+    "rare": false
+  },
+  {
+    "syllable": "qu",
+    "initial": "q",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "que",
+    "initial": "q",
+    "final": "ue",
+    "rare": false
+  },
+  {
+    "syllable": "quan",
+    "initial": "q",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "qun",
+    "initial": "q",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "xi",
+    "initial": "x",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "xia",
+    "initial": "x",
+    "final": "ia",
+    "rare": false
+  },
+  {
+    "syllable": "xie",
+    "initial": "x",
+    "final": "ie",
+    "rare": false
+  },
+  {
+    "syllable": "xiao",
+    "initial": "x",
+    "final": "iao",
+    "rare": false
+  },
+  {
+    "syllable": "xiu",
+    "initial": "x",
+    "final": "iu",
+    "rare": false
+  },
+  {
+    "syllable": "xian",
+    "initial": "x",
+    "final": "ian",
+    "rare": false
+  },
+  {
+    "syllable": "xin",
+    "initial": "x",
+    "final": "in",
+    "rare": false
+  },
+  {
+    "syllable": "xiang",
+    "initial": "x",
+    "final": "iang",
+    "rare": false
+  },
+  {
+    "syllable": "xing",
+    "initial": "x",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "xiong",
+    "initial": "x",
+    "final": "iong",
+    "rare": false
+  },
+  {
+    "syllable": "xu",
+    "initial": "x",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "xue",
+    "initial": "x",
+    "final": "ue",
+    "rare": false
+  },
+  {
+    "syllable": "xuan",
+    "initial": "x",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "xun",
+    "initial": "x",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "zha",
+    "initial": "zh",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "zhe",
+    "initial": "zh",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "zhi",
+    "initial": "zh",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "zhai",
+    "initial": "zh",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "zhei",
+    "initial": "zh",
+    "final": "ei",
+    "rare": true
+  },
+  {
+    "syllable": "zhao",
+    "initial": "zh",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "zhou",
+    "initial": "zh",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "zhan",
+    "initial": "zh",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "zhen",
+    "initial": "zh",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "zhang",
+    "initial": "zh",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "zheng",
+    "initial": "zh",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "zhong",
+    "initial": "zh",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "zhu",
+    "initial": "zh",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "zhua",
+    "initial": "zh",
+    "final": "ua",
+    "rare": false
+  },
+  {
+    "syllable": "zhuo",
+    "initial": "zh",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "zhuai",
+    "initial": "zh",
+    "final": "uai",
+    "rare": false
+  },
+  {
+    "syllable": "zhui",
+    "initial": "zh",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "zhuan",
+    "initial": "zh",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "zhun",
+    "initial": "zh",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "zhuang",
+    "initial": "zh",
+    "final": "uang",
+    "rare": false
+  },
+  {
+    "syllable": "cha",
+    "initial": "ch",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "che",
+    "initial": "ch",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "chi",
+    "initial": "ch",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "chai",
+    "initial": "ch",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "chao",
+    "initial": "ch",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "chou",
+    "initial": "ch",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "chan",
+    "initial": "ch",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "chen",
+    "initial": "ch",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "chang",
+    "initial": "ch",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "cheng",
+    "initial": "ch",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "chong",
+    "initial": "ch",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "chu",
+    "initial": "ch",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "chua",
+    "initial": "ch",
+    "final": "ua",
+    "rare": false
+  },
+  {
+    "syllable": "chuo",
+    "initial": "ch",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "chuai",
+    "initial": "ch",
+    "final": "uai",
+    "rare": false
+  },
+  {
+    "syllable": "chui",
+    "initial": "ch",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "chuan",
+    "initial": "ch",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "chun",
+    "initial": "ch",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "chuang",
+    "initial": "ch",
+    "final": "uang",
+    "rare": false
+  },
+  {
+    "syllable": "sha",
+    "initial": "sh",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "she",
+    "initial": "sh",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "shi",
+    "initial": "sh",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "shai",
+    "initial": "sh",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "shei",
+    "initial": "sh",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "shao",
+    "initial": "sh",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "shou",
+    "initial": "sh",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "shan",
+    "initial": "sh",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "shen",
+    "initial": "sh",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "shang",
+    "initial": "sh",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "sheng",
+    "initial": "sh",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "shu",
+    "initial": "sh",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "shua",
+    "initial": "sh",
+    "final": "ua",
+    "rare": false
+  },
+  {
+    "syllable": "shuo",
+    "initial": "sh",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "shuai",
+    "initial": "sh",
+    "final": "uai",
+    "rare": false
+  },
+  {
+    "syllable": "shui",
+    "initial": "sh",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "shuan",
+    "initial": "sh",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "shun",
+    "initial": "sh",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "shuang",
+    "initial": "sh",
+    "final": "uang",
+    "rare": false
+  },
+  {
+    "syllable": "re",
+    "initial": "r",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "ri",
+    "initial": "r",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "rao",
+    "initial": "r",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "rou",
+    "initial": "r",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "ran",
+    "initial": "r",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "ren",
+    "initial": "r",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "rang",
+    "initial": "r",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "reng",
+    "initial": "r",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "rong",
+    "initial": "r",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "ru",
+    "initial": "r",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "rua",
+    "initial": "r",
+    "final": "ua",
+    "rare": true
+  },
+  {
+    "syllable": "ruo",
+    "initial": "r",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "rui",
+    "initial": "r",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "ruan",
+    "initial": "r",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "run",
+    "initial": "r",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "za",
+    "initial": "z",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "ze",
+    "initial": "z",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "zi",
+    "initial": "z",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "zai",
+    "initial": "z",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "zei",
+    "initial": "z",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "zao",
+    "initial": "z",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "zou",
+    "initial": "z",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "zan",
+    "initial": "z",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "zen",
+    "initial": "z",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "zang",
+    "initial": "z",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "zeng",
+    "initial": "z",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "zong",
+    "initial": "z",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "zu",
+    "initial": "z",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "zuo",
+    "initial": "z",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "zui",
+    "initial": "z",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "zuan",
+    "initial": "z",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "zun",
+    "initial": "z",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "ca",
+    "initial": "c",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "ce",
+    "initial": "c",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "ci",
+    "initial": "c",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "cai",
+    "initial": "c",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "cao",
+    "initial": "c",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "cou",
+    "initial": "c",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "can",
+    "initial": "c",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "cen",
+    "initial": "c",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "cang",
+    "initial": "c",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "ceng",
+    "initial": "c",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "cong",
+    "initial": "c",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "cu",
+    "initial": "c",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "cuo",
+    "initial": "c",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "cui",
+    "initial": "c",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "cuan",
+    "initial": "c",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "cun",
+    "initial": "c",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "sa",
+    "initial": "s",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "se",
+    "initial": "s",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "si",
+    "initial": "s",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "sai",
+    "initial": "s",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "sao",
+    "initial": "s",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "sou",
+    "initial": "s",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "san",
+    "initial": "s",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "sen",
+    "initial": "s",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "sang",
+    "initial": "s",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "seng",
+    "initial": "s",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "song",
+    "initial": "s",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "su",
+    "initial": "s",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "suo",
+    "initial": "s",
+    "final": "uo",
+    "rare": false
+  },
+  {
+    "syllable": "sui",
+    "initial": "s",
+    "final": "ui",
+    "rare": false
+  },
+  {
+    "syllable": "suan",
+    "initial": "s",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "sun",
+    "initial": "s",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "ya",
+    "initial": "y",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "yo",
+    "initial": "y",
+    "final": "o",
+    "rare": true
+  },
+  {
+    "syllable": "ye",
+    "initial": "y",
+    "final": "e",
+    "rare": false
+  },
+  {
+    "syllable": "yao",
+    "initial": "y",
+    "final": "ao",
+    "rare": false
+  },
+  {
+    "syllable": "you",
+    "initial": "y",
+    "final": "ou",
+    "rare": false
+  },
+  {
+    "syllable": "yan",
+    "initial": "y",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "yin",
+    "initial": "y",
+    "final": "in",
+    "rare": false
+  },
+  {
+    "syllable": "yang",
+    "initial": "y",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "ying",
+    "initial": "y",
+    "final": "ing",
+    "rare": false
+  },
+  {
+    "syllable": "yong",
+    "initial": "y",
+    "final": "ong",
+    "rare": false
+  },
+  {
+    "syllable": "yi",
+    "initial": "y",
+    "final": "i",
+    "rare": false
+  },
+  {
+    "syllable": "yu",
+    "initial": "y",
+    "final": "u",
+    "rare": false
+  },
+  {
+    "syllable": "yue",
+    "initial": "y",
+    "final": "ue",
+    "rare": false
+  },
+  {
+    "syllable": "yuan",
+    "initial": "y",
+    "final": "uan",
+    "rare": false
+  },
+  {
+    "syllable": "yun",
+    "initial": "y",
+    "final": "un",
+    "rare": false
+  },
+  {
+    "syllable": "wa",
+    "initial": "w",
+    "final": "a",
+    "rare": false
+  },
+  {
+    "syllable": "wo",
+    "initial": "w",
+    "final": "o",
+    "rare": false
+  },
+  {
+    "syllable": "wai",
+    "initial": "w",
+    "final": "ai",
+    "rare": false
+  },
+  {
+    "syllable": "wei",
+    "initial": "w",
+    "final": "ei",
+    "rare": false
+  },
+  {
+    "syllable": "wan",
+    "initial": "w",
+    "final": "an",
+    "rare": false
+  },
+  {
+    "syllable": "wen",
+    "initial": "w",
+    "final": "en",
+    "rare": false
+  },
+  {
+    "syllable": "wang",
+    "initial": "w",
+    "final": "ang",
+    "rare": false
+  },
+  {
+    "syllable": "weng",
+    "initial": "w",
+    "final": "eng",
+    "rare": false
+  },
+  {
+    "syllable": "wu",
+    "initial": "w",
+    "final": "u",
+    "rare": false
+  }
+]

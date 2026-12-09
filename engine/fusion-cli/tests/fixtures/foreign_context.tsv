@@ -1,0 +1,11 @@
+set	id	scheme	keys	expected	language	check	lane	fuzzy	aux	context	force	feedback_dict	source	snapshot
+zh_after_ja	ci-next	*	ci	次	zh	top1	ranked		0	これは			T62	[]
+zh_after_ja	ci-this	*	ci	此	zh	top3	ranked		0	東京に			T42	[]
+zh_after_ja	ni	*	ni	你	zh	top3	ranked		0	ありがとう			T09	[]
+zh_after_ja	world	quanpin	nihaoshijie	你好世界	zh	at2	ranked		0	これは			T42	[]
+zh_after_en	you-first	quanpin	you	有	zh	at2	ranked		0	I think			T09	[]
+zh_after_en	you-second	quanpin	you	又	zh	top3	ranked		0	OK			T09	[]
+zh_after_en	you-second	xiaohe	yz	又	zh	top3	ranked		0	OK			T09	[]
+zh_after_en	you-second	weiruan	yb	又	zh	top3	ranked		0	OK			T09	[]
+ja_after_ja	ku	*	ku	く	ja	top1	ranked		0	これは			T33	[]
+ja_after_ja	nihongo	*	nihongo	日本語	ja	top1	ranked		0	東京に			T33	[]
