@@ -442,6 +442,15 @@ DEALINGS IN THE SOFTWARE.
 - [上游许可与声明](https://www.unicode.org/license.txt)
 - 102,998 字，生成项目自定义部首辅助码，处理撇号表示的部首字形。与需求 4、5 共用压缩包。
 
+### Wikidata 公众人物姓名与读音
+
+- 来源 ID 与版本 · `wikidata-famous-people` · 2026-12-09
+- 许可证 · CC0-1.0
+- 词典 · en_words, ja_lexicon, ja_mixed, zh_bigram, zh_lexicon
+- [来源](https://query-next.wikidata.org/sparql)
+- [上游许可与声明](https://www.wikidata.org/wiki/Wikidata:Licensing)
+- 使用 Wikidata 结构化标签、别名、P1814、P734、P735、P1559、P2125 和站点链接计数。缺少整名读音时，可用 Wikidata 与 SudachiDict 的姓、名读音拼接，再用人物的英文名或罗马字转写核对。回归集和留出集用于评测。原始分段响应位于 raw/wikidata-t66b 和 raw/wikidata-t66c。
+
 ### World Loanword Database 日语子集
 
 - 来源 ID 与版本 · `wold-japanese` · WOLD 2009，CLDF v4.0

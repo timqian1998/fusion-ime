@@ -120,6 +120,7 @@ pub(crate) struct Lookup {
     pub chinese: ChineseEvidence,
     pub japanese: JapaneseEvidence,
     pub english_frequency: Option<u32>,
+    pub english_name_only: bool,
     pub pinyin: PinyinEvidence,
     pub long_word: Option<Candidate>,
     pub chinese_exact_text: HashSet<String>,
@@ -373,7 +374,7 @@ pub(crate) fn query<'d>(
             || settings.languages.english && !borrowed_originals.is_empty();
     }
     if settings.languages.english {
-        (lanes.en, lookup.english_frequency) = english(
+        (lanes.en, lookup.english_frequency, lookup.english_name_only) = english(
             keys,
             dicts.get(Kind::English),
             limit,
@@ -394,6 +395,7 @@ pub(crate) fn query<'d>(
             })
         {
             lookup.english_frequency = None;
+            lookup.english_name_only = false;
             lanes
                 .en
                 .retain(|entry| entry.source != CandidateSource::Dictionary);
@@ -463,12 +465,12 @@ fn english(
     limit: usize,
     config: &crate::ranking::RankingConfig,
     japanese_proper_name: bool,
-) -> (Vec<Candidate>, Option<u32>) {
+) -> (Vec<Candidate>, Option<u32>, bool) {
     if !keys
         .bytes()
         .all(|byte| byte.is_ascii_alphabetic() || byte == b'\'')
     {
-        return (Vec::new(), None);
+        return (Vec::new(), None, false);
     }
     let lowercase = keys.to_ascii_lowercase();
     let exact = lexicon.filter(|_| keys.len() > 1).and_then(|dict| {
@@ -542,6 +544,26 @@ fn english(
             keys.len(),
         ));
     }
+    let mut names: Vec<_> = lexicon
+        .filter(|_| keys.len() > 1)
+        .and_then(|dict| dict.en_names(&lowercase).ok())
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .collect();
+    names.sort_unstable_by_key(|hit| (std::cmp::Reverse(hit.frequency), hit.word));
+    let name_frequency = names.first().map(|_| 1);
+    results.extend(names.into_iter().take(limit).map(|name| {
+        candidate(
+            name.word,
+            Language::English,
+            &lowercase,
+            CandidateSource::Dictionary,
+            // Keep an ordinary exact English word ahead of a homographic name.
+            name.frequency.min(1000) as f32 / 1024.0,
+            keys.len(),
+        )
+    }));
     results.extend(
         hits.into_iter()
             .filter(|hit| hit.word != lowercase)
@@ -557,7 +579,7 @@ fn english(
                 )
             }),
     );
-    if exact.is_none() && keys == lowercase {
+    if exact.is_none() && name_frequency.is_none() && keys == lowercase {
         results.push(candidate(
             keys,
             Language::English,
@@ -567,7 +589,12 @@ fn english(
             keys.len(),
         ));
     }
-    (results, exact.map(|word| word.frequency))
+    let name_only = exact.is_none() && name_frequency.is_some();
+    (
+        results,
+        exact.map(|word| word.frequency).or(name_frequency),
+        name_only,
+    )
 }
 
 fn deduplicate(candidates: &mut Vec<Candidate>, limit: usize) {

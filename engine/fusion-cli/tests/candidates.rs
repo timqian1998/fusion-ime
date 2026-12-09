@@ -39,6 +39,68 @@ fn fixture_engine(settings: Settings) -> Engine<'static> {
 }
 
 #[test]
+#[ignore = "requires the Wikidata supplements under FUSION_IME_HOME/dict"]
+fn famous_people_appear_on_the_first_page() {
+    let home = std::env::var_os("FUSION_IME_HOME").expect("load scripts/env first");
+    let pack = DictionaryPack::load(&std::path::PathBuf::from(home).join("dict")).unwrap();
+    let mut engine = Engine::new(settings_for_scheme("quanpin"));
+    engine.attach_dictionaries(pack.views());
+    let page = |keys| {
+        engine
+            .candidate_page_with_prefix(keys, "", RankingOptions::default(), "", 0)
+            .candidates
+    };
+    for (keys, name) in [
+        ("wangyibo", "王一博"),
+        ("caixukun", "蔡徐坤"),
+        ("yangmi", "杨幂"),
+        ("gongjun", "龚俊"),
+        ("liudehua", "刘德华"),
+        ("tailesiweifute", "泰勒·斯威夫特"),
+        ("liming", "黎明"),
+        ("wangyi", "网易"),
+        ("weiji", "危机"),
+        ("dashu", "大叔"),
+        ("jiayi", "加以"),
+        ("yuju", "语句"),
+    ] {
+        assert_eq!(page(keys)[0].text, name, "{keys}");
+    }
+    for (keys, name) in [
+        ("libai", "李白"),
+        ("sushi", "苏轼"),
+        ("kimuratakuya", "木村拓哉"),
+        ("murakamiharuki", "村上春樹"),
+        ("miyazakihayao", "宮崎駿"),
+        ("ootanishouhei", "大谷翔平"),
+        ("kitanotakeshi", "北野武"),
+        ("kawabatayasunari", "川端康成"),
+        ("natsumesouseki", "夏目漱石"),
+        ("einstein", "Einstein"),
+        ("taylorswift", "Taylor Swift"),
+    ] {
+        assert!(
+            page(keys).iter().any(|entry| entry.text == name),
+            "{keys}: {name}"
+        );
+    }
+    assert_eq!(page("libai")[0].text, "礼拜");
+    let sushi = page("sushi");
+    let position = |text| sushi.iter().position(|entry| entry.text == text).unwrap();
+    assert!(position("素食") < position("苏轼"));
+    let jinyong = page("jinyong");
+    let position = |text| jinyong.iter().position(|entry| entry.text == text).unwrap();
+    assert!(position("金庸") < position("金勇"));
+    let next = engine.candidate_page_with_prefix("sushi", "", RankingOptions::default(), "", 1);
+    let second = page_range(&next.candidates, 1, engine.settings().ranking.page_size);
+    assert!(
+        next.candidates[second]
+            .iter()
+            .all(|entry| entry.text != "苏轼")
+    );
+}
+
+#[test]
 #[ignore = "requires the modern Chinese word supplement under FUSION_IME_HOME/dict"]
 fn modern_chinese_words_rank_ahead_of_weak_compositions() {
     let home = std::env::var_os("FUSION_IME_HOME").expect("load scripts/env first");

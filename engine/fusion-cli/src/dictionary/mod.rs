@@ -130,15 +130,13 @@ fn build(home: &Path) -> Result<(), String> {
     staged.write(compile::kanji(&kanji)?)?;
     staged.write(mixed::compile(&japanese, &kanji, rare.as_ref())?)?;
 
-    for (name, compile_one) in [
-        (
-            "en_words.tsv",
-            compile::english as fn(&Input) -> Result<tables::Compiled, String>,
-        ),
-        ("radical_aux.tsv", compile::auxiliary),
-    ] {
-        staged.write(compile_one(&Input::required(&input, name)?)?)?;
-    }
+    let english = Input::required(&input, "en_words.tsv")?;
+    let names = Input::optional(&input, "en_famous_people.tsv")?;
+    staged.write(compile::english(&english, names.as_ref())?)?;
+    staged.write(compile::auxiliary(&Input::required(
+        &input,
+        "radical_aux.tsv",
+    )?)?)?;
     for (name, kind) in [
         ("en_bigram.tsv", Kind::EnglishBigram),
         ("ja_bigram.tsv", Kind::JapaneseBigram),
@@ -196,7 +194,7 @@ pub(super) fn fixtures() -> Result<Vec<Vec<u8>>, String> {
             Some(&input!("loanwords_unidic")),
             Some(&input!("loanwords")),
         )?,
-        compile::english(&input!("en_words"))?,
+        compile::english(&input!("en_words"), None)?,
         compile::auxiliary(&input!("radical_aux"))?,
         mixed::compile(&japanese, &kanji, Some(&input!("ja_kanji_mandarin_rare")))?,
         compile::bigrams(&input!("en_bigram"), Kind::EnglishBigram)?,

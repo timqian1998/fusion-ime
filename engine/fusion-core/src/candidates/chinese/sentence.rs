@@ -253,6 +253,8 @@ mod tests {
             id: 1,
             word: "及时",
             frequency: 0.001,
+            is_person_name: false,
+            whole_input_only: false,
         };
         let (count, direct, observed) = context.score(&next, Some(4));
         assert_eq!(count, 20);
@@ -317,6 +319,8 @@ mod tests {
                     id,
                     word: "",
                     frequency: 0.01,
+                    is_person_name: false,
+                    whole_input_only: false,
                 },
                 Some(1),
             )

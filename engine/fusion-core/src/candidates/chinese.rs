@@ -317,6 +317,8 @@ struct Path<'a> {
     last_isolated: bool,
     weakest_bigram: Option<u32>,
     word_frequency: f32,
+    is_person_name: bool,
+    whole_input_only: bool,
     rarest_single: f32,
     strongest_bigram: u32,
 }
@@ -367,6 +369,8 @@ impl<'a> Opening<'a> {
             last_isolated: self.reading.len() == 2,
             weakest_bigram: None,
             word_frequency: self.frequency,
+            is_person_name: false,
+            whole_input_only: false,
             rarest_single: f32::INFINITY,
             strongest_bigram: 0,
         }
@@ -489,6 +493,8 @@ impl<'a> Path<'a> {
                     .map_or(bigram_count, |weakest| weakest.min(bigram_count))
             }),
             word_frequency: word.entry.frequency,
+            is_person_name: word.entry.is_person_name,
+            whole_input_only: word.entry.whole_input_only,
             rarest_single: if word.reading.len() == 2 {
                 self.rarest_single.min(word.entry.frequency)
             } else {
@@ -554,7 +560,30 @@ impl<'a> Path<'a> {
         self.phonetics.quality == 0
             && self.phonetics.fuzzy_count == 0
             && !self.auxiliary
+            && !self.whole_input_only
             && (self.words == 1 || self.supported_composition(config))
+    }
+
+    fn exact_person_name(&self, end: usize) -> bool {
+        self.end == end
+            && self.words == 1
+            && self.is_person_name
+            && self.phonetics.quality == 0
+            && self.phonetics.fuzzy_count == 0
+            && !self.auxiliary
+    }
+
+    fn candidate(&self) -> Candidate {
+        let mut entry = candidate(
+            &self.text,
+            Language::Chinese,
+            &self.spelling().collect::<Vec<_>>().join(" "),
+            CandidateSource::Dictionary,
+            self.score,
+            self.end,
+        );
+        entry.annotation = self.phonetics.fuzzy_groups.annotation();
+        entry
     }
 
     fn rank(&self, other: &Self, end: usize) -> Ordering {
@@ -688,15 +717,26 @@ pub(super) fn query<'d>(
                     path.syllables() == 1 && path.phonetics.fuzzy_count == 0 && !path.auxiliary
                 })
             } else if lattice.keys() != "made"
-                && first.is_some_and(|path| {
-                    !path.auxiliary && path.words > 1 && !path.supported_composition(config)
-                })
+                && let Some(first) = first.filter(|path| !path.auxiliary && path.words > 1)
             {
-                full.iter().position(|path| {
+                let exact_word = |path: &Path<'_>| {
                     path.words == 1
                         && path.phonetics.quality == 0
                         && path.phonetics.fuzzy_count == 0
                         && !path.auxiliary
+                };
+                full.iter().position(exact_word).filter(|&index| {
+                    let word = &full[index];
+                    // A longer established name can lead a composed guess on
+                    // exact input if no ordinary complete word competes.
+                    !first.supported_composition(config)
+                        || word.is_person_name
+                            && !word.whole_input_only
+                            && word.syllables() >= 3
+                            && !full
+                                .iter()
+                                .filter(|path| exact_word(path))
+                                .any(|path| !path.is_person_name)
                 })
             } else {
                 None
@@ -704,8 +744,27 @@ pub(super) fn query<'d>(
             if let Some(position) = promote {
                 full[..=position].rotate_right(1);
             }
+            // Names late in the lane may sit behind many opening characters.
+            // Keep the best few available to the page merger even on a short query.
+            if config.page_size > 1 {
+                for path in full.iter().filter(|path| path.exact_person_name(end)) {
+                    if evidence.person_name_reserves.len() == 3 {
+                        break;
+                    }
+                    if !evidence
+                        .person_name_reserves
+                        .iter()
+                        .any(|entry| entry.text == path.text.as_ref())
+                    {
+                        evidence.person_name_reserves.push(path.candidate());
+                    }
+                }
+            }
         }
         let mut composed = Vec::<&str>::new();
+        let ordinary = full
+            .iter()
+            .find(|path| path.phonetics.quality == quality && !path.whole_input_only);
         let mut full = full
             .iter()
             .filter(|path| path.phonetics.quality == quality)
@@ -738,15 +797,24 @@ pub(super) fn query<'d>(
                 best.phonetics.fuzzy_count != 0,
             );
             if !has_full {
-                evidence.protectable_reading = best.protectable_reading(config);
-                evidence.partial_completion = quality == 2 && best.syllables() == 1;
-                if quality == 0 && !best.auxiliary && best.words == 1 {
-                    evidence.observe_word(best.word_frequency, best.phonetics.fuzzy_count != 0);
-                } else if best.words > 1 && !best.auxiliary {
-                    evidence.observe_composition(
-                        best.supported_composition(config),
-                        best.isolated_singles == best.syllables(),
-                    );
+                // An added person may lead the Chinese lane, while ordinary Chinese
+                // matches provide the evidence for choosing between languages.
+                let best = if best.whole_input_only {
+                    ordinary
+                } else {
+                    Some(best)
+                };
+                if let Some(best) = best {
+                    evidence.protectable_reading = best.protectable_reading(config);
+                    evidence.partial_completion = quality == 2 && best.syllables() == 1;
+                    if quality == 0 && !best.auxiliary && best.words == 1 {
+                        evidence.observe_word(best.word_frequency, best.phonetics.fuzzy_count != 0);
+                    } else if best.words > 1 && !best.auxiliary {
+                        evidence.observe_composition(
+                            best.supported_composition(config),
+                            best.isolated_singles == best.syllables(),
+                        );
+                    }
                 }
             }
         }
@@ -852,19 +920,24 @@ pub(super) fn query<'d>(
             };
             let covers_input = path.end == end;
             if covers_input
+                && !path.whole_input_only
                 && path.phonetics.quality == 0
                 && path.phonetics.fuzzy_count == 0
                 && path
                     .weakest_bigram
                     .is_none_or(|count| count >= settings.ranking.chinese_composition_min_bigram)
                 && let Some(exact) = exact_text.as_deref_mut()
+                && exact.insert(path.text.to_string())
             {
-                exact.insert(path.text.to_string());
+                evidence.exact_person_matches += usize::from(path.exact_person_name(end));
             }
             if deferred_prefix.is_some() && !covers_input {
                 continue;
             }
             if seen.insert(path.text.clone()) {
+                if ordered.is_empty() {
+                    evidence.first_is_person_name = path.exact_person_name(end);
+                }
                 if covers_input && path.words > 1 {
                     evidence
                         .compositions
@@ -877,15 +950,7 @@ pub(super) fn query<'d>(
                 {
                     evidence.weak_compositions.insert(path.text.to_string());
                 }
-                let mut entry = candidate(
-                    &path.text,
-                    Language::Chinese,
-                    &path.spelling().collect::<Vec<_>>().join(" "),
-                    CandidateSource::Dictionary,
-                    path.score,
-                    path.end,
-                );
-                entry.annotation = path.phonetics.fuzzy_groups.annotation();
+                let entry = path.candidate();
                 // Keep room for a completion when all displayed exact hits are
                 // opening words and a weaker parse can consume the remaining keys.
                 if !all_direct
@@ -988,6 +1053,8 @@ fn decode<'d>(
         last_isolated: false,
         weakest_bigram: None,
         word_frequency: 0.0,
+        is_person_name: false,
+        whole_input_only: false,
         rarest_single: f32::INFINITY,
         strongest_bigram: 0,
     });
@@ -1113,7 +1180,12 @@ fn decode<'d>(
         if matches_count == 0 && phrases.is_empty() {
             continue;
         }
-        if start == 0 && sentence_alternatives && matches.iter().any(|word| word.end == end) {
+        if start == 0
+            && sentence_alternatives
+            && matches
+                .iter()
+                .any(|word| word.end == end && !word.entry.whole_input_only)
+        {
             // Exact dictionary words retain their existing competition and ordering.
             sentence = None;
             sentence_alternatives = false;
@@ -1171,7 +1243,9 @@ fn decode<'d>(
         let matches = || {
             matches.iter().filter(|word| {
                 // 鱻 is available by its exact single-character reading in the paged list.
-                all_direct || !graph.simplified || word.entry.word != "鱻"
+                let complete = start == 0 && word.end == end;
+                (!word.entry.whole_input_only || complete)
+                    && (all_direct || !graph.simplified || word.entry.word != "鱻")
             })
         };
         for word in matches() {
@@ -1184,6 +1258,7 @@ fn decode<'d>(
             }
             if start == 0
                 && word.end == end
+                && !word.entry.whole_input_only
                 && let Some(bigram) = bigram
             {
                 let mut chars = word.entry.word.chars();
@@ -1382,6 +1457,7 @@ fn decode<'d>(
     );
     let compatible_first_page = !has_rare_form;
     if !direct.is_empty() {
+        cap_added_names(&mut direct);
         // Reserve the tail up front so a broad initials match does not grow twice.
         full.reserve(direct.len() + nonstandard_direct.len());
         full.extend(direct);
@@ -1394,6 +1470,39 @@ fn decode<'d>(
         prefixes,
         compatible_first_page,
         sentence_alternatives,
+    }
+}
+
+fn cap_added_names(direct: &mut [Path<'_>]) {
+    let mut base = f32::NEG_INFINITY;
+    let mut base_name = f32::NEG_INFINITY;
+    let mut added = f32::NEG_INFINITY;
+    for path in direct.iter().filter(|path| path.phonetics.quality == 0) {
+        if path.whole_input_only {
+            added = added.max(path.score);
+        } else {
+            base = base.max(path.score);
+            if path.is_person_name {
+                base_name = base_name.max(path.score);
+            }
+        }
+    }
+    if base.is_finite() && added.is_finite() {
+        // Use the actual decoder score (including bigrams and alternate cuts).
+        // Keep the strongest base name ahead of additions on the same keys.
+        let reference = if base_name.is_finite() {
+            base_name
+        } else {
+            base
+        };
+        let ceiling = reference + 0.8_f32.ln();
+        let shift = (added - ceiling).max(0.0);
+        for path in direct
+            .iter_mut()
+            .filter(|path| path.whole_input_only && path.phonetics.quality == 0)
+        {
+            path.score -= shift;
+        }
     }
 }
 

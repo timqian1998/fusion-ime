@@ -541,7 +541,7 @@ fn loanwords_use_loose_kana_and_case_preserving_reverse_results() {
 
 #[test]
 fn english_exact_and_prefix_preserve_frequencies() {
-    let english = compile::english(&fixture!("en_words")).unwrap();
+    let english = compile::english(&fixture!("en_words"), None).unwrap();
     let dict = view(&english);
     let word = dict.en_exact("computer").unwrap().next().unwrap().unwrap();
     assert_eq!(word.word, "computer");
@@ -562,9 +562,130 @@ fn english_exact_and_prefix_preserve_frequencies() {
 }
 
 #[test]
+fn famous_english_people_use_exact_keys_and_preserve_display_spelling() {
+    use fusion_core::{Engine, Query, Settings, dictionary::DictionarySet};
+
+    let names = input(
+        "en_famous_people.tsv",
+        "keys\tname\tsitelinks\ntaylorswift\tTaylor Swift\t80\ncomputer\tComputer\t30\n",
+    );
+    let compiled = compile::english(&fixture!("en_words"), Some(&names)).unwrap();
+    let dictionary = view(&compiled);
+    assert_eq!(
+        u16::from_le_bytes(compiled.bytes[8..10].try_into().unwrap()),
+        1
+    );
+    let mut engine = Engine::new(Settings::default());
+    engine.attach_dictionaries(DictionarySet::new([dictionary]).unwrap());
+    let english = |keys| {
+        engine
+            .candidate_lanes(Query {
+                keys,
+                context_before_cursor: "",
+                limit: 9,
+            })
+            .en
+    };
+    assert_eq!(english("taylorswift")[0].text, "Taylor Swift");
+    assert!(
+        english("taylorswif")
+            .iter()
+            .all(|entry| entry.text != "Taylor Swift")
+    );
+    let computer = english("computer");
+    assert_eq!(computer[0].text, "computer");
+    assert!(
+        computer
+            .iter()
+            .skip(1)
+            .any(|entry| entry.text == "Computer")
+    );
+}
+
+#[test]
+fn japanese_person_names_are_available_only_for_a_complete_reading() {
+    use fusion_core::{Engine, Query, Settings, dictionary::DictionarySet};
+
+    let pos = fusion_core::dictionary::format::JAPANESE_PERSON_POS;
+    let lexicon = input(
+        "ja_lexicon.tsv",
+        &format!(
+            "surface\treading\tpos\tconjugation_type\tconjugation_form\tlemma\tcost\n青木茂\tあおきしげる\t{pos}\t*\t*\t青木茂\t-10\n"
+        ),
+    );
+    let compiled =
+        compile::japanese(&compile::JapaneseInput::new(&lexicon, None).unwrap()).unwrap();
+    let mut engine = Engine::new(Settings::default());
+    engine.attach_dictionaries(DictionarySet::new([view(&compiled)]).unwrap());
+    let japanese = |keys| {
+        engine
+            .candidate_lanes(Query {
+                keys,
+                context_before_cursor: "",
+                limit: 9,
+            })
+            .ja
+    };
+    assert!(
+        japanese("aokishigeru")
+            .iter()
+            .any(|word| word.text == "青木茂")
+    );
+    assert!(
+        japanese("aokishige")
+            .iter()
+            .all(|word| word.text != "青木茂")
+    );
+}
+
+#[test]
+fn famous_chinese_people_retain_positive_word_weights() {
+    let [lexicon, _] = compile::chinese(
+        &input(
+            "zh_lexicon.tsv",
+            "word\tpinyin\tfrequency\tsource\n素食\tsu shi\t0.001\tbase\n苏轼\tsu shi\t0.0002\tbase+wikidata-famous-people\n苏识\tsu shi\t0.00001\twikidata-famous-people\n",
+        ),
+        &input("zh_bigram.tsv", "previous\tnext\tcount\n"),
+    )
+    .unwrap();
+    assert_eq!(
+        u16::from_le_bytes(lexicon.bytes[8..10].try_into().unwrap()),
+        1
+    );
+    let dictionary = view(&lexicon);
+    let reading = ["su", "shi"].map(|s| SyllableId::from_spelling(s).unwrap());
+    let words = dictionary
+        .zh_exact(&reading)
+        .unwrap()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    assert!(words.iter().any(|word| word.word == "苏轼"
+        && word.is_person_name
+        && !word.whole_input_only
+        && (word.frequency - 0.0002).abs() < 1e-10));
+    assert!(words.iter().any(|word| word.word == "素食"
+        && !word.is_person_name
+        && (word.frequency - 0.001).abs() < 5e-10));
+    assert!(
+        words
+            .iter()
+            .any(|word| word.word == "苏识" && word.whole_input_only)
+    );
+    assert!(
+        dictionary
+            .zh_initials(&["s", "sh"], false)
+            .unwrap()
+            .all(|word| word.unwrap().word != "苏识")
+    );
+}
+
+#[test]
 fn damaged_header_is_rejected_and_invalid_index_reference_is_an_error() {
-    let english =
-        compile::english(&input("en_words.tsv", "word\tfrequency\ncomputer\t170\n")).unwrap();
+    let english = compile::english(
+        &input("en_words.tsv", "word\tfrequency\ncomputer\t170\n"),
+        None,
+    )
+    .unwrap();
     let bytes = english.bytes;
     let mut wrong_version = bytes.clone();
     wrong_version[8..10].copy_from_slice(&u16::MAX.to_le_bytes());

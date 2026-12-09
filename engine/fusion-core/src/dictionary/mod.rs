@@ -88,6 +88,8 @@ pub struct ZhWord<'a> {
     pub id: WordId,
     pub word: &'a str,
     pub frequency: f32,
+    pub is_person_name: bool,
+    pub whole_input_only: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -137,7 +139,8 @@ pub struct EnWord<'a> {
 #[derive(Clone, Copy)]
 pub struct Dictionary<'a> {
     kind: Kind,
-    version: u16,
+    version: u8,
+    packed_person_names: bool,
     metadata: &'a [u8],
     vocabulary_crc: u32,
     main: Index<'a>,
@@ -157,8 +160,11 @@ impl<'a> Dictionary<'a> {
         let kind = Kind::from_raw(read_u16(bytes, 10)?)?;
         let chinese_word_model =
             kind == Kind::ChineseBigram && version == CHINESE_WORD_MODEL_VERSION;
+        let legacy_person_names = matches!(kind, Kind::Chinese | Kind::English)
+            && version == format::LEGACY_PERSON_NAMES_VERSION;
         if version != kind.version()
             && !chinese_word_model
+            && !legacy_person_names
             && !(kind == Kind::JapaneseMixed && version == 2)
         {
             return Err(Error::UnsupportedVersion(version));
@@ -198,6 +204,8 @@ impl<'a> Dictionary<'a> {
         ] = sections;
         let [main_width, secondary_width, auxiliary_width] = if chinese_word_model {
             [8, 12, 4]
+        } else if legacy_person_names && kind == Kind::English {
+            [0, 8, 0]
         } else {
             kind.widths()
         };
@@ -237,7 +245,14 @@ impl<'a> Dictionary<'a> {
         }
         Ok(Self {
             kind,
-            version,
+            version: version as u8,
+            // The compiler writes compact JSON. Old dictionaries have no marker,
+            // so their ordinary float mantissas never get decoded as flags.
+            packed_person_names: matches!(kind, Kind::Chinese | Kind::English | Kind::Japanese)
+                && version == kind.version()
+                && metadata
+                    .windows(b"\"packed_person_names\":true".len())
+                    .any(|window| window == b"\"packed_person_names\":true"),
             metadata,
             vocabulary_crc,
             main,
@@ -484,8 +499,26 @@ impl<'a> Dictionary<'a> {
     }
 
     fn zh_row(self, row: &[u8]) -> Result<ZhWord<'a>, Error> {
-        let id = read_u32(row, 0)?;
-        let frequency = f32::from_bits(read_u32(row, 4)?);
+        let packed_id = read_u32(row, 0)?;
+        let score = read_u32(row, 4)?;
+        let (id, score, is_person_name, whole_input_only) = if self.packed_person_names {
+            (
+                packed_id,
+                score & !format::CHINESE_PERSON_FLAGS,
+                score & format::CHINESE_PERSON_FLAG != 0,
+                score & format::CHINESE_WHOLE_INPUT_FLAG != 0,
+            )
+        } else if u16::from(self.version) == format::LEGACY_PERSON_NAMES_VERSION {
+            (
+                packed_id & !format::LEGACY_PERSON_FLAG,
+                score & !format::LEGACY_PERSON_FLAG,
+                score & format::LEGACY_PERSON_FLAG != 0,
+                packed_id & format::LEGACY_PERSON_FLAG != 0,
+            )
+        } else {
+            (packed_id, score, false, false)
+        };
+        let frequency = f32::from_bits(score);
         if !frequency.is_finite() || frequency < 0.0 {
             return Err(Error::Malformed("Chinese frequency"));
         }
@@ -493,6 +526,8 @@ impl<'a> Dictionary<'a> {
             id,
             word: self.word_at(id as usize)?,
             frequency,
+            is_person_name,
+            whole_input_only,
         })
     }
 
@@ -553,13 +588,12 @@ impl<'a> Dictionary<'a> {
     }
 
     pub(crate) fn zh_word_model(self) -> Option<ZhWordModel<'a>> {
-        (self.kind == Kind::ChineseBigram && self.version == CHINESE_WORD_MODEL_VERSION).then(
-            || ZhWordModel {
+        (self.kind == Kind::ChineseBigram && u16::from(self.version) == CHINESE_WORD_MODEL_VERSION)
+            .then(|| ZhWordModel {
                 contexts: self.main.keys.fixed_rows(),
                 pairs: self.main.rows.fixed_rows(),
                 unigrams: self.auxiliary.fixed_rows(),
-            },
-        )
+            })
     }
 
     /// Each hit is a surface, its count, and the sum of counts for this predecessor.
@@ -632,11 +666,19 @@ impl<'a> Dictionary<'a> {
         let mut previous_reading = Ok("");
         let mut exact = false;
         let query = self.main.by_text(reading, prefix)?;
+        let person_prefix = format::JAPANESE_PERSON_PREFIX;
+        let names = (!prefix && self.packed_person_names)
+            .then(|| {
+                self.main
+                    .by_text(&format!("{person_prefix}{reading}"), false)
+            })
+            .transpose()?;
         let reading = classify_exact.then_some(reading.as_bytes());
-        Ok(query.map(move |hit| {
+        Ok(query.chain(names.into_iter().flatten()).map(move |hit| {
             let (key, row) = hit?;
             if !std::ptr::eq(key, previous_key) {
                 previous_key = key;
+                let key = key.strip_prefix(&[person_prefix as u8]).unwrap_or(key);
                 previous_reading = text(key);
                 exact = reading == Some(key);
             }
@@ -793,18 +835,57 @@ impl<'a> Dictionary<'a> {
         self.en_search(prefix, true)
     }
 
+    pub(crate) fn en_names(
+        self,
+        keys: &str,
+    ) -> Result<impl Iterator<Item = Result<EnWord<'a>, Error>>, Error> {
+        self.require(Kind::English)?;
+        let separator = format::ENGLISH_PERSON_SEPARATOR;
+        let hits = if self.packed_person_names {
+            self.main
+                .by_text(&format!("{separator}{keys}{separator}"), true)?
+        } else {
+            self.secondary.by_text(keys, false)?
+        };
+        Ok(hits.map(move |hit| {
+            let (key, row) = hit?;
+            if self.packed_person_names {
+                let word = text(key)?
+                    .splitn(3, separator)
+                    .nth(2)
+                    .ok_or(Error::Malformed("English person name"))?;
+                return Ok(EnWord {
+                    word,
+                    frequency: read_u32(row, 0)?,
+                });
+            }
+            Ok(EnWord {
+                word: self.main.pool.text(read_u32(row, 0)?)?,
+                frequency: read_u32(row, 4)?,
+            })
+        }))
+    }
+
     fn en_search(
         self,
         word: &str,
         prefix: bool,
     ) -> Result<impl Iterator<Item = Result<EnWord<'a>, Error>>, Error> {
         self.require(Kind::English)?;
-        Ok(self.main.by_text(word, prefix)?.map(|hit| {
-            let (key, row) = hit?;
-            Ok(EnWord {
-                word: text(key)?,
-                frequency: read_u32(row, 0)?,
-            })
+        Ok(self.main.by_text(word, prefix)?.filter_map(|hit| {
+            let (key, row) = match hit {
+                Ok(hit) => hit,
+                Err(error) => return Some(Err(error)),
+            };
+            if key.first() == Some(&(format::ENGLISH_PERSON_SEPARATOR as u8)) {
+                return None;
+            }
+            Some(text(key).and_then(|word| {
+                Ok(EnWord {
+                    word,
+                    frequency: read_u32(row, 0)?,
+                })
+            }))
         }))
     }
 

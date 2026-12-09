@@ -6,6 +6,16 @@ pub const MAGIC: &[u8; 8] = b"FIMEDICT";
 pub const SECTION_COUNT: usize = 7;
 pub const HEADER_LEN: usize = 24 + SECTION_COUNT * 8;
 pub(super) const CHINESE_WORD_MODEL_VERSION: u16 = 2;
+pub(super) const LEGACY_PERSON_NAMES_VERSION: u16 = 2;
+pub(super) const LEGACY_PERSON_FLAG: u32 = 1 << 31;
+// The two lowest mantissa bits keep the v1 frequency a valid nonnegative f32.
+// IDs and section layouts remain readable by engines unaware of these flags.
+pub const CHINESE_PERSON_FLAG: u32 = 1;
+pub const CHINESE_WHOLE_INPUT_FLAG: u32 = 2;
+pub const CHINESE_PERSON_FLAGS: u32 = CHINESE_PERSON_FLAG | CHINESE_WHOLE_INPUT_FLAG;
+pub const ENGLISH_PERSON_SEPARATOR: char = '\0';
+pub const JAPANESE_PERSON_POS: &str = "名詞,固有名詞,人名,フルネーム+wikidata-famous-people";
+pub const JAPANESE_PERSON_PREFIX: char = '\0';
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u16)]

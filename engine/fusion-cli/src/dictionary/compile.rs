@@ -4,7 +4,14 @@ use std::{
 };
 
 use fusion_core::{
-    dictionary::{Kind, initial_sound},
+    dictionary::{
+        Kind,
+        format::{
+            CHINESE_PERSON_FLAG, CHINESE_PERSON_FLAGS, CHINESE_WHOLE_INPUT_FLAG,
+            ENGLISH_PERSON_SEPARATOR, JAPANESE_PERSON_POS, JAPANESE_PERSON_PREFIX,
+        },
+        initial_sound,
+    },
     pinyin::SyllableId,
     romaji,
 };
@@ -40,10 +47,11 @@ pub(super) fn chinese_with_model(
     let mut unknown = BTreeMap::new();
     let mut skipped = 0;
     let mut aliases = 0;
+    let mut packed_person_names = false;
     let mut lex = Tables::default();
     let lexicon_rows = lexicon.rows(
         ["word", "pinyin", "frequency", "source"],
-        |[word, pinyin, frequency, _]| {
+        |[word, pinyin, frequency, source]| {
             nonempty(word)?;
             nonempty(pinyin)?;
             vocabulary.insert(word);
@@ -63,7 +71,15 @@ pub(super) fn chinese_with_model(
                 }
             }
             if supported && !reading_buffer.is_empty() {
-                lexemes.push((lex.pool.intern(&reading_buffer)?, word, frequency.to_bits()));
+                let is_person_name = source.split('+').any(|id| id == "wikidata-famous-people");
+                packed_person_names |= is_person_name;
+                lexemes.push((
+                    lex.pool.intern(&reading_buffer)?,
+                    word,
+                    frequency.abs().to_bits(),
+                    is_person_name,
+                    source == "wikidata-famous-people",
+                ));
             } else {
                 skipped += 1;
             }
@@ -88,13 +104,22 @@ pub(super) fn chinese_with_model(
             .and_then(size)
     };
     let mut main = Index::new();
-    for (reading, word, frequency) in lexemes {
-        main.push(reading, [word_id(word)?, frequency]);
+    for (reading, word, mut frequency, is_person_name, whole_input_only) in lexemes {
+        let id = word_id(word)?;
+        if packed_person_names {
+            frequency = (frequency & !CHINESE_PERSON_FLAGS)
+                | (u32::from(is_person_name) * CHINESE_PERSON_FLAG)
+                | (u32::from(whole_input_only) * CHINESE_WHOLE_INPUT_FLAG);
+        }
+        main.push(reading, [id, frequency]);
     }
     main.sort(&lex.pool);
     let mut secondary = Index::new();
     let mut initials = Vec::new();
-    for (i, (phonetic_key, _)) in main.0.iter().enumerate() {
+    for (i, (phonetic_key, [_, score])) in main.0.iter().enumerate() {
+        if packed_person_names && score & CHINESE_WHOLE_INPUT_FLAG != 0 {
+            continue;
+        }
         initials.clear();
         for &code in lex.pool.get(*phonetic_key).as_chunks::<2>().0 {
             let id = SyllableId::from_raw(u16::from_le_bytes(code)).ok_or("invalid syllable ID")?;
@@ -143,6 +168,7 @@ pub(super) fn chinese_with_model(
         lex.finish(Kind::Chinese, &[lexicon, bigrams], json!({
             "lexicon_rows": lexicon_rows, "vocabulary_words": vocabulary.len(),
             "skipped_reading_rows": skipped, "unknown_syllables": unknown, "alias_occurrences": aliases,
+            "packed_person_names": packed_person_names,
         }))?,
         bigram,
     ])
@@ -264,6 +290,7 @@ pub(super) fn japanese(input: &JapaneseInput<'_>) -> Result<Compiled, String> {
     let mut tables = Tables::default();
     let mut index = Index::new();
     let mut features = HashMap::<[u32; 3], u16>::new();
+    let mut packed_person_names = false;
     let count = input.rows(
         |[
             surface,
@@ -278,7 +305,17 @@ pub(super) fn japanese(input: &JapaneseInput<'_>) -> Result<Compiled, String> {
          rank_cost| {
             nonempty(surface)?;
             nonempty(reading)?;
-            let reading = tables.pool.intern(reading)?;
+            if reading.contains(JAPANESE_PERSON_PREFIX) {
+                return Err("Japanese reading contains the reserved person-name prefix".into());
+            }
+            let reading = if pos == JAPANESE_PERSON_POS {
+                packed_person_names = true;
+                tables
+                    .pool
+                    .intern(format!("{JAPANESE_PERSON_PREFIX}{reading}"))?
+            } else {
+                tables.pool.intern(reading)?
+            };
             let lemma = if lemma == surface {
                 u32::MAX
             } else {
@@ -313,7 +350,7 @@ pub(super) fn japanese(input: &JapaneseInput<'_>) -> Result<Compiled, String> {
         if previous_reading != Some(reading) {
             let kana = std::str::from_utf8(tables.pool.get(reading)).map_err(|e| e.to_string())?;
             let key = romaji::loose_key(kana);
-            alias = if !key.is_empty() && key != kana {
+            alias = if !kana.starts_with(JAPANESE_PERSON_PREFIX) && !key.is_empty() && key != kana {
                 Some(tables.pool.intern(key)?)
             } else {
                 None
@@ -333,6 +370,7 @@ pub(super) fn japanese(input: &JapaneseInput<'_>) -> Result<Compiled, String> {
         &input.sources(),
         json!({
             "rows": count, "loose_rows": loose_rows, "corpus_rank_cost": input.frequency.is_some(),
+            "packed_person_names": packed_person_names,
         }),
     )
 }
@@ -571,15 +609,42 @@ fn modern_kana(c: char) -> bool {
     matches!(c, 'ぁ'..='ゖ' | 'ァ'..='ヶ' | 'ー') && !matches!(c, 'ゐ' | 'ゑ' | 'ヰ' | 'ヱ')
 }
 
-pub(super) fn english(input: &Input) -> Result<Compiled, String> {
-    single_index(
+pub(super) fn english(input: &Input, names: Option<&Input>) -> Result<Compiled, String> {
+    let mut tables = Tables::default();
+    let mut words = Index::new();
+    let count = input.rows(["word", "frequency"], |[word, frequency]| {
+        nonempty(word)?;
+        if word.contains(ENGLISH_PERSON_SEPARATOR) {
+            return Err("English word contains the reserved person-name separator".into());
+        }
+        words.push(tables.pool.intern(word)?, [parse::<u32>(frequency)?]);
+        Ok(())
+    })?;
+    let mut statistics = json!({"rows": count});
+    if let Some(names) = names {
+        let count = names.rows(["keys", "name", "sitelinks"], |[keys, name, sitelinks]| {
+            if keys.len() < 2 || !keys.bytes().all(|key| key.is_ascii_lowercase()) {
+                return Err(format!("invalid English name keys {keys:?}"));
+            }
+            nonempty(name)?;
+            let separator = ENGLISH_PERSON_SEPARATOR;
+            if name.contains(separator) {
+                return Err("English person name contains the reserved separator".into());
+            }
+            // Ordinary text searches cannot enter this part of the v1 index.
+            let encoded = format!("{separator}{keys}{separator}{name}");
+            words.push(tables.pool.intern(encoded)?, [parse::<u32>(sitelinks)?]);
+            Ok(())
+        })?;
+        statistics["famous_people"] = json!(count);
+        statistics["packed_person_names"] = json!(count > 0);
+    }
+    words.sort(&tables.pool);
+    tables.main = words.emit_inline()?;
+    tables.finish(
         Kind::English,
-        input,
-        ["word", "frequency"],
-        |[word, frequency], tables| {
-            nonempty(word)?;
-            Ok((tables.pool.intern(word)?, parse::<u32>(frequency)?))
-        },
+        &std::iter::once(input).chain(names).collect::<Vec<_>>(),
+        statistics,
     )
 }
 

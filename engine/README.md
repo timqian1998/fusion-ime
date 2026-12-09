@@ -246,6 +246,18 @@ iOS 键盘扩展可按已开启的语言映射所需文件，挂到一个引擎�
 
 现代中文常用词以 [自编回归词表](../data/zh_modern_words.tsv) 为输入。运行 `python -B -m tools.data.zh_modern_words <基线构建目录> <独立缓存目录>`，再将 `FUSION_IME_HOME` 临时设为独立缓存目录并运行 `build-dict`。构建保留基线中文词条和权重，只追加缺少的词及对应读音。如果基线的日语词典来自不同构建批次，可从该基线复制编译好的日、英和辅助码词典，中文主表和二元词典则须成对使用新产物。
 
+公众人物姓名取自 Wikidata CC0 结构化数据。按 P31 = Q5 和 sitelinks 数分段下载，三语门槛见 [数据来源](../data/sources.json)，所收词条及来源编号见 [人名表](../data/famous_people.tsv)。中文优先用简体标签，回退到中文标签时用 OpenCC 转简体，保留译名中的间隔号。读音优先使用姓氏规则和可确认的词组读音。日语先用人物 P1814 或核对过表记的姓、名 P1814。其余日文标签和原语名（P1559）按表记拆成两段，用 Wikidata 和 SudachiDict 的姓、名条目拼读音。只有一组假名能按平文式罗马字与该人物的英文名称或转写吻合时才收录，核对时接受长音异写、姓名顺序、连字符和大小写差异。补入的人名通过完整输入匹配。中文常用同音词保留优先级，英文支持连写小写并保留原名写法。
+
+在已加载环境脚本的工作区运行 `python -B -m tools.data.famous_people stage <基线构建目录> <独立缓存目录>`。基线应包含正式版配套的中文、日语和词频 TSV。临时将 `FUSION_IME_HOME` 指向独立缓存目录，运行 Release 的 `fusion-cli build-dict` 和 `fusion-cli verify-dict`。中英文主词典沿用版本 1，中文的人名标记位于词频尾数，日语和英文的人名使用单独的键前缀。新引擎可读取 T66 的版本 2 中英文词典以及旧版正式词典。中文主表与二元词典成对更新。
+
+更新数据时，在正式缓存环境中运行 `python -B -m tools.data.fetch_famous_people`，随后运行 `python -B -m tools.data.famous_people extract <快照统计.json>`。查询响应保存在 `FUSION_IME_HOME/raw/wikidata-t66b/` 和 `raw/wikidata-t66c/`，抓取命令加 `--offline` 可校验本地快照。`extract` 默认读取配套的 `build/ja_lexicon.tsv` 里的 SudachiDict 姓、名词条。`--fallback-audit <样本.tsv>` 按固定种子抽取 200 条用罗马字核对后补入的日语词条，`--trial-dir` 可导出供邻近门槛比较的词表。在已有 T66b 完整构建输入上只追加这批日语词条，可使用 `stage <T66b 构建目录> <独立缓存目录> --fallback-only`。
+
+用 `python -B -m tools.data.verify_famous_people <release-cli> <报告目录> --dict-dir <待测词典目录>` 评测 [T66 回归集](../data/famous_people_cases.tsv)，加 `--cases data/famous_people_holdout.tsv` 评测 [T66b 留出集](../data/famous_people_holdout.tsv)。正式词典切换时同步更新 Wikidata 第三方声明。
+
+中文人名按表记和读音只保留一行。已有词条保留基础词频，供组词和前缀候选继续使用。整串命中较长的已有姓名且没有普通整词竞争时，可以把姓名排在临时组词前。同音的新姓名权重低于最高基础词频的 80%，接近上限时仍随 sitelinks 数递增。新增人名不使用两字内部二元加分。整串同键时，解码器还按基础词的实际分数限制人名提权，优先保留基础词库已有姓名。首页末尾可留出最多三个人名位。英文人名匹配仍可进候选栏，但不会触发低频英语单词和日语读音的重码规则。
+
+用 `python -B -m tools.data.verify_common_words <release-cli> <旧词典目录> <新词典目录> <报告目录>` 检查三套方案的常用词首选。默认从基础 `build/zh_lexicon.tsv` 取 2–4 字词，每个读音取频率最高的词，共取 6,000 个读音。命令列出每条首选变化，有基准首选丢失时返回非零退出码。可用 `--lexicon` 指定基础 TSV，用 `--before-cli` 复测旧引擎。
+
 运行 `python -B -m tools.data.verify_zh_modern_words <release fusion-cli 路径> <结果目录>`，用 `FUSION_IME_HOME/dict` 里的词典测全拼和小鹤。结果包含每词输入键、首选和首页名次，首页未命中的词再检查前 512 个中文候选。两套方案首页均须命中至少 95%。要测中文词频的语料留出版本，可用对应的留出构建目录重复补词步骤。
 
 `ja_word_freq.tsv` 必须与 `ja_lexicon.tsv` 逐行对应。完整构建缺少词频表时会警告，并使用 `Sudachi cost + 32768` 保持无语料证据组的成本顺序。测试构建要求仓库内两份配套样本。日语主词典使用 v2。混打词典使用 v3，可从 `ja_kanji_mandarin_rare.tsv` 编入生僻读音。引擎兼容读取 v2 混打词典。

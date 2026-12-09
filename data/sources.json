@@ -544,5 +544,438 @@
     "role": "supplement",
     "bundle_ok": true,
     "notes": "只处理基础 pinyin.txt。合并的 large_pinyin.txt 包含分开授权的来源。"
+  },
+  {
+    "id": "wikidata-famous-people",
+    "need": 1,
+    "name": "Wikidata 公众人物姓名与读音",
+    "url": "https://query-next.wikidata.org/sparql",
+    "version": "2026-12-09",
+    "license": "CC0-1.0",
+    "license_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+    "format": "SPARQL JSON",
+    "role": "supplement",
+    "bundle_ok": true,
+    "queries": {
+      "zh": "SELECT ?person ?count ?label WHERE {\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  $interval\n  { ?person rdfs:label ?label . FILTER (LANG(?label) = \"zh-hans\") } UNION\n  { ?person rdfs:label ?label . FILTER (LANG(?label) = \"zh-cn\") } UNION\n  { ?person rdfs:label ?label . FILTER (LANG(?label) = \"zh\") }\n}",
+      "ja": "SELECT ?person ?count ?label ?kana WHERE {\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  $interval\n  ?person rdfs:label ?label ; wdt:P1814 ?kana .\n  FILTER (LANG(?label) = \"ja\")\n}",
+      "ja-components": "SELECT ?person ?count ?label ?family ?given ?familyKana ?givenKana WHERE {\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  $interval\n  ?person rdfs:label ?label ; wdt:P734 ?familyItem ; wdt:P735 ?givenItem .\n  ?familyItem rdfs:label ?family ; wdt:P1814 ?familyKana .\n  ?givenItem rdfs:label ?given ; wdt:P1814 ?givenKana .\n  FILTER (LANG(?label) = \"ja\")\n  FILTER (LANG(?family) = \"ja\")\n  FILTER (LANG(?given) = \"ja\")\n}",
+      "en": "SELECT ?person ?count ?label WHERE {\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  $interval\n  ?person rdfs:label ?label .\n  FILTER (LANG(?label) = \"en\")\n}",
+      "zh-alias": "SELECT ?person ?count ?alias WHERE {\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  $interval\n  { ?person skos:altLabel ?alias . FILTER (LANG(?alias) = \"zh-hans\") } UNION\n  { ?person skos:altLabel ?alias . FILTER (LANG(?alias) = \"zh-cn\") } UNION\n  { ?person skos:altLabel ?alias . FILTER (LANG(?alias) = \"zh\") }\n}",
+      "en-family": "SELECT ?person ?count ?label ?family WHERE {\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  $interval\n  ?person rdfs:label ?label ; skos:altLabel ?family .\n  FILTER (LANG(?label) = \"en\")\n  FILTER (LANG(?family) = \"en\")\n}",
+      "ja-mul": "SELECT ?person ?count ?label ?kana WHERE {\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  $interval\n  ?person rdfs:label ?label ; wdt:P1814 ?kana .\n  FILTER (LANG(?label) = \"mul\")\n}",
+      "en-mul": "SELECT ?person ?count ?label WHERE {\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  $interval\n  ?person rdfs:label ?label .\n  FILTER (LANG(?label) = \"mul\")\n}",
+      "en-family-claim": "SELECT ?person ?count ?family WHERE {\n  { SELECT ?person ?count ?familyItem WHERE {\n    ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count ; wdt:P734 ?familyItem .\n    $interval\n  } }\n  { ?familyItem rdfs:label ?family . FILTER (LANG(?family) = \"en\") } UNION\n  { ?familyItem rdfs:label ?family . FILTER (LANG(?family) = \"mul\") }\n}"
+    },
+    "snapshot": {
+      "date": "2026-12-09",
+      "sparql_rows": 1715909,
+      "batches": {
+        "zh-40": {
+          "date": "2026-12-09",
+          "endpoint": "https://qlever.dev/api/wikidata",
+          "rows": 41438
+        },
+        "zh-20": {
+          "date": "2026-12-09",
+          "endpoint": "https://qlever.dev/api/wikidata",
+          "rows": 100717
+        },
+        "zh-18": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 21971
+        },
+        "zh-16": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 26087
+        },
+        "zh-14": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 31018
+        },
+        "zh-12": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 36086
+        },
+        "zh-11": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 20322
+        },
+        "zh-10": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 22424
+        },
+        "zh-9": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 24653
+        },
+        "zh-8": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 27446
+        },
+        "zh-7": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 30767
+        },
+        "zh-6": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 35482
+        },
+        "zh-5": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 40049
+        },
+        "ja-5": {
+          "date": "2026-12-09",
+          "endpoint": "https://qlever.dev/api/wikidata",
+          "rows": 25937
+        },
+        "ja-components-5": {
+          "date": "2026-12-09",
+          "endpoint": "https://qlever.dev/api/wikidata",
+          "rows": 1996
+        },
+        "en-100": {
+          "date": "2026-12-09",
+          "endpoint": "https://qlever.dev/api/wikidata",
+          "rows": 1409
+        },
+        "en-60": {
+          "date": "2026-12-09",
+          "endpoint": "https://qlever.dev/api/wikidata",
+          "rows": 5234
+        },
+        "en-40": {
+          "date": "2026-12-09",
+          "endpoint": "https://qlever.dev/api/wikidata",
+          "rows": 12605
+        },
+        "en-30": {
+          "date": "2026-12-09",
+          "endpoint": "https://qlever.dev/api/wikidata",
+          "rows": 17785
+        },
+        "en-20": {
+          "date": "2026-12-09",
+          "endpoint": "https://qlever.dev/api/wikidata",
+          "rows": 52845
+        },
+        "en-15": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 68610
+        },
+        "en-10": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 150895
+        },
+        "en-8": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 121867
+        },
+        "en-6": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 216703
+        },
+        "en-5": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 183090
+        },
+        "zh-alias-60": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 17279
+        },
+        "zh-alias-40": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 17292
+        },
+        "zh-alias-30": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 19355
+        },
+        "zh-alias-25": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 14759
+        },
+        "zh-alias-20": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 18572
+        },
+        "zh-alias-18": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 8809
+        },
+        "zh-alias-15": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 14186
+        },
+        "zh-alias-12": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 16562
+        },
+        "zh-alias-10": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 12279
+        },
+        "en-family-100": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 6222
+        },
+        "ja-mul-5": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 5700
+        },
+        "en-mul-100": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 1191
+        },
+        "en-mul-60": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 3737
+        },
+        "en-mul-40": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 7525
+        },
+        "en-mul-30": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 9197
+        },
+        "en-mul-20": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 20509
+        },
+        "en-mul-15": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 22208
+        },
+        "en-mul-10": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 43930
+        },
+        "en-mul-8": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 32836
+        },
+        "en-mul-6": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 56719
+        },
+        "en-mul-5": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 47124
+        },
+        "en-family-claim-100": {
+          "date": "2026-12-09",
+          "endpoint": "https://query-next.wikidata.org/sparql",
+          "rows": 2482
+        }
+      },
+      "dictionary_entries": {
+        "en": 89600,
+        "ja": 26062,
+        "zh": 375105
+      },
+      "people": {
+        "zh": 290342,
+        "en": 88576,
+        "ja": 25933
+      },
+      "sha256": "c81c29988018e9302e95babe7c6d467101f253fd76688a9e7fa395a763b44323"
+    },
+    "notes": "使用 Wikidata 结构化标签、别名、P1814、P734、P735、P1559、P2125 和站点链接计数。缺少整名读音时，可用 Wikidata 与 SudachiDict 的姓、名读音拼接，再用人物的英文名或罗马字转写核对。回归集和留出集用于评测。原始分段响应位于 raw/wikidata-t66b 和 raw/wikidata-t66c。",
+    "ja_readings": {
+      "url": "https://query.wikidata.org/sparql",
+      "previous_endpoints": [
+        "https://query-next.wikidata.org/sparql",
+        "https://qlever.dev/api/wikidata"
+      ],
+      "component_sources": [
+        "sudachidict-small",
+        "sudachidict-core"
+      ],
+      "queries": {
+        "ja-fallback-label": {
+          "query": "SELECT DISTINCT ?person ?count ?label WHERE {\n  hint:Query hint:optimizer \"None\" .\n  { VALUES ?country { wd:Q17 wd:Q188712 } ?person wdt:P27 ?country . } UNION\n  { ?person wdt:P1412 wd:Q5287 . }\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  FILTER (?count >= 5)\n  ?person rdfs:label ?label .\n  FILTER (LANG(?label) IN (\"ja\", \"mul\"))\n}"
+        },
+        "ja-fallback-native": {
+          "query": "SELECT DISTINCT ?person ?count ?label WHERE {\n  hint:Query hint:optimizer \"None\" .\n  ?person wdt:P1559 ?label .\n  FILTER (LANG(?label) = \"ja\")\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  FILTER (?count >= 5)\n}"
+        },
+        "ja-fallback-romaji": {
+          "url": "https://query-next.wikidata.org/sparql",
+          "query": "SELECT DISTINCT ?person ?count ?label ?roman WHERE {\n  { ?person wdt:P2125 ?roman ; rdfs:label ?label . } UNION\n  { ?statement pq:P2125 ?roman ; ps:P1559 ?label . ?person p:P1559 ?statement . } UNION\n  { ?statement pq:P2125 ?roman ; ps:P1448 ?label . ?person p:P1448 ?statement . } UNION\n  { ?statement pq:P2125 ?roman ; ps:P1705 ?label . ?person p:P1705 ?statement . }\n  ?person wdt:P31 wd:Q5 ; wikibase:sitelinks ?count .\n  FILTER (?count >= 5 && LANG(?label) IN (\"ja\", \"mul\"))\n}"
+        },
+        "ja-family-kana": {
+          "query": "SELECT DISTINCT ?item ?label ?kana WHERE {\n  hint:Query hint:optimizer \"None\" .\n  ?item wdt:P1814 ?kana ; rdfs:label ?label .\n  FILTER (LANG(?label) IN (\"ja\", \"mul\") && REGEX(STR(?label), \"[一-龯]\"))\n  FILTER EXISTS { ?human wdt:P734 ?item . }\n}"
+        },
+        "ja-given-kana": {
+          "query": "SELECT DISTINCT ?item ?label ?kana WHERE {\n  hint:Query hint:optimizer \"None\" .\n  ?item wdt:P1814 ?kana ; rdfs:label ?label .\n  FILTER (LANG(?label) IN (\"ja\", \"mul\") && REGEX(STR(?label), \"[一-龯]\"))\n  FILTER EXISTS { ?human wdt:P735 ?item . }\n}"
+        },
+        "ja-family-romaji": {
+          "query": "SELECT DISTINCT ?item ?label ?roman WHERE {\n  hint:Query hint:optimizer \"None\" .\n  ?item wdt:P2125 ?roman ; rdfs:label ?label .\n  FILTER (LANG(?label) IN (\"ja\", \"mul\") && REGEX(STR(?label), \"[一-龯]\"))\n  FILTER EXISTS { ?human wdt:P734 ?item . }\n}"
+        },
+        "ja-given-romaji": {
+          "query": "SELECT DISTINCT ?item ?label ?roman WHERE {\n  hint:Query hint:optimizer \"None\" .\n  ?item wdt:P2125 ?roman ; rdfs:label ?label .\n  FILTER (LANG(?label) IN (\"ja\", \"mul\") && REGEX(STR(?label), \"[一-龯]\"))\n  FILTER EXISTS { ?human wdt:P735 ?item . }\n}"
+        }
+      },
+      "snapshot": {
+        "batches": {
+          "ja-fallback-label": {
+            "date": "2026-12-09",
+            "endpoint": "https://query.wikidata.org/sparql",
+            "rows": 33636
+          },
+          "ja-fallback-native": {
+            "date": "2026-12-09",
+            "endpoint": "https://query.wikidata.org/sparql",
+            "rows": 23989
+          },
+          "ja-fallback-romaji": {
+            "date": "2026-12-09",
+            "endpoint": "https://query-next.wikidata.org/sparql",
+            "rows": 1837
+          },
+          "ja-family-kana": {
+            "date": "2026-12-09",
+            "endpoint": "https://query.wikidata.org/sparql",
+            "rows": 9808
+          },
+          "ja-given-kana": {
+            "date": "2026-12-09",
+            "endpoint": "https://query.wikidata.org/sparql",
+            "rows": 5882
+          },
+          "ja-family-romaji": {
+            "date": "2026-12-09",
+            "endpoint": "https://query.wikidata.org/sparql",
+            "rows": 72
+          },
+          "ja-given-romaji": {
+            "date": "2026-12-09",
+            "endpoint": "https://query.wikidata.org/sparql",
+            "rows": 10
+          }
+        },
+        "sparql_rows": 75234,
+        "people_by_minimum_sitelinks": {
+          "5": 1753,
+          "10": 618,
+          "20": 220,
+          "40": 43
+        },
+        "dictionary_entries": 1761
+      }
+    },
+    "intervals": {
+      "zh": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        16,
+        18,
+        20,
+        40
+      ],
+      "ja": [
+        5
+      ],
+      "ja-components": [
+        5
+      ],
+      "en": [
+        5,
+        6,
+        8,
+        10,
+        15,
+        20,
+        30,
+        40,
+        60,
+        100
+      ],
+      "zh-alias": [
+        10,
+        12,
+        15,
+        18,
+        20,
+        25,
+        30,
+        40,
+        60
+      ],
+      "en-family": [
+        100
+      ],
+      "ja-mul": [
+        5
+      ],
+      "en-mul": [
+        5,
+        6,
+        8,
+        10,
+        15,
+        20,
+        30,
+        40,
+        60,
+        100
+      ],
+      "en-family-claim": [
+        100
+      ]
+    },
+    "thresholds": {
+      "zh": 5,
+      "ja": 5,
+      "en": 20
+    },
+    "previous_endpoints": [
+      "https://qlever.dev/api/wikidata"
+    ]
   }
 ]

@@ -377,6 +377,7 @@ pub enum PlacementReason {
     WinningLanguage,
     ChineseHead,
     DictionaryReserve,
+    PersonNameReserve,
     LoanwordPair,
     ShortKana,
     SameLanguage,
@@ -485,6 +486,9 @@ pub(crate) struct ChineseEvidence {
     // Original lane indices and whether the composition qualifies as an alternative.
     pub compositions: Vec<(usize, bool)>,
     pub partial_completion: bool,
+    pub first_is_person_name: bool,
+    pub person_name_reserves: Vec<Candidate>,
+    pub exact_person_matches: usize,
     pub protectable_reading: bool,
     // Indices in the original Chinese lane, before long-word and typo suggestions.
     pub protectable_candidates: Vec<usize>,
@@ -1139,7 +1143,10 @@ pub(crate) fn rank(
         && english_frequency.is_some()
         && japanese.by_original;
     let japanese_spelling = japanese_reading && japanese.english_overlap_distinctive;
+    // An English name is eligible for the candidate list, but its presence
+    // does not turn an unrelated Japanese reading into a spelling overlap.
     let rare_japanese_reading = english_frequency.is_some()
+        && !lookup.english_name_only
         && !common_english
         && japanese_spelling
         && chinese.word_frequency.is_some_and(|frequency| {
@@ -1154,9 +1161,20 @@ pub(crate) fn rank(
         && context != Language::English
         && context != Language::Chinese
         && !uppercase;
+    // A Chinese full-name hit and its English spelling can both match the same
+    // keys. Keep the Chinese name first when Japanese has only weak evidence.
+    let prefer_chinese_name = lookup.english_name_only
+        && chinese.first_is_person_name
+        && lookup.pinyin.complete
+        && !japanese.romaji_exact
+        && !japanese.mixed_corpus
+        && !japanese.by_original
+        && !matches!(context, Language::Japanese | Language::English)
+        && !uppercase;
     let (mut winner, mut reason) = choose_winner(config, &order, &confidences, forced, learned);
     if forced.is_none() && learned.is_none() {
         if protect_chinese_syllable
+            || prefer_chinese_name
             || !uppercase
                 && normal_chinese
                 && !japanese.exact
@@ -1231,7 +1249,7 @@ pub(crate) fn rank(
     // A single complete Chinese reading has no equally supported alternative
     // to promote over a direct Japanese match (including strong mixed readings).
     let japanese_over_opening_words = winner == Some(Language::Chinese)
-        && lookup.chinese_exact_text.len() == 1
+        && lookup.chinese_exact_text.len() == 1 + chinese.exact_person_matches
         && (japanese.romaji_exact || japanese.mixed_corpus);
     let protected_head = if protect_chinese_syllable
         || settings.languages.japanese
@@ -1679,6 +1697,39 @@ pub(crate) fn rank(
             config.page_size,
             query.limit,
         );
+    }
+    let page = config.page_size.min(query.limit);
+    if page > 1 && forced.is_none_or(|language| language == Language::Chinese) {
+        // Keep the language reserves and complete words near the head of the
+        // page. If there is space near the tail, keep competing names in order.
+        let slots = page.saturating_sub(5).clamp(1, 3).min(page - 1);
+        let names: Vec<_> = chinese
+            .person_name_reserves
+            .iter()
+            .take(slots)
+            .filter(|name| {
+                !candidates
+                    .iter()
+                    .take(page - slots)
+                    .any(|entry| entry.text == name.text)
+            })
+            .collect();
+        for (target, entry) in (page - names.len()..).zip(names) {
+            if !candidates
+                .iter()
+                .take(target + 1)
+                .any(|candidate| candidate.text == entry.text)
+            {
+                place_extra(
+                    &mut candidates,
+                    &mut placements,
+                    entry,
+                    PersonNameReserve,
+                    target,
+                    query.limit,
+                );
+            }
+        }
     }
     candidates.truncate(query.limit);
     placements.truncate(query.limit);

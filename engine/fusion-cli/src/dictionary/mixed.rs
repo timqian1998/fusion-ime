@@ -1,6 +1,10 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-use fusion_core::{dictionary::Kind, pinyin::SyllableId, romaji::katakana_to_hiragana};
+use fusion_core::{
+    dictionary::{Kind, format::JAPANESE_PERSON_POS},
+    pinyin::SyllableId,
+    romaji::katakana_to_hiragana,
+};
 use serde_json::json;
 
 use super::{
@@ -42,6 +46,9 @@ pub(super) fn compile(
     let mut words = BTreeMap::new();
     let mut kanji_readings = KanjiReadings::new();
     lexicon.rows(|[surface, reading, pos, ..], cost, rank_cost| {
+        if pos == JAPANESE_PERSON_POS {
+            return Ok(());
+        }
         let mut kanji = surface.match_indices(is_kanji);
         if let Some((offset, written)) = kanji.next() {
             let next = kanji.next();
