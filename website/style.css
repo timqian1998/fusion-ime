@@ -835,6 +835,38 @@ button.text-link {
   font-size: 13px;
 }
 
+/* Promo film: no autoplay (it has narration), nothing loads until play except the small poster. */
+
+.film {
+  margin: 40px 0 0;
+}
+
+.film-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  background: #ecebf0;
+}
+
+.film-note {
+  margin-top: 14px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.film-note p + p {
+  margin-top: 4px;
+}
+
+.film-note a {
+  color: var(--ink-2);
+}
+
 /* Sections */
 
 .section {

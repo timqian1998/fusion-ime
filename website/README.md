@@ -13,6 +13,8 @@
 | `ime-demo-data.js` | 演示数据：引擎对 5 个例子逐键的真实候选，见下文「演示数据」 |
 | `images/icon.svg` | 「融」字图标，从 `assets/icon/fusion.svg` 拷来 |
 | `images/*.png` | Windows 版和 macOS 版截图，来源见下表 |
+| `media/fusion-ime-promo.mp4` | 宣传片，50 秒，1920×1080，H.264 + AAC，中文配音、字幕在画面里，见下文「宣传片」 |
+| `media/fusion-ime-promo-poster.webp` | 宣传片封面，取片中一帧，1280×720 |
 
 ## 本机预览
 
@@ -50,6 +52,27 @@ python tools/build_web_try.py --out website/try
 `ime-demo-data.js` 由引擎生成，不要手改。生成方法：用完整词典对每个例子跑 `fusion-cli session --dict full <按键>`（全拼），每一键记下当前页 9 个候选。候选下面的小字按 Windows 外壳的规则（`candidate_display::candidate_note`）：外来语注原词，纯汉字日语词注假名读音。例子：`xiaoku`、`tsunami`、`keyboard`、`arubaito`、`nihaoshijie`。`computer`、`coffee` 后面跟着不通的中文整句候选，没有选。
 
 流程图里的分数和三路候选来自 `fusion-cli candidates --dict full --explain xiaoku`：中文 35、日语 38、英文 0，中文主场优势 12，`winner_reason` 为 `chinese_margin`。
+
+## 宣传片
+
+首页英雄区下面的「50 秒看一遍」，英文页同一位置。视频不自动播放（片子有配音），`preload="none"`，点播放之前只加载约 20 KB 的封面。
+
+片子是用代码做的动态排版短片，工程不在本仓库，这里只放成片。画面里每一组候选都是引擎（`fusion-cli session --dict full`）的真实输出。第三方素材和许可（网页上视频下方写了同样的署名）：
+
+| 素材 | 来源和许可 |
+|---|---|
+| 配音 | ElevenLabs 生成 |
+| 字体 | Noto Sans SC、Noto Sans JP，SIL Open Font License 1.1 |
+| 乐器采样 | VCSL（马林巴、颤音琴、钢片琴）、FreePats（电贝斯），CC0 |
+| 鼓采样 | 「MuldjordKit」，作者 Lars Muldjord（drumgizmo.org），FreePats 版，CC BY 4.0，**要求署名**：网页上的署名不能删 |
+| 音效 | 代码合成 |
+
+换新版成片时，去掉元数据并把索引放到文件开头，浏览器才能边下边播：
+
+```sh
+ffmpeg -i <成片>.mp4 -map 0 -c copy -map_metadata -1 -movflags +faststart website/media/fusion-ime-promo.mp4
+ffmpeg -i <封面>.jpg -vf scale=1280:-2 -map_metadata -1 -c:v libwebp -quality 82 website/media/fusion-ime-promo-poster.webp
+```
 
 ## 截图来源
 
