@@ -49,9 +49,14 @@
    d. 请我按 Win + 空格切到融合输入法，在记事本里用全拼打 zhongwen，第一个候选应该是「中文」。
 
 4. macOS：
-   a. 挂载 dmg，把里面的 FusionIME.app 拷到 ~/Library/Input Methods/（只装给当前用户，不需要管理员密码），再推出 dmg。如果 /Library/Input Methods/ 里已经有 FusionIME.app，不要再装第二份，告诉我。
+   a. 挂载 dmg，先看 ~/Library/Input Methods/ 和 /Library/Input Methods/ 里有没有旧的 FusionIME.app：
+      - 都没有：把 dmg 里的 FusionIME.app 拷到 ~/Library/Input Methods/（只装给当前用户，不需要管理员密码）。
+      - 只有 ~/Library/Input Methods/ 里有（从旧版升级）：告诉我旧版的版本号（它 Info.plist 里的 CFBundleShortVersionString）。删掉旧的 FusionIME.app，把新的拷进去，再结束正在运行的旧输入法进程 fusion-imk（pkill -f "$HOME/Library/Input Methods/FusionIME.app/Contents/MacOS/fusion-imk"）。系统下次用到时会自动启动新版。
+      - 只有 /Library/Input Methods/ 里有：不要再装第二份，也不要改动它（那里要管理员密码）。告诉我可以自己打开 dmg，把 FusionIME.app 拖到 dmg 里的「Input Methods」文件夹替换旧版，按提示输入管理员密码，再注销并重新登录。
+      - 两个位置都有：两份会冲突。不要动 /Library/Input Methods/ 里的那份。告诉我这个情况，请我自己在访达里删掉其中一份（删 /Library 里的那份要管理员密码），然后按上面对应的情况继续。
+      学过的词和设置在 ~/Library/Application Support/fusion-ime/，不在 FusionIME.app 里，升级后会保留，不要读取、移动或删除。做完推出 dmg。
    b. 请我打开「系统设置 → 键盘 → 文字输入 → 输入法」的「编辑…」，点「＋」，在「简体中文」下添加「融合输入法」。列表里没有的话，请我注销并重新登录后再加。
-   c. 请我从菜单栏切到融合输入法，在备忘录里用全拼打 zhongwen，第一个候选应该是「中文」。
+   c. 请我从菜单栏切到融合输入法，在备忘录里用全拼打 zhongwen，第一个候选应该是「中文」。从旧版升级的，再请我打开输入法菜单里的「关于」，确认版本号是新的；如果还是旧版本，或者输入法菜单里找不到融合输入法，请我注销并重新登录。
 
 5. 装好后告诉我：设置在哪里打开（Windows：开始菜单里的「融合输入法设置」；macOS：菜单栏输入法菜单里的「设置…」），以及怎么卸载（Windows：设置 → 应用 → 已安装的应用；macOS：先从输入法列表里移除，再删掉 ~/Library/Input Methods/FusionIME.app）。
 
@@ -86,9 +91,14 @@ Safety rules you must follow:
    d. Ask me to switch to it with Win + Space and type zhongwen in full pinyin in Notepad. The first candidate should be 中文.
 
 4. macOS:
-   a. Mount the dmg, copy FusionIME.app to ~/Library/Input Methods/ (current user only, no administrator password needed), then eject the dmg. If /Library/Input Methods/ already contains FusionIME.app, do not install a second copy; tell me instead.
+   a. Mount the dmg, then check ~/Library/Input Methods/ and /Library/Input Methods/ for an existing FusionIME.app:
+      - Neither has one: copy FusionIME.app from the dmg to ~/Library/Input Methods/ (current user only, no administrator password needed).
+      - Only ~/Library/Input Methods/ has one (an upgrade): tell me its version (CFBundleShortVersionString in its Info.plist). Delete the old FusionIME.app, copy the new one in, then end the old input method process fusion-imk (pkill -f "$HOME/Library/Input Methods/FusionIME.app/Contents/MacOS/fusion-imk"). macOS starts the new version the next time it is needed.
+      - Only /Library/Input Methods/ has one: do not install a second copy and do not change that one (it needs an administrator password). Tell me I can open the dmg myself, drag FusionIME.app onto the "Input Methods" folder in it to replace the old copy, enter an administrator password when asked, then log out and back in.
+      - Both have one: two copies conflict. Do not touch the one in /Library/Input Methods/. Tell me, ask me to delete one of them myself in Finder (deleting the /Library one needs an administrator password), then continue with the matching case above.
+      My learned words and settings are in ~/Library/Application Support/fusion-ime/, not inside FusionIME.app, and they survive the upgrade. Do not read, move or delete them. Eject the dmg when done.
    b. Ask me to open System Settings → Keyboard → Text Input → Input Sources → Edit, click +, and add 融合输入法 (Fusion IME) under Chinese, Simplified. If it is not listed, ask me to log out and back in, then add it.
-   c. Ask me to switch to it from the menu bar and type zhongwen in full pinyin in Notes. The first candidate should be 中文.
+   c. Ask me to switch to it from the menu bar and type zhongwen in full pinyin in Notes. The first candidate should be 中文. After an upgrade, also ask me to open About in the input menu and check that the version is the new one; if it still shows the old version, or Fusion IME is missing from the input menu, ask me to log out and back in.
 
 5. When done, tell me where the settings are (Windows: "融合输入法设置" in the Start menu; macOS: Settings… in the menu-bar input menu) and how to uninstall (Windows: Settings → Apps → Installed apps; macOS: remove it from the input sources list, then delete ~/Library/Input Methods/FusionIME.app).
 
@@ -115,7 +125,9 @@ If I ask to build from source, do not start right away: first tell me it needs R
 - **英文和外来语互通。** 打 `computer` 能出「コンピューター」，打 `arubaito` 能出「アルバイト」，并注出原词「〔德〕Arbeit」。
 - **全拼和双拼。** 支持全拼和 18 种双拼方案，重点保证小鹤双拼、微软双拼。支持模糊音、自动纠错和分步选字；iOS 键盘另有上屏后联想。
 - **辅助码。** 可选内置的开源部首辅助码，也可以导入自己的小鹤形码表。
-- **逗号默认中文「，」。** 逗号键默认出「，」，连按依次换成「、」「,」。英文后面出半角标点，数字里的小数点和冒号保持半角；其他标点连按可以在全角和半角之间切换。设置里可以选「总是全角」。
+- **标点默认全角。** 标点默认出全角，逗号键连按依次换成「、」「,」，数字里的小数点和冒号保持半角；其他标点连按可以在全角和半角之间切换。设置里可以改成「跟着语言」，英文后面就出半角标点；按 `Ctrl + .`（Mac 上是 `Control + .`）随时切换。
+- **认得常见人名。** 词典收了常见的中外名人姓名，中文、日语、英文名都有；人名不会挤掉同音的常用词。
+- **自带使用指南。** Windows 在设置窗口里，Mac 在输入法菜单里，例子跟着你的拼音方案变；新装后第一次打字会提示一次。
 - **完全离线，学习记录只存在本机。** 不联网，不上传任何输入。密码框不学习，有无痕模式。多台设备之间的同步借用你自己选的网盘文件夹。详见[隐私说明](PRIVACY.md)。
 
 <p>
@@ -142,8 +154,8 @@ If I ask to build from source, do not start right away: first tell me it needs R
 
 | 平台 | 实现 | 状态 |
 |---|---|---|
-| Windows 10 / 11（x64） | TSF，Rust | 能日常使用。[1.0.0 安装包](https://github.com/timqian1998/fusion-ime/releases/latest/download/fusion-ime-1.0.0-windows-setup.exe)（含 x64 和 x86 输入法、完整词典），还没有代码签名 |
-| macOS | InputMethodKit，Swift | 能日常使用。[1.0.0 dmg](https://github.com/timqian1998/fusion-ime/releases/latest/download/FusionIME-1.0.0.dmg)，已签名、公证 |
+| Windows 10 / 11（x64） | TSF，Rust | 能日常使用。[1.0.1 安装包](https://github.com/timqian1998/fusion-ime/releases/latest/download/fusion-ime-1.0.1-windows-setup.exe)（含 x64 和 x86 输入法、完整词典），还没有代码签名 |
+| macOS | InputMethodKit，Swift | 能日常使用。[1.0.1 dmg](https://github.com/timqian1998/fusion-ime/releases/latest/download/FusionIME-1.0.1.dmg)，已签名、公证 |
 | iOS | 键盘扩展，Swift | 开发中，已能在真机上安装测试 |
 | 安卓 | — | 计划中 |
 
