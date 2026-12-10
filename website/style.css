@@ -1228,6 +1228,25 @@ html.is-paused .demo-caret {
   flex: 1;
 }
 
+.platform .platform-meta {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+.platform-steps {
+  flex: 1;
+  margin: 0;
+  padding-left: 1.4em;
+  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+
+.platform-steps li + li {
+  margin-top: 4px;
+}
+
 .platform .platform-note {
   flex: none;
   color: var(--ink-3);

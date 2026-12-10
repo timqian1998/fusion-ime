@@ -329,7 +329,13 @@
               <h3>macOS</h3>
               <span class="badge badge-ok">Available</span>
             </div>
-            <p>Version 1.0.1, signed and notarized by Apple, with the full dictionary. Needs a Mac with Apple silicon and macOS 13 or later. Open the dmg, drag FusionIME.app onto the Input Methods folder next to it (enter an administrator password when asked), log out and back in, then add “Fusion IME” under System Settings → Keyboard → Text Input. Upgrading from 1.0.0: first delete the old FusionIME.app from ~/Library/Input Methods or /Library/Input Methods; your learned words are kept. If you are unsure what to do next, double-click FusionIME.app and its welcome window shows the steps.</p>
+            <p class="platform-meta">1.0.1 · Apple silicon · macOS 13 or later · Notarized by Apple</p>
+            <ol class="platform-steps">
+              <li>Open the dmg and drag FusionIME.app onto the Input Methods folder</li>
+              <li>Log out and back in</li>
+              <li>Add “Fusion IME” under System Settings → Keyboard → Text Input</li>
+            </ol>
+            <p class="platform-note">Upgrading from 1.0.0? Delete the old FusionIME.app first.</p>
             <a class="btn btn-primary btn-sm" href="https://github.com/timqian1998/fusion-ime/releases/latest/download/FusionIME-1.0.1.dmg" data-asset="FusionIME-1.0.1.dmg">Download dmg</a>
           </article>
           <article class="platform">
@@ -337,8 +343,13 @@
               <h3>Windows</h3>
               <span class="badge badge-ok">Available</span>
             </div>
-            <p>Version 1.0.1 installer, about 123 MB, with the full dictionary. Needs 64-bit Windows 10 or 11 and an administrator confirmation. Afterwards, add “融合输入法” under Settings → Time &amp; language → Language &amp; region → Chinese → Keyboards; the installer’s last window has a button that opens that page.</p>
-            <p class="platform-note">The installer is not code-signed yet, so Microsoft Defender SmartScreen will say “Windows protected your PC”. First make sure you downloaded it from this page and the checksum matches, then choose More info, then Run anyway. Uninstall it from Settings → Apps → Installed apps; your learned words are kept by default.</p>
+            <p class="platform-meta">1.0.1 · 64-bit Windows 10 / 11 · about 123 MB</p>
+            <ol class="platform-steps">
+              <li>Run the installer and confirm the administrator prompt</li>
+              <li>When it finishes, click “打开语言设置” (Open language settings) and add “融合输入法” as a Chinese keyboard</li>
+              <li>Press Win + Space to switch</li>
+            </ol>
+            <p class="platform-note">Not code-signed yet. If Windows says “Windows protected your PC”, check the checksum, then choose More info → Run anyway.</p>
             <a class="btn btn-primary btn-sm" href="https://github.com/timqian1998/fusion-ime/releases/latest/download/fusion-ime-1.0.1-windows-setup.exe" data-asset="fusion-ime-1.0.1-windows-setup.exe">Download installer</a>
           </article>
           <article class="platform">
