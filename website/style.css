@@ -1274,8 +1274,24 @@ html.is-paused .demo-caret {
   font-size: 15px;
 }
 
-.platform .btn {
-  align-self: flex-start;
+.platform-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 14px;
+}
+
+.platform .platform-hash {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.platform-hash code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
 }
 
 .badge {

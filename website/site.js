@@ -808,6 +808,8 @@ void main(){
       headers: { Accept: "application/vnd.github+json" },
       credentials: "omit",
       referrerPolicy: "no-referrer",
+      // api.github.com can be slow from mainland China; do not hold the click for long.
+      signal: "timeout" in AbortSignal ? AbortSignal.timeout(3000) : undefined,
     }).then((response) => {
       if (response.status === 404) return [];
       return response.ok ? response.json().then((data) => (data.assets ?? []).map((a) => a.name)) : null;
@@ -818,7 +820,7 @@ void main(){
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         const names = await assets();
-        // Unknown (offline, rate limit): let GitHub answer.
+        // Unknown (offline, rate limit, slow): just follow the link.
         if (names === null || names.includes(link.dataset.asset)) {
           location.href = link.href;
           return;

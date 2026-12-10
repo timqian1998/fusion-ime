@@ -38,8 +38,9 @@
 1. 判断我的系统。目前支持 64 位 Windows 10 / 11，以及 Apple 芯片、macOS 13 或更新的 Mac。其他系统（Intel Mac、ARM 版 Windows、Linux、安卓）告诉我暂不支持，然后停止。
 
 2. 打开 https://github.com/timqian1998/fusion-ime/releases/latest ，下载最新版本的安装文件和同一页的校验文件 SHA256SUMS.txt，放进「下载」文件夹：
-   - Windows：fusion-ime-<版本>-windows-setup.exe（约 110 MB）
+   - Windows：fusion-ime-<版本>-windows-setup.exe（约 123 MB）
    - macOS：FusionIME-<版本>.dmg
+   在中国大陆从 GitHub 下载很慢或失败时，这两个文件都可以改从镜像下载：把下载地址里的 https://github.com/timqian1998/fusion-ime/ 换成 https://dl.fusionime.com/，例如 https://dl.fusionime.com/releases/download/v<版本>/<文件名>。镜像的文件和 GitHub 上的相同。
    用 SHA256SUMS.txt 核对 SHA-256（Windows 用 Get-FileHash，macOS 用 shasum -a 256）。页面上没有校验文件，或者对不上，就停下来告诉我。
 
 3. Windows：
@@ -80,8 +81,9 @@ Safety rules you must follow:
 1. Check my system. Supported today: 64-bit Windows 10 or 11, and Macs with Apple silicon on macOS 13 or later. On anything else (Intel Mac, Windows on ARM, Linux, Android) tell me it is not supported yet and stop.
 
 2. Open https://github.com/timqian1998/fusion-ime/releases/latest and download the latest installer plus the checksum file SHA256SUMS.txt from the same page into my Downloads folder:
-   - Windows: fusion-ime-<version>-windows-setup.exe (about 110 MB)
+   - Windows: fusion-ime-<version>-windows-setup.exe (about 123 MB)
    - macOS: FusionIME-<version>.dmg
+   If downloading from GitHub is slow or fails in mainland China, download both files from the mirror instead: replace https://github.com/timqian1998/fusion-ime/ in the download URL with https://dl.fusionime.com/, for example https://dl.fusionime.com/releases/download/v<version>/<file name>. The mirror serves the same files as GitHub.
    Verify the SHA-256 against SHA256SUMS.txt (Get-FileHash on Windows, shasum -a 256 on macOS). If the page has no checksum file or it does not match, stop and tell me.
 
 3. Windows:
