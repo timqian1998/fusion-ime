@@ -87,8 +87,9 @@ public struct KeyboardLayout {
             let numbers = state.panel == .numbers
             frames = row(symbols(numbers ? "1234567890" : "[]{}#%^*+="), at: 0)
             frames += row(symbols(numbers ? "-/:;()$&@\"": "_\\|~<>€£¥•"), at: 1)
+            // Five wider punctuation keys fill the row edge to edge, as on the system keyboard.
             frames += row([(.more, numbers ? "#+=" : "123", 1.5)]
-                          + symbols(numbers ? ".,?!'" : "°…¿¡`")
+                          + symbols(numbers ? ".,?!'" : "°…¿¡`").map { ($0.0, $0.1, 1.4) }
                           + [(.backspace, "⌫", 1.5)], at: 2)
         }
         let first: (KeyboardKey, String, CGFloat) = state.panel == .letters ? (.numbers, "123", 1.28) : (.alphabet, "拼音", 1.28)

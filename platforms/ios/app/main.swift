@@ -16,95 +16,76 @@ if CommandLine.arguments.contains("--self-test") {
     }
 }
 
-UIApplicationMain(CommandLine.argc, CommandLine.unsafeArgv, nil, NSStringFromClass(AppDelegate.self))
+FusionIMEApp.main()
+
+private struct FusionIMEApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
+    var body: some Scene {
+        WindowGroup { ContainerView(dictionary: dictionary) }
+    }
+}
 
 final class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
-
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
             try? AppGroupProbe.writeAppMarker(in: AppGroupProbe.container, version: version)
         }
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = UIHostingController(rootView: ContainerView(dictionary: dictionary))
-        window.makeKeyAndVisible()
-        self.window = window
         return true
     }
+}
+
+private enum ContainerTab: String {
+    case start, trial, guide, settings
 }
 
 struct ContainerView: View {
     let dictionary: URL
     private let preferences = AppPreferences(container: AppGroupProbe.container)
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @SceneStorage("container.selectedTab") private var selectedTab = ContainerTab.start
     @State private var settings = AppPreferences.defaults
-    @State private var sample = ""
     @State private var confirmingClear = false
     @State private var notice: String?
 
     private var scheme: TrialGuide.Scheme { TrialGuide.Scheme(rawValue: settings.scheme) ?? .quanpin }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                gettingStarted
-                Section {
-                    NavigationLink {
-                        TrialGuideView(scheme: scheme, sample: $sample)
-                    } label: {
-                        Label("试试这些", systemImage: "book")
-                    }
-                }
-                Section("试打") {
-                    TrialEditor(text: $sample)
-                }
-                inputSettings
-                candidateSettings
-                privacySettings
-                about
-            }
-            .navigationTitle("融合输入法")
-            .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
-            .containerFormLayout()
-            .onAppear {
-                do { settings = try preferences.load() }
-                catch { notice = "暂时无法读取键盘设置。" }
-            }
+        TabView(selection: $selectedTab) {
+            NavigationStack { StartPage(selection: $selectedTab) }
+                .tabItem { Label("开始", systemImage: "keyboard") }
+                .tag(ContainerTab.start)
+            NavigationStack { TrialPage(scheme: scheme) }
+                .tabItem { Label("试打", systemImage: "character.cursor.ibeam") }
+                .tag(ContainerTab.trial)
+            NavigationStack { UsageGuidePage(scheme: scheme) }
+                .tabItem { Label("指南", systemImage: "book") }
+                .tag(ContainerTab.guide)
+            NavigationStack { settingsPage }
+                .tabItem { Label("设置", systemImage: "gearshape") }
+                .tag(ContainerTab.settings)
+        }
+        .onAppear {
+            do { settings = try preferences.load() }
+            catch { notice = "暂时无法读取键盘设置。" }
         }
         .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("好", role: .cancel) { notice = nil }
         }
     }
 
-    private var gettingStarted: some View {
-        Section("开始使用") {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("1. 添加键盘").font(.headline)
-                Text("在本 App 的设置页点「键盘」，打开「融合输入法」。")
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        UIApplication.shared.open(url)
-                    }
-                } label: {
-                    Text("打开设置")
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                Text("也可以前往「设置 → 通用 → 键盘 → 键盘 → 添加新键盘 → 融合输入法」。")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text("2. 切换键盘").font(.headline)
-                Text("点按地球键切换，或按住地球键并选择「融合输入法」。")
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text("3. 完全访问无需开启").font(.headline)
-                Text("键盘离线运行。打字、学习和设置在关闭完全访问时也能使用。")
+    private var settingsPage: some View {
+        Form {
+            inputSettings
+            candidateSettings
+            privacySettings
+            Section {
+                NavigationLink("关于") { about }
             }
         }
+        .formStyle(.grouped)
+        .containerPage("设置")
     }
 
     private var inputSettings: some View {
@@ -125,7 +106,7 @@ struct ContainerView: View {
                 FuzzySettingsView(enabled: $settings.fuzzy) { enabled, pairs in
                     updateSettings { FuzzySettings.setEnabled(enabled, pairs: pairs, in: &$0) }
                 }
-                .containerFormLayout()
+                .readableContainer()
             } label: {
                 let summary = FuzzySettings.summary(settings.fuzzy)
                 if dynamicTypeSize.isAccessibilitySize {
@@ -169,19 +150,23 @@ struct ContainerView: View {
         } header: {
             Text("隐私")
         } footer: {
-            Text("无痕模式开启时不会记录新的学习。键盘会在下次弹出时读取设置和清除请求。")
+            Text("无痕模式开启时不会记录新的学习。键盘会在下次弹出时读取设置和清除请求。\n" + UsageGuide.fullAccess)
         }
     }
 
     private var about: some View {
-        Section("关于") {
-            Text(dictionaryStatus)
-            Text("App 版本 \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0")")
-            Text("引擎版本 \(Engine.version)")
-            Text("融合输入法采用 GPL-3.0-only 许可证。随包词典使用各数据源的许可证。")
-                .foregroundStyle(.secondary)
-            NavigationLink("词典来源和许可证") { LicenseNoticeView() }
+        List {
+            Section {
+                Text(dictionaryStatus)
+                Text("App 版本 \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0")")
+                Text("引擎版本 \(Engine.version)")
+                Text("融合输入法采用 GPL-3.0-only 许可证。随包词典使用各数据源的许可证。")
+                    .foregroundStyle(.secondary)
+                NavigationLink("词典来源和许可证") { LicenseNoticeView() }
+            }
         }
+        .listStyle(.insetGrouped)
+        .containerPage("关于", detail: true)
     }
 
     private func settingsPicker<Value: Hashable, Options: View>(
@@ -234,118 +219,287 @@ struct ContainerView: View {
     }
 }
 
-private struct TrialGuideView: View {
-    @State private var scheme: TrialGuide.Scheme
-    @Binding private var sample: String
-
-    init(scheme: TrialGuide.Scheme, sample: Binding<String>) {
-        _scheme = State(initialValue: scheme)
-        _sample = sample
-    }
+private struct StartPage: View {
+    @Binding var selection: ContainerTab
 
     var body: some View {
-        Form {
+        List {
             Section {
-                TrialEditor(text: $sample)
-            } header: {
-                Text("试打")
-            } footer: {
-                Text("点输入框，再用地球键切到融合输入法。每组例子可以从空白处开始试打。")
+                Text(UsageGuide.introduction)
             }
             Section {
-                Picker("示例方案", selection: $scheme) {
-                    ForEach(TrialGuide.Scheme.allCases, id: \.self) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.menu)
-                .labelsHidden()
-                .accessibilityLabel("示例方案")
-                Text(scheme.keyHint)
-                    .foregroundStyle(.secondary)
-            } header: {
-                Text("示例方案")
-            } footer: {
-                Text("这里仅切换示例。试打其他方案前，请在首页的「拼音方案」选择对应方案。")
-            }
-            Section {
-                ForEach(scheme.examples, id: \.title) { example in
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(example.title).font(.headline)
-                        ForEach(example.steps, id: \.keys) { step in
-                            inputExample(step)
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("添加键盘", systemImage: "1.circle.fill")
+                        .font(.headline)
+                    Text("在本 App 的设置页点「键盘」，打开「融合输入法」。")
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
                         }
-                        if example.steps.count > 1 {
-                            Text("开启「英文候选」，先选第一个词，再继续输入第二个词。")
-                                .foregroundStyle(.secondary)
-                        }
+                    } label: {
+                        Text("打开设置")
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(minHeight: 44)
                     }
+                    .buttonStyle(.borderedProminent)
+                    Text("也可以前往「设置 → 通用 → 键盘 → 键盘 → 添加新键盘 → 融合输入法」。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
-            } header: {
-                Text("中文")
-            } footer: {
-                Text("保留底行「中」状态。候选在首位时按空格上屏，在其他位置时点选。")
             }
             Section {
-                ForEach(TrialGuide.japanese, id: \.keys) { inputExample($0) }
-            } header: {
-                Text("日语罗马字")
-            } footer: {
-                Text("开启「日语候选」后，三种拼音方案都照罗马字输入，再点对应的日语候选。")
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("切换键盘", systemImage: "2.circle.fill")
+                        .font(.headline)
+                    Text("点按地球键切换，或按住地球键并选择「融合输入法」。")
+                }
             }
             Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("英文候选").font(.headline)
-                    inputExample(TrialGuide.english)
-                    Text("保持底行「中」并开启「英文候选」，点选拼写相同的英文词。")
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("纯英文直输").font(.headline)
-                    Text("点底行的「中」，等它显示「英」后输入 \(TrialGuide.directEnglish.keys)。屏幕会直接出现 \(TrialGuide.directEnglish.result)。再点「英」切回。")
-                }
-            } header: {
-                Text("英文")
-            }
-            Section("标点") {
-                Text("在空白处或中文后快速连按逗号，刚输入的符号会依次换成\(TrialGuide.commaCycle.map { "「\($0)」" }.joined(separator: "、"))。")
-                Text("长按逗号可看到更多标点，试着点选「\(TrialGuide.longPressPunctuation)」。")
-            }
-            Section("候选栏") {
-                Text("组字时按空格选第一个候选。点候选栏右侧箭头可以展开列表，向下滚动找词。")
-                Text("展开后可按右侧「\(TrialGuide.filters.joined(separator: " / "))」筛选，再点要输入的词。")
-                let example = TrialGuide.japaneseFilterExample
-                Text("试着输入 \(example.keys)，展开候选后选「日」，再点「\(example.result)」。")
+                tabButton("去试打", to: .trial)
+                tabButton("看使用指南", to: .guide)
             }
         }
-        .navigationTitle("试试这些")
-        .navigationBarTitleDisplayMode(.inline)
-        .containerFormLayout()
+        .listStyle(.insetGrouped)
+        .containerPage("融合输入法")
     }
 
-    private func inputExample(_ input: TrialGuide.Input) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("输入 \(Text(input.keys).monospaced().bold())")
-            Text("候选 \(input.result)").foregroundStyle(.secondary)
+    private func tabButton(_ title: String, to tab: ContainerTab) -> some View {
+        Button {
+            selection = tab
+        } label: {
+            HStack {
+                Text(title)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
     }
 }
 
-private struct TrialEditor: View {
-    @Binding var text: String
+private struct TrialPage: View {
+    let scheme: TrialGuide.Scheme
+    @State private var sample = ""
+    @State private var selectedCard: TrialGuide.Card?
+    @State private var focusRequest = 0
 
     var body: some View {
-        TextEditor(text: $text)
-            .font(.body)
-            .frame(minHeight: 96)
-            .accessibilityLabel("试打输入框")
+        ScrollViewReader { scroll in
+            List {
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        if let selectedCard {
+                            cardInstructions(selectedCard)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        editor
+                    }
+                    .id("trial-editor")
+                }
+                cardSection("中文", cards: TrialGuide.chineseCards(for: scheme), scroll: scroll)
+                cardSection("日语罗马字", cards: TrialGuide.japaneseCards, scroll: scroll)
+                cardSection("英文", cards: TrialGuide.englishCards, scroll: scroll)
+                Section {
+                    Text(scheme.schemeNote)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
+            }
+            .listStyle(.insetGrouped)
+            .scrollDismissesKeyboard(.interactively)
+        }
+        .containerPage("试打")
+        .toolbar {
+            if !sample.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("清空") { sample = "" }
+                }
+            }
+        }
+        .onDisappear {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
+        .onChange(of: scheme) { selectedCard = nil }
+    }
+
+    private var editor: some View {
+        let placeholder = "点这里，再用地球键切到融合输入法"
+        return ZStack(alignment: .topLeading) {
+            TrialTextView(text: $sample, focusRequest: focusRequest, hint: placeholder)
+                .frame(minHeight: 260)
+            if sample.isEmpty {
+                Text(placeholder)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 5)
+                    .padding(.top, 8)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func cardSection(_ title: String, cards: [TrialGuide.Card], scroll: ScrollViewProxy) -> some View {
+        Section(title) {
+            ForEach(cards) { card in
+                Button {
+                    sample = ""
+                    selectedCard = card
+                    scroll.scrollTo("trial-editor", anchor: .top)
+                    focusRequest += 1
+                } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(card.title).font(.headline)
+                            Spacer(minLength: 8)
+                            Image(systemName: "play.circle").foregroundStyle(.tint).accessibilityHidden(true)
+                        }
+                        cardInstructions(card)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .padding(14)
+                    .background(Color(uiColor: .secondarySystemGroupedBackground),
+                                in: RoundedRectangle(cornerRadius: 14))
+                    .contentShape(RoundedRectangle(cornerRadius: 14))
+                }
+                .buttonStyle(.plain)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+        }
+    }
+
+    private func cardInstructions(_ card: TrialGuide.Card) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(card.preparation).foregroundStyle(.secondary)
+            ForEach(Array(card.steps.enumerated()), id: \.offset) { index, step in
+                let number = card.steps.count > 1 ? "\(index + 1). " : ""
+                let keys = Text(step.keys).monospaced().bold()
+                Text("\(number)输入 \(keys) → \(step.result)")
+            }
+            Text(card.selection.instruction).foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// The trial field. A plain `UITextView` instead of SwiftUI's `TextEditor`: whenever the page
+/// re-renders while the keyboard is composing (marked text), `TextEditor` writes its stale binding
+/// back into the view, which drops the composition: the first letters land as plain text and the
+/// keyboard starts over. This view never replaces the text while there is marked text.
+private struct TrialTextView: UIViewRepresentable {
+    @Binding var text: String
+    let focusRequest: Int
+    let hint: String
+
+    func makeCoordinator() -> Coordinator { Coordinator(text: $text, focusRequest: focusRequest) }
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.font = .preferredFont(forTextStyle: .body)
+        view.adjustsFontForContentSizeCategory = true
+        view.textColor = .label
+        view.backgroundColor = .clear
+        view.textContainerInset = UIEdgeInsets(top: 8, left: 0, bottom: 8, right: 0)
+        view.accessibilityLabel = "试打输入框"
+        view.accessibilityHint = hint
+        view.delegate = context.coordinator
+        view.text = text
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        context.coordinator.text = $text
+        if view.text != text, view.markedTextRange == nil || text.isEmpty {
+            view.text = text
+        }
+        if focusRequest != context.coordinator.focusRequest {
+            context.coordinator.focusRequest = focusRequest
+            DispatchQueue.main.async { view.becomeFirstResponder() }
+        }
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var text: Binding<String>
+        var focusRequest: Int
+
+        init(text: Binding<String>, focusRequest: Int) {
+            self.text = text
+            self.focusRequest = focusRequest
+        }
+
+        func textViewDidChange(_ view: UITextView) {
+            if text.wrappedValue != view.text { text.wrappedValue = view.text }
+        }
+    }
+}
+
+private struct UsageGuidePage: View {
+    let scheme: TrialGuide.Scheme
+
+    var body: some View {
+        List {
+            Section { Text(UsageGuide.introduction) }
+            Section { links([.typing, .candidates, .english]) }
+            Section { links([.schemes, .punctuation, .japanese, .partial]) }
+            Section { links([.privacy]) }
+        }
+        .listStyle(.insetGrouped)
+        .containerPage("使用指南")
+        .navigationDestination(for: UsageGuide.Topic.self) { topic in
+            List(topic.items(for: scheme)) { item in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(item.action).font(.headline)
+                    Text(item.effect)
+                    ForEach(item.examples, id: \.keys) { example in
+                        let keys = Text(example.keys).monospaced().bold()
+                        Text("\(keys) → \(example.result)")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 4)
+            }
+            .listStyle(.insetGrouped)
+            .containerPage(topic.title, detail: true)
+        }
+    }
+
+    private func links(_ topics: [UsageGuide.Topic]) -> some View {
+        ForEach(topics) { topic in
+            NavigationLink(value: topic) {
+                Label(topic.title, systemImage: topic.symbol)
+            }
+        }
+    }
+}
+
+private struct ContainerTitleMode: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        content.navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
     }
 }
 
 private extension View {
-    func containerFormLayout() -> some View {
-        self.formStyle(.grouped)
-            .scrollDismissesKeyboard(.interactively)
-            .frame(maxWidth: 680)
+    func containerPage(_ title: String, detail: Bool = false) -> some View {
+        let page = readableContainer().navigationTitle(title)
+        return Group {
+            if detail { page.navigationBarTitleDisplayMode(.inline) }
+            else { page.modifier(ContainerTitleMode()) }
+        }
+    }
+
+    func readableContainer() -> some View {
+        self.frame(maxWidth: 680)
             .frame(maxWidth: .infinity)
             .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
     }
@@ -356,8 +510,7 @@ private extension View {
 struct LicenseNoticeView: View {
     var body: some View {
         NoticeText(text: Self.text)
-            .navigationTitle("词典来源和许可证")
-            .navigationBarTitleDisplayMode(.inline)
+            .containerPage("词典来源和许可证", detail: true)
     }
 
     static var text: String {

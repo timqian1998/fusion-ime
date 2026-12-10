@@ -68,6 +68,29 @@ final class KeyboardTests: XCTestCase {
         }
     }
 
+    func testThirdRowFillsTheWidthOnEveryPanel() throws {
+        for width in [402.0, 1032.0] {
+            let size = KeyboardLayout.fittingSize(width: width, compactHeight: false)
+            var state = KeyState()
+            for panel in [KeyboardPanel.letters, .numbers, .symbols] {
+                switch panel {
+                case .letters: break
+                case .numbers: _ = state.tap(.numbers, at: 0)
+                case .symbols: _ = state.tap(.more, at: 0)
+                }
+                XCTAssertEqual(state.panel, panel)
+                let layout = KeyboardLayout(size: size, state: state, english: false, globe: false,
+                                            returnTitle: "", comma: "，")
+                let backspace = try XCTUnwrap(layout.keys.first { $0.key == .backspace })
+                let row = layout.keys.filter { $0.hit.minY == backspace.hit.minY }
+                let top = layout.keys.filter { $0.hit.minY == layout.keys[0].hit.minY }
+                let label = "\(panel) \(width)"
+                XCTAssertEqual(row.first?.cap.minX ?? 0, top.first?.cap.minX ?? 1, accuracy: 0.001, label)
+                XCTAssertEqual(row.last?.cap.maxX ?? 0, top.last?.cap.maxX ?? 1, accuracy: 0.001, label)
+            }
+        }
+    }
+
     func testMicrosoftShuangpinSemicolonTypesIngWhileComposing() throws {
         var settings = Settings()
         settings.scheme = "weiruan"

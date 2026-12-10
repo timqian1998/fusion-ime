@@ -14,10 +14,31 @@ final class UsageGuideTests: XCTestCase {
         let behaviors = items.map(\.behavior)
         XCTAssertEqual(behaviors.count, Set(behaviors).count)
         XCTAssertEqual(Set(behaviors), Set(UsageGuide.Behavior.allCases))
-        for item in items {
-            XCTAssertFalse(item.keys.isEmpty)
-            XCTAssertTrue(item.fullText.hasSuffix("。"), item.fullText)
+        for scheme in ["quanpin", "xiaohe", "weiruan", "sougou"] {
+            for section in UsageGuide.sections(scheme: scheme) {
+                XCTAssertFalse(section.items.isEmpty, section.title)
+                for note in section.footnotes { XCTAssertTrue(note.hasSuffix("。"), note) }
+                for item in section.items {
+                    XCTAssertFalse(item.trigger.isEmpty, item.text)
+                    XCTAssertFalse(item.text.isEmpty)
+                    XCTAssertFalse(item.text.contains("→"), "说明里不用箭头：\(item.text)")
+                    if let note = item.note { XCTAssertTrue(note.hasSuffix("。"), note) }
+                    for token in item.trigger {
+                        if case .join(let join) = token { XCTAssertTrue(UsageGuide.Token.joins.contains(join), join) }
+                        if case .text(let words) = token { XCTAssertFalse(words.isEmpty) }
+                    }
+                    // A trigger does not start or end with a connector.
+                    if case .join = item.trigger.first! { XCTFail(item.triggerText) }
+                    if case .join = item.trigger.last! { XCTFail(item.triggerText) }
+                }
+            }
         }
+        // Every key the guide draws as a keycap is one the user can press.
+        let keys = Set(items.flatMap(\.trigger).compactMap { token -> UsageGuide.Key? in
+            if case .key(let key) = token { return key }
+            return nil
+        })
+        XCTAssertEqual(keys, Set(UsageGuide.Key.allCases))
     }
 
     /// The switch has no default, so a new behavior does not compile until it
@@ -142,28 +163,30 @@ final class UsageGuideTests: XCTestCase {
             XCTAssertEqual(host.text, "", label)
             XCTAssertNil(controller.panel?.visibleComposition, label)
 
-        case .arrowsPage, .pageKeysPage, .angleBracketsPage:
+        case .previousPage, .nextPage:
+            // ← / PageUp / < and → / PageDown / >, each pressed in turn.
             typealias Press = (characters: String, code: Int, modifiers: NSEvent.ModifierFlags)
-            let keys: (previous: Press, next: Press)
-            switch behavior {
-            case .arrowsPage: keys = (("\u{f702}", kVK_LeftArrow, []), ("\u{f703}", kVK_RightArrow, []))
-            case .pageKeysPage: keys = (("\u{f72c}", kVK_PageUp, []), ("\u{f72d}", kVK_PageDown, []))
-            default: keys = (("<", kVK_ANSI_Comma, .shift), (">", kVK_ANSI_Period, .shift))
-            }
-            let (previous, next) = keys
+            let pairs: [(previous: Press, next: Press)] = [
+                (("\u{f702}", kVK_LeftArrow, []), ("\u{f703}", kVK_RightArrow, [])),
+                (("\u{f72c}", kVK_PageUp, []), ("\u{f72d}", kVK_PageDown, [])),
+                (("<", kVK_ANSI_Comma, .shift), (">", kVK_ANSI_Period, .shift)),
+            ]
             func position() throws -> [String] {
                 let layout = try XCTUnwrap(controller.panel?.visibleLayout, label)
                 return layout.range.map { try? composition().candidates[$0].text }.compactMap { $0 }
             }
             try type("nihongo", controller, host)
             let start = try position()
-            XCTAssertTrue(try press(next.0, next.1, next.2), label)
-            let second = try position()
-            XCTAssertNotEqual(second, start, "下一页")
-            XCTAssertTrue(try press(previous.0, previous.1, previous.2), label)
-            XCTAssertEqual(try position(), start, "上一页")
+            for pair in pairs {
+                let (forward, back) = behavior == .nextPage ? (pair.next, pairs[0].previous) : (pairs[0].next, pair.previous)
+                XCTAssertTrue(try press(forward.0, forward.1, forward.2), label)
+                XCTAssertNotEqual(try position(), start, "下一页 \(forward.0)")
+                XCTAssertTrue(try press(back.0, back.1, back.2), label)
+                XCTAssertEqual(try position(), start, "上一页 \(back.0)")
+            }
             XCTAssertEqual(host.text, "nihongo", "翻页不上屏")
-            if behavior == .angleBracketsPage {
+            if behavior == .nextPage {
+                // The footnote: < and > type 《》 when nothing is being composed.
                 try escape()
                 XCTAssertTrue(try press("<", kVK_ANSI_Comma, .shift, at: 5), label)
                 XCTAssertTrue(try press(">", kVK_ANSI_Period, .shift, at: 10), label)
@@ -303,13 +326,23 @@ final class UsageGuideTests: XCTestCase {
             XCTAssertFalse(guide.window.hidesOnDeactivate)
 
             func expected(_ scheme: String) -> [String] {
-                UsageGuide.sections(scheme: scheme).flatMap { [$0.title] + $0.items.flatMap { [$0.keys, $0.fullText] } }
+                UsageGuide.sections(scheme: scheme).flatMap { section -> [String] in
+                    let rows = section.items.flatMap { [$0.triggerText, $0.text + ($0.note.map { "\n" + $0 } ?? "")] }
+                    let notes = section.footnotes.isEmpty ? [] : [section.footnotes.joined(separator: "\n")]
+                    let examples = section.examples.isEmpty ? [] : [
+                        UsageGuide.tryLabel,
+                        section.examples.map(\.text).joined(separator: GuidePage.exampleSeparator),
+                    ]
+                    return [section.title] + rows + notes + examples
+                }
             }
             let texts = guide.texts
             XCTAssertEqual(texts.first, UsageGuide.intro(scheme: "quanpin", schemeName: "全拼"))
             XCTAssertEqual(Array(texts.dropFirst()), expected("quanpin"))
+            XCTAssertTrue(texts.contains("输入时按 Tab"))
+            XCTAssertTrue(texts.contains("有候选时按 Control + Shift + 1 ～ 9"))
             XCTAssertTrue(texts.contains { $0.contains("nihao → 你好") })
-            XCTAssertTrue(texts.contains { $0.contains("zhongguoren 先选「中国」再选「人」") })
+            XCTAssertTrue(texts.contains { $0.contains("zhongguoren → 中国人（先选「中国」再选「人」）") })
             XCTAssertFalse(texts.joined().contains("- 和 ="), "Mac 上 - 和 = 不翻页")
 
             var settings = runtime.settings
@@ -322,17 +355,55 @@ final class UsageGuideTests: XCTestCase {
                 XCTAssertEqual(Array(guide.texts.dropFirst()), expected(scheme), scheme)
                 XCTAssertTrue(guide.texts.contains { $0.contains(sample) }, scheme)
             }
-            XCTAssertTrue(UsageGuide.intro(scheme: "sougou", schemeName: "搜狗双拼").contains("例子按全拼写"))
+            XCTAssertTrue(UsageGuide.intro(scheme: "sougou", schemeName: "搜狗双拼").contains("例子按全拼显示"))
 
             // The window fits the screen; the text scrolls.
             let frame = guide.window.contentRect(forFrameRect: guide.window.frame)
-            XCTAssertEqual(frame.width, 560)
-            XCTAssertLessThanOrEqual(frame.height, 640)
+            XCTAssertEqual(frame.width, GuideWindow.defaultWidth)
+            XCTAssertLessThanOrEqual(frame.height, 660)
             guide.window.orderFront(nil)
             XCTAssertTrue(guide.window.isVisible)
             guide.done.performClick(nil)
             XCTAssertFalse(guide.window.isVisible)
         }
+    }
+
+    /// M30: two columns with one 「怎么按」 width for the page, rows stacked in a
+    /// narrow window, keycaps for every key, outlines only for high contrast.
+    func testGuideLayoutFollowsWidthAndContrast() throws {
+        let guide = GuideWindow()
+        defer { guide.window.close() }
+        guide.highContrastOverride = false
+        guide.reload(scheme: "xiaohe", schemeName: "小鹤双拼")
+        let wide = try XCTUnwrap(guide.page)
+        XCTAssertFalse(wide.stacked)
+        let share = wide.triggerWidth / wide.innerWidth
+        XCTAssertTrue(GuidePage.columnShare.contains(share), "\(share)")
+        XCTAssertEqual(wide.view.frame.height, wide.height)
+
+        let sections = UsageGuide.sections(scheme: "xiaohe")
+        let keys = sections.flatMap(\.items).flatMap(\.trigger).compactMap { token -> String? in
+            if case .key(let key) = token { return key.rawValue }
+            return nil
+        }
+        XCTAssertEqual(wide.keycaps.map(\.label), keys + sections.flatMap(\.examples).map(\.keys))
+        for cap in wide.keycaps { XCTAssertGreaterThanOrEqual(cap.bounds.width, cap.bounds.height, cap.label) }
+        XCTAssertFalse(wide.keycaps.contains(where: \.outlined))
+        XCTAssertEqual(wide.exampleBlocks.count, 3)
+        XCTAssertTrue(wide.exampleBlocks.allSatisfy { $0.fill != nil && $0.border == nil })
+        let texts = guide.texts
+
+        guide.window.setContentSize(NSSize(width: GuideWindow.minWidth, height: 500))
+        let narrow = try XCTUnwrap(guide.page)
+        XCTAssertTrue(narrow.stacked)
+        XCTAssertEqual(narrow.triggerWidth, 0)
+        XCTAssertEqual(guide.texts, texts, "上下排时文字不变")
+
+        guide.highContrastOverride = true
+        let contrast = try XCTUnwrap(guide.page)
+        XCTAssertTrue(contrast.keycaps.allSatisfy(\.outlined))
+        XCTAssertTrue(contrast.exampleBlocks.allSatisfy { $0.fill == nil && $0.border != nil })
+        XCTAssertEqual(guide.texts, texts)
     }
 
     func testMenuAndSettingsWindowOpenTheGuide() throws {
@@ -473,7 +544,7 @@ final class UsageGuideTests: XCTestCase {
                 settings.scheme = scheme
                 settings.incognito = true
                 runtime.save(settings)
-                let examples = UsageGuide.sections(scheme: scheme).flatMap(\.items).flatMap(\.examples)
+                let examples = UsageGuide.sections(scheme: scheme).flatMap(\.examples)
                 XCTAssertEqual(examples.count, 7)
                 for example in examples {
                     let before = host.text
