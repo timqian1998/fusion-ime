@@ -28,8 +28,9 @@ WASM = "fusion_web.wasm"
 NOTICES = "third-party-notices.txt"
 MARKDOWN_NOTICES = "third-party-notices.md"
 MANIFEST_VERSION = 2
-MAX_PACK_BYTES = 30_000_000
+MAX_PACK_BYTES = 22_000_000
 MAX_FILE_BYTES = 20_000_000
+MAX_ZH_LEXICON_BYTES = 12_000_000
 
 
 def run(*args, **kwargs):
@@ -146,7 +147,8 @@ def build(out, home, cargo_target):
     with staging_directory(out.parent) as stage:
         build_wasm()
         compiled = run("cargo", "run", "--locked", "--release", "-p", "fusion-cli", "--",
-                       "web-dict", full, stage, stdout=subprocess.PIPE,
+                       "web-dict", full, stage, "--people", ROOT / "data" / "famous_people.tsv",
+                       stdout=subprocess.PIPE,
                        text=True, encoding="utf-8")
         entries = json.loads(compiled.stdout)
         provenance = {entry["file"]: notices_builder.dictionary_metadata(stage / entry["file"], entry["kind"])
@@ -158,7 +160,8 @@ def build(out, home, cargo_target):
         for entry in entries:
             name = entry["file"]
             path = stage / name
-            if entry["bytes"] != path.stat().st_size or entry["bytes"] > MAX_FILE_BYTES:
+            limit = MAX_ZH_LEXICON_BYTES if name == "zh_lexicon.dict" else MAX_FILE_BYTES
+            if entry["bytes"] != path.stat().st_size or entry["bytes"] > limit:
                 raise ValueError(f"{name}: exceeds the file limit or has an incorrect size")
             entry.update(compressed_metadata(path))
             entry["sources"] = sorted(source for source, names in sources.items() if name in names)

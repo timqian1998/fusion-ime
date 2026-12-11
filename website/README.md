@@ -48,6 +48,8 @@ python tools/build_web_try.py --out website/try
 
 需要 Rust 的 `wasm32-unknown-unknown` 目标和 `FUSION_IME_HOME/dict/` 里的完整词典。所有来源都须在 `data/sources.json` 登记且允许分发。支持流式解压的浏览器会下载预压缩的 Wasm 和词典，其他浏览器下载原文件。第三方声明提供可直接打开的 `third-party-notices.txt`。没有 `try/` 时点按钮会提示载入失败，演示照常。
 
+O08b 生成的八份网页词典共 20.70 MB，gzip 共 8.23 MB，其中中文词表为 9.38 MB。网页中文按词频筛选普通词和有语料读音的人名，另保留一部分仅来自 Wikidata 的人名，并同步重建中文二元模型的词 ID。同一个人的中文写法被裁掉时，网页包也裁掉对应的拼音英文人名。中文词表上限为 12 MB，八份词典总上限为 22 MB。[筛选规则与测试命令](../engine/fusion-web/README.md)
+
 ## 演示数据
 
 `ime-demo-data.js` 由引擎生成，不要手改。生成方法：用完整词典对每个例子跑 `fusion-cli session --dict full <按键>`（全拼），每一键记下当前页 9 个候选。候选下面的小字按 Windows 外壳的规则（`candidate_display::candidate_note`）：外来语注原词，纯汉字日语词注假名读音。例子：`xiaoku`、`tsunami`、`keyboard`、`arubaito`、`nihaoshijie`。`computer`、`coffee` 后面跟着不通的中文整句候选，没有选。

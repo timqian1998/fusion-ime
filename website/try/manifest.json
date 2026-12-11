@@ -2,21 +2,23 @@
   "version": 2,
   "dictionaries": [
     {
-      "bytes": 7050182,
-      "entries": 167711,
+      "bytes": 9378585,
+      "entries": 218147,
       "file": "zh_lexicon.dict",
       "kind": 1,
-      "sha256": "608806163fe8cefd391d732b7380a6b3838b312c9584a074ca629720e1f2c578",
-      "gzip_bytes": 3596412,
-      "gzip_sha256": "5d9eceb9b4769d362b0998ffbe50307df42d250f9fe56e8a2dd3f0f16b8eadf0",
+      "sha256": "4239fb3f96f5db34d28e02d0cf7612b4fb6f49224edfb505d485710cb0f8f53e",
+      "gzip_bytes": 4181282,
+      "gzip_sha256": "d2d1d3e23475a793ed21f57264e6687997dbe7a3b1727ac61f5a24dff3fbdf5e",
       "sources": [
         "aishell-1-transcript",
         "aosp-pinyinime",
+        "fusion-ime-zh-common-words",
         "fusion-ime-zh-internet-words",
         "fusion-ime-zh-japan-life-words",
         "fusion-ime-zh-japan-places",
         "fusion-ime-zh-modern-sentences",
         "fusion-ime-zh-modern-words",
+        "googlebooks-chi-sim-unigrams",
         "jieba-dict",
         "mic-municipality-codes",
         "mozillazg-phrase-pinyin-data",
@@ -28,25 +30,28 @@
         "tatoeba-jpn",
         "thuocl",
         "unihan-mandarin",
+        "wikidata-famous-people",
         "zhwikinews-articles"
       ]
     },
     {
-      "bytes": 2281856,
-      "entries": 99003,
+      "bytes": 4442195,
+      "entries": 308874,
       "file": "zh_bigram.dict",
       "kind": 2,
-      "sha256": "f8b3ec51862d81a28b53fff4c31b8b5f68793afaf6c6745e255483392c381c2b",
-      "gzip_bytes": 745413,
-      "gzip_sha256": "3995dfb09320d5d41b046741817e28131bc5a624d1abca09e4deae9f89e42698",
+      "sha256": "517a53857f82e857dfe9c98d94a37cf0f710030fe8da50144f7b248329c37783",
+      "gzip_bytes": 1492967,
+      "gzip_sha256": "d2aa0f69156b39b3115979520ccbef491d086d5d0322a4ff73a689bf14525460",
       "sources": [
         "aishell-1-transcript",
         "aosp-pinyinime",
+        "fusion-ime-zh-common-words",
         "fusion-ime-zh-internet-words",
         "fusion-ime-zh-japan-life-words",
         "fusion-ime-zh-japan-places",
         "fusion-ime-zh-modern-sentences",
         "fusion-ime-zh-modern-words",
+        "googlebooks-chi-sim-unigrams",
         "jieba-dict",
         "mic-municipality-codes",
         "mozillazg-phrase-pinyin-data",
@@ -58,21 +63,23 @@
         "tatoeba-jpn",
         "thuocl",
         "unihan-mandarin",
+        "wikidata-famous-people",
         "zhwikinews-articles"
       ]
     },
     {
-      "bytes": 1042090,
+      "bytes": 1042316,
       "entries": 27007,
       "file": "ja_lexicon.dict",
       "kind": 3,
-      "sha256": "2ff31595872aac06060e861bb6715b3222d61b8a0fcdec5531872dfb482801a8",
-      "gzip_bytes": 416517,
-      "gzip_sha256": "7404339592092ba1b26264bacddd5822199e7ff06b02def56a758eb7a13372c7",
+      "sha256": "1827732201eab59371b82c2b1661fed4c40a378968a5dc39c01dc23d84c3f45d",
+      "gzip_bytes": 416632,
+      "gzip_sha256": "ee841511100a57f0933fca86d6f3356c2f42797b70e989149ef6811343d8538b",
       "sources": [
         "sudachidict-core",
         "sudachidict-small",
-        "tatoeba-jpn"
+        "tatoeba-jpn",
+        "wikidata-famous-people"
       ]
     },
     {
@@ -105,15 +112,16 @@
       ]
     },
     {
-      "bytes": 792778,
+      "bytes": 1485755,
       "entries": 45000,
       "file": "en_words.dict",
       "kind": 6,
-      "sha256": "b282f79ce8976e46162cbeeb40fc951358ee43f6030396294104df0ba71a0813",
-      "gzip_bytes": 320614,
-      "gzip_sha256": "2019aee18471c1f416df2f6314b9ac53928f6331924bc951f107c96f92d6c292",
+      "sha256": "d6c4ed2c7f31a25dbd9cdd3cfbc82c46a2cd21b82ea21feccf48a498a9dbb60d",
+      "gzip_bytes": 604130,
+      "gzip_sha256": "cdff6d6d633b277a5e26e99c46ff2502f06ac8b5346a530df351a09bb94c389f",
       "sources": [
-        "tatoeba-eng"
+        "tatoeba-eng",
+        "wikidata-famous-people"
       ]
     },
     {
@@ -131,30 +139,31 @@
       ]
     },
     {
-      "bytes": 1326307,
+      "bytes": 1326427,
       "entries": 28004,
       "file": "ja_mixed.dict",
       "kind": 8,
-      "sha256": "85bd6d6baa1e41e2b3167c6156860cb6064436ae1f5739324094ff40822a031b",
-      "gzip_bytes": 524371,
-      "gzip_sha256": "85c86cb3f593e4f2d6d34f11ced2ce83c3cce168749d8dc8764813b9800f2ed9",
+      "sha256": "a15b41f1752c983d41b13f3f64dc62156f71468734b86ed1d3ec2e25cdb3c74e",
+      "gzip_bytes": 524399,
+      "gzip_sha256": "ef3088ce4eb667b75f5e423be2380bf368622b25d66052f334f71ede423942a3",
       "sources": [
         "fusion-ime-ja-kanji-extra-readings",
         "opencc-japanese-variants",
         "sudachidict-core",
         "sudachidict-small",
         "tatoeba-jpn",
-        "unihan-mandarin"
+        "unihan-mandarin",
+        "wikidata-famous-people"
       ]
     }
   ],
-  "dictionary_bytes": 15519774,
+  "dictionary_bytes": 20701839,
   "wasm": {
     "file": "fusion_web.wasm",
-    "bytes": 1655942,
-    "sha256": "b33c9cb74429fb7162dde7a34fead56acaeb204de53890a8b7f50398c9a1b954",
-    "gzip_bytes": 505875,
-    "gzip_sha256": "e4b7d4d822a85038c243783675a6b0ce8c8b720162d81bb5f41f792b31d58831"
+    "bytes": 2338785,
+    "sha256": "59f343c31311722c02d7072433d8f0b8677a2931a5301d12acdfb7c1f524c994",
+    "gzip_bytes": 817576,
+    "gzip_sha256": "ccbfeb3f86a609c67d0533d0964c391336b17d7256d8d65c388168a8ce8ce468"
   },
   "sources": {
     "aishell-1-transcript": {
@@ -171,6 +180,11 @@
       "version": "T44",
       "url": "data/ja_kanji_extra_readings.tsv",
       "license": "GPL-3.0-only（项目自编，随项目授权）"
+    },
+    "fusion-ime-zh-common-words": {
+      "version": "T72",
+      "url": "data/zh_common_words.tsv",
+      "license": "项目自有数据"
     },
     "fusion-ime-zh-internet-words": {
       "version": "2026-12-08",
@@ -196,6 +210,11 @@
       "version": "T62",
       "url": "data/zh_modern_words.tsv",
       "license": "项目自有数据"
+    },
+    "googlebooks-chi-sim-unigrams": {
+      "version": "20200217（Chinese 2019）",
+      "url": "https://storage.googleapis.com/books/ngrams/books/20200217/chi_sim/1-00000-of-00001.gz",
+      "license": "CC-BY-3.0"
     },
     "jieba-dict": {
       "version": "v0.42.1",
@@ -272,6 +291,11 @@
       "url": "https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip",
       "license": "Unicode-3.0"
     },
+    "wikidata-famous-people": {
+      "version": "2026-12-09",
+      "url": "https://query-next.wikidata.org/sparql",
+      "license": "CC0-1.0"
+    },
     "wold-japanese": {
       "version": "WOLD 2009，CLDF v4.0",
       "url": "https://codeload.github.com/lexibank/wold/zip/refs/tags/v4.0",
@@ -288,13 +312,13 @@
   "attachments": [
     {
       "file": "third-party-notices.txt",
-      "bytes": 154956,
-      "sha256": "77c5a2a70c7757bcd27a815e24ee0c035924a02eb5103ce3c83c2e3e6e7256ef"
+      "bytes": 176418,
+      "sha256": "c4a0a1a41853da5305b0c0e583d1b49c77429568fb79b7928c0b22fe6dbdcbe7"
     },
     {
       "file": "third-party-notices.md",
-      "bytes": 154956,
-      "sha256": "77c5a2a70c7757bcd27a815e24ee0c035924a02eb5103ce3c83c2e3e6e7256ef"
+      "bytes": 176418,
+      "sha256": "c4a0a1a41853da5305b0c0e583d1b49c77429568fb79b7928c0b22fe6dbdcbe7"
     },
     {
       "file": "third-party-attribution.zip",

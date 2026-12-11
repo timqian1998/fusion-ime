@@ -231,12 +231,34 @@ fn web_quality_matches_full_pack() {
             DictionaryPack::map(&web).unwrap(),
         )
     };
+    let web_views = web_pack.views();
+    let lexicon = web_views.get(Kind::Chinese).unwrap();
+    let word_model = web_views.get(Kind::ChineseBigram).unwrap();
+    assert_eq!(lexicon.vocabulary_crc(), word_model.vocabulary_crc());
+    assert!(!word_model.is_legacy_chinese_bigram());
+    assert!(
+        word_model.entry_count() > 0,
+        "web word model has no bigrams"
+    );
+    for line in include_str!("../../../data/zh_common_words.tsv")
+        .lines()
+        .skip(1)
+    {
+        let mut fields = line.split('\t');
+        let word = fields.next().unwrap();
+        if fields.nth(1) != Some("alias") {
+            assert!(
+                lexicon.zh_word_id(word).unwrap().is_some(),
+                "missing {word}"
+            );
+        }
+    }
     let cases: Vec<Value> = serde_json::from_str(include_str!("../tests/quality.json")).unwrap();
     for case in cases {
         let scheme = serde_json::from_value(case["scheme"].clone()).unwrap();
         let keys = case["keys"].as_str().unwrap();
         let full = type_keys(&mut Trial::new(full_pack.views(), scheme), keys);
-        let web = type_keys(&mut Trial::new(web_pack.views(), scheme), keys);
+        let web = type_keys(&mut Trial::new(web_views, scheme), keys);
         let expected = candidate_texts(&full);
         let actual = candidate_texts(&web);
         eprintln!("{keys}: full {expected:?}; web {actual:?}");
@@ -256,4 +278,18 @@ fn web_quality_matches_full_pack() {
             assert_eq!(actual.first(), Some(&first), "web {keys}");
         }
     }
+    // A sentence whose first candidate in the web pack depends on the model.
+    let web_without_model = DictionarySet::new(
+        Kind::ALL
+            .into_iter()
+            .filter(|&kind| kind != Kind::ChineseBigram)
+            .filter_map(|kind| web_views.get(kind)),
+    )
+    .unwrap();
+    let first = |views| {
+        type_keys(&mut Trial::new(views, Scheme::Quanpin), "bushizhengfu")["candidates"][0]["text"]
+            .clone()
+    };
+    assert_eq!(first(web_views), "布什政府");
+    assert_ne!(first(web_without_model), "布什政府");
 }

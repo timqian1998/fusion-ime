@@ -88,7 +88,11 @@ class BuildWebTryTest(unittest.TestCase):
         }}]
 
         def compile_dictionary(*args, **kwargs):
-            (args[-1] / "zh_lexicon.dict").write_bytes(dictionary)
+            command, full, stage, flag, people = args[-5:]
+            self.assertEqual((command, full, flag, people), (
+                "web-dict", home / "dict", "--people", root / "data" / "famous_people.tsv",
+            ))
+            (stage / "zh_lexicon.dict").write_bytes(dictionary)
             entries = [{"file": "zh_lexicon.dict", "kind": 1, "bytes": len(dictionary), "entries": 8}]
             return CompletedProcess(args, 0, json.dumps(entries))
 
