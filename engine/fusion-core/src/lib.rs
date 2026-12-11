@@ -385,7 +385,8 @@ impl<'dict> Engine<'dict> {
             },
         );
         lookup.place_chinese_long_word(self.settings.ranking.page_size, query.limit);
-        lookup.place_corrections(lookup.pinyin.complete, query.limit);
+        lookup.place_next_initial_words(query.limit);
+        lookup.place_corrections(query.limit);
         if let Some(abbreviation) =
             candidates::abbreviations::Abbreviation::lookup(&self.settings, query)
         {

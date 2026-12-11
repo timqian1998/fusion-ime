@@ -5,6 +5,104 @@ import FusionKit
 import QuartzCore
 #endif
 
+public struct KeyboardPerformance {
+    public static let slowKeyMilliseconds = 16.0
+
+    struct Timing: Codable {
+        let n: Int
+        let p50: Double
+        let p95: Double
+        let max: Double
+        let firstFive: [Double]
+
+        init?(_ samples: [Double]) {
+            guard !samples.isEmpty else { return nil }
+            let sorted = samples.sorted()
+            n = samples.count
+            p50 = Self.rounded(sorted[(samples.count - 1) / 2])
+            p95 = Self.rounded(sorted[Int(ceil(Double(samples.count) * 0.95)) - 1])
+            max = Self.rounded(sorted[samples.count - 1])
+            firstFive = samples.prefix(5).map(Self.rounded)
+        }
+
+        private static func rounded(_ milliseconds: Double) -> Double {
+            (milliseconds * 1000).rounded() / 1000
+        }
+    }
+
+    struct Summary: Codable {
+        let keyCount: Int
+        let slowKeys: Int
+        let edgeTouchesRecognizersChanged: Int
+        let pressToPopupMs: Timing?
+        let keyToDrawMs: Timing?
+        let setMarkedTextMs: Timing?
+        let keyToMarkedTextMs: Timing?
+    }
+
+    public private(set) var keyCount = 0
+    public var edgeTouchesRecognizersChanged = 0
+    private var slowKeys = 0
+    private var presses: [Double] = []
+    private var draws: [Double] = []
+    private var marks: [Double] = []
+    private var markLatencies: [Double] = []
+
+    public init() {}
+
+    public mutating func recordKey() { keyCount += 1 }
+
+    public mutating func recordPress(at start: TimeInterval, submittedAt end: TimeInterval) {
+        presses.append(max(0, end - start) * 1000)
+    }
+
+    public mutating func recordDraw(milliseconds: Double) {
+        draws.append(milliseconds)
+        if milliseconds > Self.slowKeyMilliseconds { slowKeys += 1 }
+    }
+
+    public mutating func recordMark(duration: TimeInterval, keyAt: TimeInterval?, returnedAt: TimeInterval) {
+        marks.append(duration * 1000)
+        if let keyAt { markLatencies.append(max(0, returnedAt - keyAt) * 1000) }
+    }
+
+    public func save(in directory: URL?) throws {
+        guard let directory else { throw CocoaError(.fileNoSuchFile) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let lock = directory.appendingPathComponent("keyboard-perf.lock")
+        let descriptor = open(lock.path, O_CREAT | O_WRONLY, S_IRUSR | S_IWUSR)
+        guard descriptor >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        defer { close(descriptor) }
+        guard flock(descriptor, LOCK_EX) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        let file = directory.appendingPathComponent("keyboard-perf.json")
+        var reports = try Self.load(from: file)
+        reports.append(summary)
+        try Self.encode(Array(reports.suffix(20))).write(to: file, options: .atomic)
+    }
+
+    public func appearanceReport() throws -> Data { try Self.encode(summary) }
+
+    private var summary: Summary {
+        Summary(keyCount: keyCount, slowKeys: slowKeys, edgeTouchesRecognizersChanged: edgeTouchesRecognizersChanged,
+                pressToPopupMs: Timing(presses), keyToDrawMs: Timing(draws),
+                setMarkedTextMs: Timing(marks), keyToMarkedTextMs: Timing(markLatencies))
+    }
+
+    private static func load(from file: URL) throws -> [Summary] {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        do { return try decoder.decode([Summary].self, from: Data(contentsOf: file)) }
+        catch let error as CocoaError where error.code == .fileReadNoSuchFile { return [] }
+    }
+
+    private static func encode(_ reports: some Encodable) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(reports)
+    }
+}
+
 public enum KeyboardDiagnostics {
     public struct Failure: Error, CustomStringConvertible {
         public let description: String

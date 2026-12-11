@@ -1,0 +1,496 @@
+split	verb	object	pinyin
+dev	查	资料	cha zi liao
+dev	查	数据	cha shu ju
+dev	查	信息	cha xin xi
+dev	查	字典	cha zi dian
+dev	查	地图	cha di tu
+dev	查	订单	cha ding dan
+dev	查	航班	cha hang ban
+dev	查	成绩	cha cheng ji
+holdout	查	档案	cha dang an
+holdout	查	余额	cha yu e
+holdout	查	记录	cha ji lu
+dev	看	电影	kan dian ying
+dev	看	书	kan shu
+dev	看	新闻	kan xin wen
+dev	看	报纸	kan bao zhi
+dev	看	地图	kan di tu
+dev	看	手机	kan shou ji
+dev	看	医生	kan yi sheng
+dev	看	比赛	kan bi sai
+holdout	看	动画	kan dong hua
+holdout	看	通知	kan tong zhi
+holdout	看	展览	kan zhan lan
+dev	写	作业	xie zuo ye
+dev	写	代码	xie dai ma
+dev	写	日记	xie ri ji
+dev	写	论文	xie lun wen
+dev	写	邮件	xie you jian
+dev	写	信	xie xin
+dev	写	故事	xie gu shi
+dev	写	笔记	xie bi ji
+holdout	写	剧本	xie ju ben
+holdout	写	报告	xie bao gao
+holdout	写	简历	xie jian li
+dev	打	电话	da dian hua
+dev	打	字	da zi
+dev	打	篮球	da lan qiu
+dev	打	网球	da wang qiu
+dev	打	牌	da pai
+dev	打	疫苗	da yi miao
+dev	打	工	da gong
+dev	打	鼓	da gu
+holdout	打	太极	da tai ji
+holdout	打	水	da shui
+holdout	打	羽毛球	da yu mao qiu
+dev	买	东西	mai dong xi
+dev	买	衣服	mai yi fu
+dev	买	水果	mai shui guo
+dev	买	手机	mai shou ji
+dev	买	机票	mai ji piao
+dev	买	门票	mai men piao
+dev	买	保险	mai bao xian
+dev	买	牛奶	mai niu nai
+holdout	买	房子	mai fang zi
+holdout	买	文具	mai wen ju
+holdout	买	玩具	mai wan ju
+dev	卖	菜	mai cai
+dev	卖	房	mai fang
+dev	卖	花	mai hua
+dev	卖	票	mai piao
+dev	卖	废品	mai fei pin
+dev	卖	二手车	mai er shou che
+dev	卖	海鲜	mai hai xian
+dev	卖	零食	mai ling shi
+holdout	卖	包子	mai bao zi
+holdout	卖	鞋子	mai xie zi
+holdout	卖	茶叶	mai cha ye
+dev	听	音乐	ting yin yue
+dev	听	讲座	ting jiang zuo
+dev	听	歌	ting ge
+dev	听	广播	ting guang bo
+dev	听	故事	ting gu shi
+dev	听	课	ting ke
+dev	听	评书	ting ping shu
+dev	听	录音	ting lu yin
+holdout	听	播客	ting bo ke
+holdout	听	相声	ting xiang sheng
+holdout	听	口令	ting kou ling
+dev	玩	游戏	wan you xi
+dev	玩	积木	wan ji mu
+dev	玩	拼图	wan pin tu
+dev	玩	风筝	wan feng zheng
+dev	玩	滑板	wan hua ban
+dev	玩	手机	wan shou ji
+dev	玩	泥巴	wan ni ba
+dev	玩	魔方	wan mo fang
+holdout	玩	模型	wan mo xing
+holdout	玩	弹珠	wan dan zhu
+holdout	玩	纸牌	wan zhi pai
+dev	做	饭	zuo fan
+dev	做	蛋糕	zuo dan gao
+dev	做	生意	zuo sheng yi
+dev	做	实验	zuo shi yan
+dev	做	手工	zuo shou gong
+dev	做	练习	zuo lian xi
+dev	做	家务	zuo jia wu
+dev	做	预算	zuo yu suan
+holdout	做	表格	zuo biao ge
+holdout	做	手术	zuo shou shu
+holdout	做	调查	zuo diao cha
+dev	洗	碗	xi wan
+dev	洗	衣服	xi yi fu
+dev	洗	水果	xi shui guo
+dev	洗	头发	xi tou fa
+dev	洗	袜子	xi wa zi
+dev	洗	手	xi shou
+dev	洗	脸	xi lian
+dev	洗	窗帘	xi chuang lian
+holdout	洗	床单	xi chuang dan
+holdout	洗	汽车	xi qi che
+holdout	洗	抹布	xi mo bu
+dev	找	工作	zhao gong zuo
+dev	找	钥匙	zhao yao shi
+dev	找	朋友	zhao peng you
+dev	找	座位	zhao zuo wei
+dev	找	房子	zhao fang zi
+dev	找	医生	zhao yi sheng
+dev	找	厕所	zhao ce suo
+dev	找	借口	zhao jie kou
+holdout	找	证据	zhao zheng ju
+holdout	找	路	zhao lu
+holdout	找	客服	zhao ke fu
+dev	开	会	kai hui
+dev	开	灯	kai deng
+dev	开	门	kai men
+dev	开	窗	kai chuang
+dev	开	电视	kai dian shi
+dev	开	发票	kai fa piao
+dev	开	电脑	kai dian nao
+dev	开	玩笑	kai wan xiao
+holdout	开	暖气	kai nuan qi
+holdout	开	空调	kai kong tiao
+holdout	开	收据	kai shou ju
+dev	关	灯	guan deng
+dev	关	门	guan men
+dev	关	窗	guan chuang
+dev	关	电视	guan dian shi
+dev	关	空调	guan kong tiao
+dev	关	水龙头	guan shui long tou
+dev	关	麦克风	guan mai ke feng
+dev	关	电脑	guan dian nao
+holdout	关	闹钟	guan nao zhong
+holdout	关	电源	guan dian yuan
+holdout	关	冰箱	guan bing xiang
+dev	上	课	shang ke
+dev	上	网	shang wang
+dev	上	班	shang ban
+dev	上	楼	shang lou
+dev	上	车	shang che
+dev	上	飞机	shang fei ji
+dev	上	厕所	shang ce suo
+dev	上	台	shang tai
+holdout	上	学	shang xue
+holdout	上	节目	shang jie mu
+holdout	上	菜	shang cai
+dev	下	棋	xia qi
+dev	下	楼	xia lou
+dev	下	车	xia che
+dev	下	单	xia dan
+dev	下	班	xia ban
+dev	下	课	xia ke
+dev	下	馆子	xia guan zi
+dev	下	命令	xia ming ling
+holdout	下	地铁	xia di tie
+holdout	下	围棋	xia wei qi
+holdout	下	台	xia tai
+dev	发	电邮	fa dian you
+dev	发	邮件	fa you jian
+dev	发	照片	fa zhao pian
+dev	发	短信	fa duan xin
+dev	发	红包	fa hong bao
+dev	发	通知	fa tong zhi
+dev	发	消息	fa xiao xi
+dev	发	工资	fa gong zi
+holdout	发	视频	fa shi pin
+holdout	发	邀请	fa yao qing
+holdout	发	传单	fa chuan dan
+dev	搜	资料	sou zi liao
+dev	搜	图片	sou tu pian
+dev	搜	新闻	sou xin wen
+dev	搜	视频	sou shi pin
+dev	搜	答案	sou da an
+dev	搜	题目	sou ti mu
+dev	搜	房间	sou fang jian
+dev	搜	关键词	sou guan jian ci
+holdout	搜	网页	sou wang ye
+holdout	搜	地址	sou di zhi
+holdout	搜	号码	sou hao ma
+dev	读	书	du shu
+dev	读	文章	du wen zhang
+dev	读	报纸	du bao zhi
+dev	读	小说	du xiao shuo
+dev	读	课文	du ke wen
+dev	读	诗	du shi
+dev	读	史书	du shi shu
+dev	读	信件	du xin jian
+holdout	读	古文	du gu wen
+holdout	读	数据	du shu ju
+holdout	读	教材	du jiao cai
+dev	学	中文	xue zhong wen
+dev	学	英语	xue ying yu
+dev	学	日语	xue ri yu
+dev	学	数学	xue shu xue
+dev	学	物理	xue wu li
+dev	学	历史	xue li shi
+dev	学	舞蹈	xue wu dao
+dev	学	编程	xue bian cheng
+holdout	学	书法	xue shu fa
+holdout	学	钢琴	xue gang qin
+holdout	学	游泳	xue you yong
+dev	问	路	wen lu
+dev	问	价格	wen jia ge
+dev	问	医生	wen yi sheng
+dev	问	老师	wen lao shi
+dev	问	时间	wen shi jian
+dev	问	原因	wen yuan yin
+dev	问	意见	wen yi jian
+dev	问	问题	wen wen ti
+holdout	问	名字	wen ming zi
+holdout	问	地址	wen di zhi
+holdout	问	方向	wen fang xiang
+dev	订	机票	ding ji piao
+dev	订	酒店	ding jiu dian
+dev	订	房间	ding fang jian
+dev	订	报纸	ding bao zhi
+dev	订	杂志	ding za zhi
+dev	订	门票	ding men piao
+dev	订	火车票	ding huo che piao
+dev	订	外卖	ding wai mai
+holdout	订	鲜花	ding xian hua
+holdout	订	餐位	ding can wei
+holdout	订	蛋糕	ding dan gao
+dev	交	作业	jiao zuo ye
+dev	交	学费	jiao xue fei
+dev	交	房租	jiao fang zu
+dev	交	税	jiao shui
+dev	交	稿子	jiao gao zi
+dev	交	朋友	jiao peng you
+dev	交	电费	jiao dian fei
+dev	交	材料	jiao cai liao
+holdout	交	押金	jiao ya jin
+holdout	交	话费	jiao hua fei
+holdout	交	申请	jiao shen qing
+dev	换	衣服	huan yi fu
+dev	换	鞋	huan xie
+dev	换	座位	huan zuo wei
+dev	换	密码	huan mi ma
+dev	换	零钱	huan ling qian
+dev	换	头像	huan tou xiang
+dev	换	电池	huan dian chi
+dev	换	轮胎	huan lun tai
+holdout	换	滤芯	huan lv xin
+holdout	换	房间	huan fang jian
+holdout	换	床单	huan chuang dan
+dev	借	书	jie shu
+dev	借	钱	jie qian
+dev	借	雨伞	jie yu san
+dev	借	工具	jie gong ju
+dev	借	电脑	jie dian nao
+dev	借	充电宝	jie chong dian bao
+dev	借	手机	jie shou ji
+dev	借	相机	jie xiang ji
+holdout	借	字典	jie zi dian
+holdout	借	自行车	jie zi xing che
+holdout	借	橡皮	jie xiang pi
+dev	还	车	huan che
+dev	还	债	huan zhai
+dev	还	书	huan shu
+dev	还	雨伞	huan yu san
+dev	还	钱	huan qian
+dev	还	押金	huan ya jin
+dev	还	钥匙	huan yao shi
+dev	还	贷款	huan dai kuan
+holdout	还	家具	huan jia ju
+holdout	还	工具	huan gong ju
+holdout	还	相机	huan xiang ji
+dev	存	钱	cun qian
+dev	存	文件	cun wen jian
+dev	存	照片	cun zhao pian
+dev	存	档案	cun dang an
+dev	存	视频	cun shi pin
+dev	存	书签	cun shu qian
+dev	存	号码	cun hao ma
+dev	存	草稿	cun cao gao
+holdout	存	数据	cun shu ju
+holdout	存	零钱	cun ling qian
+holdout	存	行李	cun xing li
+dev	取	钱	qu qian
+dev	取	快递	qu kuai di
+dev	取	票	qu piao
+dev	取	行李	qu xing li
+dev	取	钥匙	qu yao shi
+dev	取	名字	qu ming zi
+dev	取	报告	qu bao gao
+dev	取	外卖	qu wai mai
+holdout	取	包裹	qu bao guo
+holdout	取	药	qu yao
+holdout	取	样本	qu yang ben
+dev	拍	照	pai zhao
+dev	拍	照片	pai zhao pian
+dev	拍	电影	pai dian ying
+dev	拍	视频	pai shi pin
+dev	拍	广告	pai guang gao
+dev	拍	桌子	pai zhuo zi
+dev	拍	皮球	pai pi qiu
+dev	拍	合影	pai he ying
+holdout	拍	短片	pai duan pian
+holdout	拍	证件照	pai zheng jian zhao
+holdout	拍	婚纱照	pai hun sha zhao
+dev	画	画	hua hua
+dev	画	地图	hua di tu
+dev	画	图表	hua tu biao
+dev	画	草图	hua cao tu
+dev	画	人像	hua ren xiang
+dev	画	漫画	hua man hua
+dev	画	眼线	hua yan xian
+dev	画	头像	hua tou xiang
+holdout	画	房子	hua fang zi
+holdout	画	花纹	hua hua wen
+holdout	画	直线	hua zhi xian
+dev	唱	歌	chang ge
+dev	唱	戏	chang xi
+dev	唱	国歌	chang guo ge
+dev	唱	民歌	chang min ge
+dev	唱	儿歌	chang er ge
+dev	唱	童谣	chang tong yao
+dev	唱	山歌	chang shan ge
+dev	唱	情歌	chang qing ge
+holdout	唱	粤语歌	chang yue yu ge
+holdout	唱	英文歌	chang ying wen ge
+holdout	唱	京剧	chang jing ju
+dev	修	车	xiu che
+dev	修	电脑	xiu dian nao
+dev	修	手机	xiu shou ji
+dev	修	屋顶	xiu wu ding
+dev	修	空调	xiu kong tiao
+dev	修	钟表	xiu zhong biao
+dev	修	电器	xiu dian qi
+dev	修	水管	xiu shui guan
+holdout	修	相机	xiu xiang ji
+holdout	修	冰箱	xiu bing xiang
+holdout	修	路灯	xiu lu deng
+dev	充	电	chong dian
+dev	充	话费	chong hua fei
+dev	充	会员	chong hui yuan
+dev	充	流量	chong liu liang
+dev	充	电费	chong dian fei
+dev	充	电瓶	chong dian ping
+dev	充	公交卡	chong gong jiao ka
+dev	充	饭卡	chong fan ka
+holdout	充	气	chong qi
+holdout	充	油卡	chong you ka
+holdout	充	电动车	chong dian dong che
+dev	退	货	tui huo
+dev	退	票	tui piao
+dev	退	押金	tui ya jin
+dev	退	房	tui fang
+dev	退	机票	tui ji piao
+dev	退	学费	tui xue fei
+dev	退	定金	tui ding jin
+dev	退	门票	tui men piao
+holdout	退	房款	tui fang kuan
+holdout	退	差价	tui cha jia
+holdout	退	会费	tui hui fei
+dev	等	车	deng che
+dev	等	人	deng ren
+dev	等	朋友	deng peng you
+dev	等	通知	deng tong zhi
+dev	等	雨	deng yu
+dev	等	结果	deng jie guo
+dev	等	公交	deng gong jiao
+dev	等	消息	deng xiao xi
+holdout	等	航班	deng hang ban
+holdout	等	绿灯	deng lv deng
+holdout	等	回复	deng hui fu
+dev	叫	车	jiao che
+dev	叫	外卖	jiao wai mai
+dev	叫	救护车	jiao jiu hu che
+dev	叫	出租车	jiao chu zu che
+dev	叫	人	jiao ren
+dev	叫	医生	jiao yi sheng
+dev	叫	警察	jiao jing cha
+dev	叫	名字	jiao ming zi
+holdout	叫	代驾	jiao dai jia
+holdout	叫	快递	jiao kuai di
+holdout	叫	服务员	jiao fu wu yuan
+dev	点	菜	dian cai
+dev	点	歌	dian ge
+dev	点	灯	dian deng
+dev	点	外卖	dian wai mai
+dev	点	蜡烛	dian la zhu
+dev	点	奶茶	dian nai cha
+dev	点	咖啡	dian ka fei
+dev	点	香薰	dian xiang xun
+holdout	点	蚊香	dian wen xiang
+holdout	点	饮料	dian yin liao
+holdout	点	按钮	dian an niu
+dev	检查	身体	jian cha shen ti
+dev	检查	作业	jian cha zuo ye
+dev	检查	设备	jian cha she bei
+dev	检查	文件	jian cha wen jian
+dev	检查	行李	jian cha xing li
+dev	检查	地址	jian cha di zhi
+dev	检查	邮箱	jian cha you xiang
+dev	检查	合同	jian cha he tong
+holdout	检查	账单	jian cha zhang dan
+holdout	检查	视力	jian cha shi li
+holdout	检查	签名	jian cha qian ming
+dev	整理	房间	zheng li fang jian
+dev	整理	资料	zheng li zi liao
+dev	整理	笔记	zheng li bi ji
+dev	整理	桌面	zheng li zhuo mian
+dev	整理	文件	zheng li wen jian
+dev	整理	衣服	zheng li yi fu
+dev	整理	书架	zheng li shu jia
+dev	整理	名单	zheng li ming dan
+holdout	整理	相册	zheng li xiang ce
+holdout	整理	档案	zheng li dang an
+holdout	整理	行李	zheng li xing li
+dev	阅读	文章	yue du wen zhang
+dev	阅读	小说	yue du xiao shuo
+dev	阅读	文件	yue du wen jian
+dev	阅读	报纸	yue du bao zhi
+dev	阅读	材料	yue du cai liao
+dev	阅读	说明书	yue du shuo ming shu
+dev	阅读	信件	yue du xin jian
+dev	阅读	新闻	yue du xin wen
+holdout	阅读	简历	yue du jian li
+holdout	阅读	评论	yue du ping lun
+holdout	阅读	诗歌	yue du shi ge
+dev	预订	酒店	yu ding jiu dian
+dev	预订	机票	yu ding ji piao
+dev	预订	餐厅	yu ding can ting
+dev	预订	房间	yu ding fang jian
+dev	预订	门票	yu ding men piao
+dev	预订	餐位	yu ding can wei
+dev	预订	船票	yu ding chuan piao
+dev	预订	场地	yu ding chang di
+holdout	预订	座位	yu ding zuo wei
+holdout	预订	蛋糕	yu ding dan gao
+holdout	预订	车票	yu ding che piao
+dev	购买	门票	gou mai men piao
+dev	购买	保险	gou mai bao xian
+dev	购买	药品	gou mai yao pin
+dev	购买	食材	gou mai shi cai
+dev	购买	书籍	gou mai shu ji
+dev	购买	设备	gou mai she bei
+dev	购买	商品	gou mai shang pin
+dev	购买	文具	gou mai wen ju
+holdout	购买	家具	gou mai jia ju
+holdout	购买	礼品	gou mai li pin
+holdout	购买	电脑	gou mai dian nao
+dev	维修	设备	wei xiu she bei
+dev	维修	车辆	wei xiu che liang
+dev	维修	冰箱	wei xiu bing xiang
+dev	维修	空调	wei xiu kong tiao
+dev	维修	电脑	wei xiu dian nao
+dev	维修	电梯	wei xiu dian ti
+dev	维修	管道	wei xiu guan dao
+dev	维修	自行车	wei xiu zi xing che
+holdout	维修	钟表	wei xiu zhong biao
+holdout	维修	打印机	wei xiu da yin ji
+holdout	维修	暖气	wei xiu nuan qi
+dev	搜索	网页	sou suo wang ye
+dev	搜索	图片	sou suo tu pian
+dev	搜索	地址	sou suo di zhi
+dev	搜索	资料	sou suo zi liao
+dev	搜索	新闻	sou suo xin wen
+dev	搜索	商品	sou suo shang pin
+dev	搜索	视频	sou suo shi pin
+dev	搜索	号码	sou suo hao ma
+holdout	搜索	文件	sou suo wen jian
+holdout	搜索	菜谱	sou suo cai pu
+holdout	搜索	答案	sou suo da an
+dev	下载	文件	xia zai wen jian
+dev	下载	软件	xia zai ruan jian
+dev	下载	视频	xia zai shi pin
+dev	下载	音乐	xia zai yin yue
+dev	下载	图片	xia zai tu pian
+dev	下载	地图	xia zai di tu
+dev	下载	附件	xia zai fu jian
+dev	下载	应用	xia zai ying yong
+holdout	下载	文档	xia zai wen dang
+holdout	下载	游戏	xia zai you xi
+holdout	下载	数据	xia zai shu ju
+dev	上传	视频	shang chuan shi pin
+dev	上传	文件	shang chuan wen jian
+dev	上传	照片	shang chuan zhao pian
+dev	上传	图片	shang chuan tu pian
+dev	上传	附件	shang chuan fu jian
+dev	上传	作业	shang chuan zuo ye
+dev	上传	简历	shang chuan jian li
+dev	上传	证件	shang chuan zheng jian
+holdout	上传	录音	shang chuan lu yin
+holdout	上传	数据	shang chuan shu ju
+holdout	上传	文档	shang chuan wen dang

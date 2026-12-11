@@ -37,6 +37,7 @@ PROJECT_LICENSES = {
     "项目自有数据", "项目自有数据（自编部分）", "GPL-3.0-only（项目自编，随项目授权）",
 }
 DATA_LICENSES = {
+    "CC-BY-3.0": {"CC-BY-3.0"},
     "CC-BY-2.0-FR OR CC0-1.0，按句": {"CC-BY-2.0-FR", "CC0-1.0"},
     "CC-BY-2.0-FR OR CC0-1.0，按句；含公有领域 Tanaka Corpus": {"CC-BY-2.0-FR", "CC0-1.0"},
     "公共数据利用规约 1.0（可按 CC BY 4.0 使用）": {"CC-BY-4.0"},
@@ -83,6 +84,7 @@ FIXTURES = ROOT / "data/fixtures"
 LICENSE_URLS = {
     "Apache-2.0": "https://www.apache.org/licenses/LICENSE-2.0.txt",
     "CC-BY-2.0-FR": "https://creativecommons.org/licenses/by/2.0/fr/legalcode",
+    "CC-BY-3.0": "https://creativecommons.org/licenses/by/3.0/legalcode",
     "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
     "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt",
     "Unicode-3.0": "https://www.unicode.org/license.txt",
@@ -451,14 +453,16 @@ def run(home, output, manifest, crates, check=False, attribution=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="compare against the checked-in notice")
+    parser.add_argument("--check", action="store_true", help="compare against the existing notice")
+    parser.add_argument("--notice-path", type=Path, default=ROOT / "THIRD_PARTY_NOTICES.md",
+                        help="read or write the notice at this path")
     parser.add_argument("--attribution-dir", type=Path, metavar="DIR",
                         help="write the attribution archive alongside a release package")
     args = parser.parse_args()
     try:
         manifest = {source["id"]: source for source in read_json(ROOT / "data/sources.json")}
         archive = None if args.attribution_dir is None else args.attribution_dir / ARTIFACT
-        run(cache_home(), ROOT / "THIRD_PARTY_NOTICES.md", manifest,
+        run(cache_home(), args.notice_path, manifest,
             collect_crates(), args.check, archive)
     except (OSError, ValueError, KeyError, TypeError, struct.error, subprocess.CalledProcessError) as error:
         print(f"build_notices: {error}", file=sys.stderr)

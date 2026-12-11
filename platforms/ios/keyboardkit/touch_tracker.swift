@@ -8,6 +8,8 @@ public struct TouchTracker<ID: Hashable> {
 
     public enum Effect: Equatable {
         case key(KeyboardKey, at: TimeInterval, repeating: Bool, heldShift: Bool = false)
+        case releaseHeldShift(pressedAt: TimeInterval)
+        case restorePanel(KeyboardPanel)
         case bar(BarAction)
         case scheduleTimer(ID, after: TimeInterval)
         case cancelTimer(ID)
@@ -25,6 +27,7 @@ public struct TouchTracker<ID: Hashable> {
     private struct Contact {
         let origin: KeyboardKey?
         let order: Int
+        let pressedAt: TimeInterval
         var current: KeyboardKey?
         var holding = false
         var repeats = 0
@@ -32,8 +35,16 @@ public struct TouchTracker<ID: Hashable> {
         var duringMenu = false
         var heldShift = false
         var usedAsShift = false
+        var pageStart: (panel: KeyboardPanel, hit: CGRect)?
+
+        func slideTarget(at point: CGPoint, in layout: KeyboardLayout?) -> KeyboardKey? {
+            guard let pageStart, let layout, pageStart.panel != layout.panel, !pageStart.hit.contains(point),
+                  let key = layout.frame(at: point)?.key, key.isPrintable || key == .comma else { return nil }
+            return key
+        }
 
         func target(at point: CGPoint, in layout: KeyboardLayout?) -> KeyboardKey? {
+            if pageStart != nil { return slideTarget(at: point, in: layout) }
             guard let origin, let key = layout?.frame(at: point)?.key else { return nil }
             if origin.isPrintable { return key.isPrintable ? key : nil }
             return key == origin ? key : nil
@@ -43,6 +54,7 @@ public struct TouchTracker<ID: Hashable> {
     private var contacts: [ID: Contact] = [:]
     private var order = 0
     private var pendingKey: ID?
+    private var pageContact: ID?
     private var menuOwner: ID?
     private var summary = Summary()
 
@@ -55,6 +67,11 @@ public struct TouchTracker<ID: Hashable> {
     }
 
     public init() {}
+
+    public static func deliverPress(_ effects: [Effect], submitFeedback: () -> Void, apply: ([Effect]) -> Void) {
+        submitFeedback()
+        apply(effects)
+    }
 
     public mutating func handle(_ phase: Phase, id: ID, point: CGPoint, time: TimeInterval,
                                 layout: KeyboardLayout?, bar: BarLayout? = nil,
@@ -72,7 +89,7 @@ public struct TouchTracker<ID: Hashable> {
         guard contacts[id] == nil else { return [] }
         order += 1
         if !choices.isEmpty {
-            contacts[id] = Contact(origin: nil, order: order, duringMenu: true)
+            contacts[id] = Contact(origin: nil, order: order, pressedAt: time, duringMenu: true)
             if menuOwner == nil {
                 menuOwner = id
                 selected = choice(at: point)
@@ -80,9 +97,17 @@ public struct TouchTracker<ID: Hashable> {
             return []
         }
 
-        let key = layout?.frame(at: point)?.key
-        var contact = Contact(origin: key, order: order, current: key)
+        let frame = layout?.frame(at: point)
+        let key = frame?.key
+        var contact = Contact(origin: key, order: order, pressedAt: time, current: key)
         var effects = key == nil ? [] : commitPendingKey(at: time)
+        if key != nil, let pageContact {
+            // A second finger can type on the new page. Its key takes precedence
+            // over returning to the old page when the first finger lifts.
+            contacts[pageContact]?.pageStart = nil
+            contacts[pageContact]?.current = nil
+            self.pageContact = nil
+        }
         if case .letter? = key,
            let shift = contacts.first(where: { !$0.value.duringMenu && $0.value.current == .shift })?.key {
             contact.heldShift = true
@@ -92,6 +117,14 @@ public struct TouchTracker<ID: Hashable> {
         if key == .backspace || key == .comma {
             contact.holding = true
             effects.append(.scheduleTimer(id, after: key == .backspace ? DeleteRepeat.delay : 0.38))
+        }
+        if let key, key.actsOnPress {
+            contact.sentKey = true
+            if key.switchesPage, let layout, let frame {
+                contact.pageStart = (layout.panel, frame.hit)
+                pageContact = id
+            }
+            effects.append(.key(key, at: time, repeating: false))
         }
         contacts[id] = contact
         return effects
@@ -125,7 +158,8 @@ public struct TouchTracker<ID: Hashable> {
         if menuOwner == id { selected = choice(at: point) }
         guard !contact.duringMenu,
               contact.origin?.isPrintable != true || pendingKey == id,
-              !contact.sentKey || contact.origin == .backspace else { return [] }
+              !contact.sentKey || contact.origin == .backspace || contact.origin == .shift
+                || contact.pageStart != nil else { return [] }
         contact.current = contact.target(at: point, in: layout)
         let cancelTimer = contact.holding && contact.current == nil
         if cancelTimer { contact.holding = false }
@@ -139,6 +173,7 @@ public struct TouchTracker<ID: Hashable> {
         var effects: [Effect] = contact.holding ? [.cancelTimer(id)] : []
         let wasPending = pendingKey == id
         if wasPending { pendingKey = nil }
+        if pageContact == id { pageContact = nil }
 
         var key: KeyboardKey?
         var usedBar = false
@@ -152,7 +187,12 @@ public struct TouchTracker<ID: Hashable> {
                     selected = nil
                 }
             }
-        } else if !contact.sentKey && !contact.usedAsShift {
+        } else if let pageStart = contact.pageStart {
+            if let slid = contact.slideTarget(at: point, in: layout) {
+                effects.append(.key(slid, at: time, repeating: false))
+                effects.append(.restorePanel(pageStart.panel))
+            }
+        } else if !contact.sentKey {
             if contact.origin == nil {
                 if let button = bar?.expand, button.rect.contains(point) {
                     effects.append(.bar(button.action))
@@ -169,6 +209,7 @@ public struct TouchTracker<ID: Hashable> {
             contact.sentKey = true
             effects.append(.key(key, at: time, repeating: false, heldShift: contact.heldShift))
         }
+        if contact.usedAsShift { effects.append(.releaseHeldShift(pressedAt: contact.pressedAt)) }
         let dropped = !usedBar && !contact.sentKey && !contact.duringMenu && !contact.usedAsShift
         if let report = finish(contact, dropped: dropped) { effects.append(.summary(report)) }
         return effects
@@ -177,8 +218,10 @@ public struct TouchTracker<ID: Hashable> {
     private mutating func cancel(_ id: ID) -> [Effect] {
         guard let contact = contacts.removeValue(forKey: id) else { return [] }
         if pendingKey == id { pendingKey = nil }
+        if pageContact == id { pageContact = nil }
         if menuOwner == id { dismissMenu() }
         var effects: [Effect] = contact.holding ? [.cancelTimer(id)] : []
+        if contact.usedAsShift { effects.append(.releaseHeldShift(pressedAt: contact.pressedAt)) }
         if let report = finish(contact, cancelled: true) { effects.append(.summary(report)) }
         return effects
     }
@@ -199,6 +242,7 @@ public struct TouchTracker<ID: Hashable> {
         choices = layout.punctuationChoices(for: comma, english: englishPunctuation)
         menuOwner = id
         pendingKey = nil
+        pageContact = nil
         var effects: [Effect] = []
         for other in Array(contacts.keys) {
             if other != id, contacts[other]?.holding == true { effects.append(.cancelTimer(other)) }
@@ -216,6 +260,7 @@ public struct TouchTracker<ID: Hashable> {
         for (id, contact) in contacts where contact.holding { effects.append(.cancelTimer(id)) }
         contacts.removeAll()
         pendingKey = nil
+        pageContact = nil
         dismissMenu()
         return effects
     }
@@ -245,6 +290,8 @@ public struct TouchTracker<ID: Hashable> {
 
 private extension KeyboardKey {
     var commitsOnOverlap: Bool { isPrintable || self == .space || self == .comma }
+    var switchesPage: Bool { self == .numbers || self == .more || self == .alphabet }
+    var actsOnPress: Bool { switchesPage || self == .backspace || self == .shift }
 
     var isPrintable: Bool {
         switch self {

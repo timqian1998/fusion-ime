@@ -92,6 +92,12 @@ pub struct ZhWord<'a> {
     pub whole_input_only: bool,
 }
 
+impl ZhWord<'_> {
+    pub(crate) fn low_evidence(&self) -> bool {
+        self.whole_input_only && !self.is_person_name
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct JaWord<'a> {
     pub surface: &'a str,

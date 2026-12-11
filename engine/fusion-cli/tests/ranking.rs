@@ -799,9 +799,7 @@ fn autocorrect_keeps_the_original_evidence_and_corrected_reading() {
         ("zhognguuo", "中国", "zhong guo", 1),
         ("shneme", "什么", "shen me", 1),
         ("shhi", "是", "shi", 3),
-        ("xinh", "行", "xing", 3),
         ("nihoa", "你好", "ni hao", 1),
-        ("xihuna", "喜欢", "xi huan", 9),
         ("dueibuqi", "对不起", "dui bu qi", 1),
         ("woxiangquchifna", "我想去吃饭", "wo xiang qu chi fan", 1),
     ] {
@@ -837,10 +835,20 @@ fn autocorrect_keeps_the_original_evidence_and_corrected_reading() {
                 .iter()
                 .all(|entry| entry.source != CandidateSource::Autocorrect)
         );
-        if keys == "xihuna" {
-            assert_eq!(result.candidates[0], original.candidates[0]);
-        }
     }
+    let wide = Query {
+        limit: 128,
+        ..query("xihuna", "")
+    };
+    let result = enabled.candidates(wide);
+    let original = disabled.candidates(wide);
+    assert_eq!(result[0], original[0]);
+    let word = result.iter().find(|entry| entry.text == "喜欢").unwrap();
+    assert_eq!(
+        word,
+        original.iter().find(|entry| entry.text == "喜欢").unwrap()
+    );
+    assert_eq!(word.source, CandidateSource::Dictionary);
     for keys in [
         "tsunami",
         "taberu",

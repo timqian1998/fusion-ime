@@ -112,11 +112,11 @@ final class TouchTrackerTests: XCTestCase {
 
     func testFunctionalOverlapPreservesReleaseAndFlushesEarlierPrintable() {
         var surface = Surface()
-        XCTAssertEqual(surface.send(.began, 0, .shift, 0), [])
+        XCTAssertEqual(surface.send(.began, 0, .shift, 0), [.key(.shift, at: 0, repeating: false)])
         XCTAssertEqual(surface.send(.began, 1, .letter("a"), 0.01), [])
         XCTAssertEqual(surface.send(.ended, 1, .letter("a"), 0.02),
                        [.key(.letter("a"), at: 0.02, repeating: false, heldShift: true)])
-        XCTAssertEqual(surface.send(.ended, 0, .shift, 0.03), [])
+        XCTAssertEqual(surface.send(.ended, 0, .shift, 0.03), [.releaseHeldShift(pressedAt: 0)])
 
         _ = surface.send(.began, 0, .letter("h"), 0.1)
         XCTAssertEqual(surface.send(.began, 1, .space, 0.11), [.key(.letter("h"), at: 0.11, repeating: false)])
@@ -201,6 +201,9 @@ final class TouchTrackerTests: XCTestCase {
                         + [.key(first, at: 0.01, repeating: false)]
                     if key == .comma { expected.append(.scheduleTimer(1, after: 0.38)) }
                     if key == .backspace { expected.append(.scheduleTimer(1, after: DeleteRepeat.delay)) }
+                    if [KeyboardKey.backspace, .shift, .numbers, .more, .alphabet].contains(key) {
+                        expected.append(.key(key, at: 0.01, repeating: false))
+                    }
                     XCTAssertEqual(effects, expected, "\(first) before \(key)")
                     XCTAssertEqual(surface.send(.ended, 0, first, 0.02), [])
                 }
@@ -234,15 +237,18 @@ final class TouchTrackerTests: XCTestCase {
     func testHeldShiftCapitalizesAnOverlappingLetterWithoutArmingTheNextTap() {
         var surface = Surface()
         var state = KeyState()
-        XCTAssertEqual(surface.send(.began, 0, .shift, 0), [])
+        let shift = surface.send(.began, 0, .shift, 0)
+        XCTAssertEqual(shift, [.key(.shift, at: 0, repeating: false)])
         XCTAssertEqual(surface.send(.began, 1, .letter("a"), 0.01), [])
         let capital = surface.send(.began, 2, .space, 0.02)
-        XCTAssertEqual(surface.send(.ended, 0, .shift, 0.03), [])
+        let release = surface.send(.ended, 0, .shift, 0.03)
+        XCTAssertEqual(release, [.releaseHeldShift(pressedAt: 0)])
         XCTAssertEqual(surface.send(.ended, 1, .letter("a"), 0.04), [])
         let space = surface.send(.ended, 2, .space, 0.05)
         _ = surface.send(.began, 3, .letter("b"), 0.06)
         let lower = surface.send(.ended, 3, .letter("b"), 0.07)
-        let output = (capital + space + lower).compactMap { effect -> InputAction? in
+        let output = (shift + capital + release + space + lower).compactMap { effect -> InputAction? in
+            if case let .releaseHeldShift(time) = effect { state.releaseHeldShift(pressedAt: time) }
             guard case let .key(key, time, repeating, heldShift) = effect else { return nil }
             return state.tap(key, at: time, repeating: repeating, heldShift: heldShift)
         }
@@ -250,14 +256,14 @@ final class TouchTrackerTests: XCTestCase {
                                 .key(Key(character: "b"), 0.07)])
     }
 
-    func testBackspaceAndEnterDoNotCommitEarlyDuringOverlap() {
+    func testBackspaceCommitsOnDownAndEnterStillWaitsForReleaseDuringOverlap() {
         var surface = Surface()
-        XCTAssertEqual(surface.send(.began, 0, .backspace, 0), [.scheduleTimer(0, after: DeleteRepeat.delay)])
+        XCTAssertEqual(surface.send(.began, 0, .backspace, 0),
+                       [.scheduleTimer(0, after: DeleteRepeat.delay), .key(.backspace, at: 0, repeating: false)])
         XCTAssertEqual(surface.send(.began, 1, .letter("a"), 0.01), [])
         XCTAssertTrue(surface.tracker.needsTimer(for: 0))
         XCTAssertEqual(surface.send(.ended, 1, .letter("a"), 0.02), [.key(.letter("a"), at: 0.02, repeating: false)])
-        XCTAssertEqual(surface.send(.ended, 0, .backspace, 0.03),
-                       [.cancelTimer(0), .key(.backspace, at: 0.03, repeating: false)])
+        XCTAssertEqual(surface.send(.ended, 0, .backspace, 0.03), [.cancelTimer(0)])
 
         XCTAssertEqual(surface.send(.began, 0, .enter, 0.04), [])
         XCTAssertEqual(surface.send(.began, 1, .letter("b"), 0.05), [])
@@ -267,7 +273,8 @@ final class TouchTrackerTests: XCTestCase {
 
     func testBackspaceRepeatsAndLiftingDoesNotSendAnotherDelete() {
         var surface = Surface()
-        XCTAssertEqual(surface.send(.began, 0, .backspace, 0), [.scheduleTimer(0, after: DeleteRepeat.delay)])
+        XCTAssertEqual(surface.send(.began, 0, .backspace, 0),
+                       [.scheduleTimer(0, after: DeleteRepeat.delay), .key(.backspace, at: 0, repeating: false)])
         var time = DeleteRepeat.delay
         for count in 1...14 {
             let interval = DeleteRepeat.interval(after: count)
@@ -286,7 +293,7 @@ final class TouchTrackerTests: XCTestCase {
             XCTAssertEqual(surface.send(.moved, 0, .letter("a"), 0.1), [.cancelTimer(0)])
             XCTAssertEqual(surface.send(.moved, 0, key, 0.2), [])
             XCTAssertEqual(surface.fire(0, 0.5), [])
-            XCTAssertEqual(surface.send(.ended, 0, key, 0.6), [.key(key, at: 0.6, repeating: false)])
+            XCTAssertEqual(surface.send(.ended, 0, key, 0.6), key == .backspace ? [] : [.key(key, at: 0.6, repeating: false)])
         }
         _ = surface.send(.began, 0, .backspace, 1)
         _ = surface.fire(0, 1.42)
@@ -451,5 +458,111 @@ final class TouchTrackerTests: XCTestCase {
         output += surface.send(.ended, 19, keys[19], 0.41)
         expected.append(.key(keys[19], at: 0.41, repeating: false))
         XCTAssertEqual(output, expected)
+    }
+
+    func testPressFeedbackPrecedesOverlapAndImmediateDelete() {
+        var surface = Surface()
+        _ = surface.send(.began, 0, .letter("a"), 1)
+        let effects = surface.send(.began, 1, .backspace, 2)
+        var submitted = false
+        var delivered: [Tracker.Effect] = []
+        Tracker.deliverPress(effects, submitFeedback: {
+            XCTAssertEqual(surface.tracker.pressed, .backspace)
+            XCTAssertTrue(delivered.isEmpty)
+            submitted = true
+        }, apply: {
+            XCTAssertTrue(submitted)
+            delivered = $0
+        })
+        XCTAssertEqual(delivered, [.key(.letter("a"), at: 2, repeating: false),
+                                   .scheduleTimer(1, after: DeleteRepeat.delay),
+                                   .key(.backspace, at: 2, repeating: false)])
+        XCTAssertEqual(surface.send(.ended, 0, .letter("a"), 3), [])
+    }
+
+    func testShiftSingleAndDoubleTapUseDownTimeWithNoReleaseAction() {
+        var surface = Surface()
+        var state = KeyState()
+        func apply(_ effects: [Tracker.Effect]) {
+            for effect in effects {
+                if case let .key(key, at, repeating, held) = effect {
+                    _ = state.tap(key, at: at, repeating: repeating, heldShift: held)
+                }
+            }
+        }
+        apply(surface.send(.began, 0, .shift, 1))
+        XCTAssertEqual(state.shift, .once)
+        XCTAssertEqual(surface.send(.ended, 0, .shift, 1.2), [])
+        apply(surface.send(.began, 1, .shift, 1.3))
+        XCTAssertEqual(state.shift, .locked)
+        XCTAssertEqual(surface.send(.ended, 1, .shift, 2), [])
+        apply(surface.send(.began, 2, .shift, 3))
+        XCTAssertEqual(state.shift, .lower)
+        XCTAssertEqual(surface.send(.ended, 2, .shift, 3.1), [])
+    }
+
+    func testHeldShiftReleasedBeforeLetterRetainsOnlyThatLettersModifier() {
+        var surface = Surface()
+        var state = KeyState()
+        let down = surface.send(.began, 0, .shift, 1)
+        _ = surface.send(.began, 1, .letter("a"), 2)
+        let released = surface.send(.ended, 0, .shift, 3)
+        let first = surface.send(.ended, 1, .letter("a"), 4)
+        _ = surface.send(.began, 2, .letter("b"), 5)
+        let next = surface.send(.ended, 2, .letter("b"), 6)
+        let actions = (down + released + first + next).compactMap { effect -> InputAction? in
+            switch effect {
+            case let .key(key, time, repeating, held): return state.tap(key, at: time, repeating: repeating, heldShift: held)
+            case .releaseHeldShift(let time): state.releaseHeldShift(pressedAt: time)
+            default: break
+            }
+            return nil
+        }
+        XCTAssertEqual(actions, [.key(Key(character: "A", modifiers: .shift), 4), .key(Key(character: "b"), 6)])
+    }
+
+    func testPageKeysSwitchOnDownAndGlideTypesOnTemporaryPage() {
+        for (from, toggle, to, target) in [
+            (KeyboardPanel.letters, KeyboardKey.numbers, KeyboardPanel.numbers, KeyboardKey.digit("7")),
+            (.numbers, .more, .symbols, .symbol("#")),
+            (.symbols, .more, .numbers, .digit("3")),
+            (.numbers, .alphabet, .letters, .letter("q")),
+        ] {
+            let old = Surface(panel: from)
+            var new = Surface(panel: to)
+            var state = KeyState()
+            state.restorePanel(from)
+            let down = new.tracker.handle(.began, id: 0, point: old.point(toggle), time: 1, layout: old.layout)
+            XCTAssertEqual(down, [.key(toggle, at: 1, repeating: false)])
+            _ = state.tap(toggle, at: 1)
+            XCTAssertEqual(state.panel, to)
+            XCTAssertEqual(new.tracker.handle(.ended, id: 0, point: old.point(toggle), time: 2, layout: new.layout), [])
+            XCTAssertEqual(state.panel, to)
+
+            state.restorePanel(from)
+            _ = new.tracker.handle(.began, id: 1, point: old.point(toggle), time: 3, layout: old.layout)
+            _ = state.tap(toggle, at: 3)
+            XCTAssertEqual(new.send(.moved, 1, target, 4), [])
+            XCTAssertEqual(new.tracker.pressed, target)
+            let release = new.send(.ended, 1, target, 5)
+            XCTAssertEqual(release, [.key(target, at: 5, repeating: false), .restorePanel(from)])
+            for effect in release {
+                if case let .restorePanel(panel) = effect { state.restorePanel(panel) }
+            }
+            XCTAssertEqual(state.panel, from)
+        }
+    }
+
+    func testPageGlideDoesNotUndoPageAfterAnotherFingerStartsTyping() {
+        var letters = Surface()
+        let numbers = Surface(panel: .numbers)
+        _ = letters.send(.began, 0, .numbers, 1)
+        func send(_ phase: Tracker.Phase, _ id: Int, _ key: KeyboardKey, _ time: TimeInterval) -> [Tracker.Effect] {
+            letters.tracker.handle(phase, id: id, point: numbers.point(key), time: time, layout: numbers.layout)
+        }
+        XCTAssertEqual(send(.moved, 0, .digit("1"), 2), [])
+        XCTAssertEqual(send(.began, 1, .digit("2"), 3), [])
+        XCTAssertEqual(send(.ended, 0, .digit("1"), 4), [])
+        XCTAssertEqual(send(.ended, 1, .digit("2"), 5), [.key(.digit("2"), at: 5, repeating: false)])
     }
 }

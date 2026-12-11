@@ -1,0 +1,20 @@
+word	pinyin	action	reason
+动宾	dong bin	add	语法术语，指动词和宾语的搭配。Jieba 词性为名词。
+彳亍	chi chu	add	Jieba 词频为 2。Unihan 给彳另收 fu，按教育部《国语辞典简编本》核对本词读 chi chu。
+税控	shui kong	add	税收征管用语。Jieba、Google Books 有完整词元，词中税读 shui、控读 kong。
+鱼鳞	yu lin	add	鱼身上的鳞片。Jieba 词性为名词。
+注塑机	zhu su ji	add	塑料注射成型设备。Jieba 词性为名词。
+刑事辩护	xing shi bian hu	add	刑事诉讼中的法律术语。
+仲裁庭	zhong cai ting	add	审理仲裁案件的主体。Jieba 有词条，词性存在误标。
+担负起	dan fu qi	add	动词「担负」与补语「起」组成的常用搭配。Jieba 有词条。
+会员价	hui yuan jia	add	向会员提供的价格。Jieba 词性为名词。
+点击数	dian ji shu	add	点击的次数。Jieba 词性为名词。
+尾页	wei ye	add	出版和页面导航中指最后一页。
+特等奖	te deng jiang	add	奖项等级名称。Jieba 词性为名词。
+培训部	pei xun bu	add	组织内承担培训职能的部门。Jieba 词性为名词。
+复议	fu yi	surface	法律和行政用语。Jieba 有词条，Google Books 有跨卷记录。
+语种	yu zhong	surface	语言的类别。Jieba 有词条，Google Books 有跨卷记录。
+搭理	da li	surface	回应或理睬。Jieba 有词条，Google Books 有跨卷记录。
+近年来	jin nian lai	reinforce	Jieba 和 Google Books 均有完整词元。「今年来」来自组词，上下文可用，保留候选。
+各个	ge ge	prefer	两份词频均支持独立输入；只提到超过同音词的最小权重。
+洞宾	dong bin	alias	吕洞宾的截短人名。独立输入优先普通词，保留吕洞宾全名。

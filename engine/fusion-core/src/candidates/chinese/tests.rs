@@ -32,6 +32,10 @@ fn lexicon(direct: bool, frequency_scale: f32) -> Vec<u8> {
     if direct {
         words.push(("郝吃米饭", "hao chi mi fan", 0.90));
     }
+    encode_lexicon(&mut words, frequency_scale)
+}
+
+fn encode_lexicon(words: &mut [(&str, &str, f32)], frequency_scale: f32) -> Vec<u8> {
     words.sort_unstable_by_key(|entry| entry.0);
 
     let mut pool = Vec::new();
@@ -43,7 +47,7 @@ fn lexicon(direct: bool, frequency_scale: f32) -> Vec<u8> {
     };
     let mut vocabulary = Vec::new();
     let mut readings = BTreeMap::<_, Vec<_>>::new();
-    for (id, (text, reading, frequency)) in words.into_iter().enumerate() {
+    for (id, &(text, reading, frequency)) in words.iter().enumerate() {
         vocabulary.extend(intern(text.as_bytes()));
         let reading = reading
             .split_ascii_whitespace()
@@ -67,6 +71,55 @@ fn lexicon(direct: bool, frequency_scale: f32) -> Vec<u8> {
         [b"{}", &pool, &index, &rows, &[], &[], &vocabulary],
     )
     .unwrap()
+}
+
+#[test]
+fn short_verb_object_prior_leaves_adjectives_and_longer_sentences_to_their_models() {
+    let bytes = encode_lexicon(
+        &mut [
+            ("查", "cha", 0.000_14),
+            ("差", "cha", 0.000_18),
+            ("资料", "zi liao", 0.000_21),
+            ("听", "ting", 0.001),
+            ("评述", "ping shu", 0.000_3),
+            ("评书", "ping shu", 0.000_2),
+            ("很", "hen", 0.001_8),
+            ("不多", "bu duo", 0.000_09),
+            ("现在", "xian zai", 0.000_9),
+        ],
+        1.0,
+    );
+    let bigram = format::encode(
+        Kind::ChineseBigram,
+        0,
+        [b"{}", &[], &[], &[], &[], &[], &[]],
+    )
+    .unwrap();
+    let dictionaries = DictionarySet::new([
+        Dictionary::from_bytes(&bytes).unwrap(),
+        Dictionary::from_bytes(&bigram).unwrap(),
+    ])
+    .unwrap();
+    let mut engine = Engine::new(Settings::default());
+    engine.attach_dictionaries(dictionaries);
+    for (keys, expected) in [
+        ("cha", "差"),
+        ("hencha", "很差"),
+        ("chabuduo", "差不多"),
+        ("chaziliao", "查资料"),
+        ("tingpingshu", "听评述"),
+        ("xianzaichaziliao", "现在差资料"),
+    ] {
+        let candidates = engine.ranked_candidates(
+            Query {
+                keys,
+                context_before_cursor: "",
+                limit: 9,
+            },
+            RankingOptions::default(),
+        );
+        assert_eq!(candidates.candidates[0].text, expected, "{keys}");
+    }
 }
 
 #[test]

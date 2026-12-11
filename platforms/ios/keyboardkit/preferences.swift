@@ -33,6 +33,22 @@ public struct AppPreferences {
         try Self.settingsFile(in: directory).save(settings)
     }
 
+    public func loadKeyHaptics() throws -> Bool {
+        guard let directory else { throw LocationError.groupUnavailable }
+        do { return try JSONDecoder().decode(Bool.self, from: Data(contentsOf: Self.hapticsFile(in: directory))) }
+        catch let error as CocoaError where error.code == .fileReadNoSuchFile { return false }
+    }
+
+    public func saveKeyHaptics(_ enabled: Bool) throws {
+        guard let directory else { throw LocationError.groupUnavailable }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try JSONEncoder().encode(enabled).write(to: Self.hapticsFile(in: directory), options: .atomic)
+    }
+
+    private static func hapticsFile(in directory: URL) -> URL {
+        directory.appendingPathComponent("key-haptics.json")
+    }
+
     @discardableResult
     public func requestClear() throws -> UUID {
         guard let directory else { throw LocationError.groupUnavailable }

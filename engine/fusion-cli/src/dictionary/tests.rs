@@ -680,6 +680,89 @@ fn famous_chinese_people_retain_positive_word_weights() {
 }
 
 #[test]
+fn weak_chinese_words_keep_exact_readings_without_lending_language_evidence() {
+    use fusion_core::{
+        CandidateSource, Engine, Language, Query, Settings, dictionary::DictionarySet,
+    };
+
+    let [lexicon, bigram] = compile::chinese(
+        &input(
+            "zh_lexicon.tsv",
+            concat!(
+                "word\tpinyin\tfrequency\tsource\n",
+                "聋儿\tlong er\t0.0000002\tjieba-dict+unihan-mandarin;whole-input-only\n",
+                "海舟\thai zhou\t0.0000002\tjieba-dict+unihan-mandarin;whole-input-only\n",
+                "俄亥俄州\te hai e zhou\t0.0000001\tbase\n",
+                "龙\tlong\t0.0002\tbase\n",
+                "研究\tyan jiu\t0.001\tbase\n",
+                "我\two\t0.01\tbase\n",
+                "和\the\t0.01\tbase\n",
+            ),
+        ),
+        &input("zh_bigram.tsv", "previous\tnext\tcount\n"),
+    )
+    .unwrap();
+    let english = compile::english(
+        &input(
+            "en_words.tsv",
+            "word\tfrequency\nlonger\t200\nyanjiuhaizhou\t1\n",
+        ),
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        u16::from_le_bytes(lexicon.bytes[8..10].try_into().unwrap()),
+        1
+    );
+    let chinese = view(&lexicon);
+    let reading = ["long", "er"].map(|s| SyllableId::from_spelling(s).unwrap());
+    let entry = chinese.zh_exact(&reading).unwrap().next().unwrap().unwrap();
+    assert!(entry.whole_input_only && !entry.is_person_name && entry.frequency > 0.0);
+    assert!(
+        chinese
+            .zh_initials(&["l", "e"], false)
+            .unwrap()
+            .next()
+            .is_none()
+    );
+
+    let mut engine = Engine::new(Settings::default());
+    engine
+        .attach_dictionaries(DictionarySet::new([chinese, view(&bigram), view(&english)]).unwrap());
+    let ranked = |keys| {
+        engine
+            .ranked_candidates(
+                Query {
+                    keys,
+                    context_before_cursor: "",
+                    limit: 9,
+                },
+                Default::default(),
+            )
+            .candidates
+    };
+    let longer = ranked("longer");
+    assert_eq!(
+        (&*longer[0].text, longer[0].language),
+        ("longer", Language::English)
+    );
+    assert!(longer.iter().any(|word| word.text == "聋儿"));
+    assert!(ranked("lhaizhou").iter().all(|word| word.text != "海舟"));
+    assert!(
+        ranked("wohehaizhou")
+            .iter()
+            .all(|word| !word.text.contains("海舟"))
+    );
+    let sentence = ranked("haizhouyanjiu");
+    assert_eq!(sentence[0].text, "海舟研究");
+    assert!(sentence.iter().all(|word| word.text != "海舟"));
+    assert_eq!(ranked("yanjiuhaizhou")[0].language, Language::English);
+    let exact = ranked("ehai'ezhou");
+    assert_eq!(exact[0].text, "俄亥俄州");
+    assert_eq!(exact[0].source, CandidateSource::Dictionary);
+}
+
+#[test]
 fn damaged_header_is_rejected_and_invalid_index_reference_is_an_error() {
     let english = compile::english(
         &input("en_words.tsv", "word\tfrequency\ncomputer\t170\n"),

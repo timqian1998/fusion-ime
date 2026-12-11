@@ -102,6 +102,18 @@ xcrun devicectl device process launch --console --terminate-existing --device "$
 3. 用完整词典在刚启动的键盘扩展中输入 `zhongguo`，停一秒记录 `typing-idle`。收起再弹出五次后复测，并记录展开候选、关闭面板与收起的采样。用 `Keyboard memory` 的 `phys_footprint_bytes` 记当前值、`ledger_phys_footprint_peak_bytes` 记同一进程的峰值。按 `instance` 对照 `Keyboard load`、`Keyboard ready frame`、`Keyboard slow key` 及各阶段的内存日志。容器 App 自检的内存是容器进程的值。
 4. 在备忘录快速交替用空格、点候选、数字键、标点和回车上屏，分别在上屏后停顿和马上接下一个字母。看 `Keyboard commit` 和 `Keyboard slow commit`，同时核对宿主文字、联想和 `touches` 汇总。慢速选字时检查输入框内已有拼音的替换，快速选字时检查合并窗口内尚未显示的拼音是否直接转成候选文字。
 
+收起键盘后，键盘扩展在自己的 Application Support 目录中保存最近 20 次显示的数字汇总，关闭完全访问时也使用这个目录。每项记录样本数、P50、P95、最大值和最先取得的五个样本。按下反馈量到图层事务提交，键到绘制沿用 `Keyboard slow key` 的口径和 16 ms 门槛。写入耗时量到宿主的 `setMarkedText` 返回，合并写入时的触摸到写入耗时对应实际写入的最后一个键。地球键的反馈由 UIKit 管理。若写入失败，控制台的 `Keyboard performance report could not be saved, appearance=` 后面会带本次显示的数字汇总。
+
+**只复制 `keyboard-perf.json` 这一个文件。整个目录还包含用户的私密学习记录 `memory.log`。**
+
+```sh
+mkdir -p "$FUSION_IME_HOME/ios-perf"
+xcrun devicectl device copy from --device "$udid" \
+  --domain-type appDataContainer --domain-identifier io.github.timqian1998.fusionime.ios.keyboard \
+  --source "Library/Application Support/fusion-ime/keyboard-perf.json" \
+  --destination "$FUSION_IME_HOME/ios-perf/keyboard-perf.json"
+```
+
 如果 `xcrun xctrace list templates` 列出了 `Logging`，也可从命令行录制并用目录中的日志表 schema 导出 XML。模板列表没有 `Logging` 时，用上面的「控制台」步骤。
 
 ```sh
@@ -170,12 +182,12 @@ swift run --disable-sandbox --package-path platforms/ios --scratch-path "$output
 sh scripts/check.sh
 ```
 
-`m14-reference` 用完整词典运行容器 App 共用的自检，并在上屏基准中额外输出离屏绘制的 `candidate_draw_ms`。给出截图目录时，它还把扩展使用的图层离屏合成为竖屏 402 × 263 pt 和横屏 724 × 208 pt 的 @3x PNG，同时生成模糊音页面的 SwiftUI 预览。按键和面板的底色、圆角、阴影由图层属性绘制。Core Text 字形和图标各自使用小位图。离屏截图用纯色模拟宿主背景。系统材质、输入框内的组字样式、触摸和回调由模拟器验收。
+`m14-reference` 用完整词典运行容器 App 共用的自检，并在上屏基准中额外输出离屏绘制的 `candidate_draw_ms`。`--typing-timing` 也对照改动前后的交叠触摸，实测引擎和离屏图层处理时间，并在虚拟时钟上模拟触摸间隔和宿主写入耗时。给出截图目录时，它还把扩展使用的图层离屏合成为竖屏 402 × 263 pt 和横屏 724 × 208 pt 的 @3x PNG，同时生成模糊音页面的 SwiftUI 预览。按键和面板的底色、圆角、阴影由图层属性绘制。Core Text 字形和图标各自使用小位图。离屏截图用纯色模拟宿主背景。系统材质、输入框内的组字样式、触摸和回调由模拟器验收。
 
 ## 按键说明
 
-- 候选栏先画，随后将最新组字串标记在宿主输入框中。候选栏支持横滑。点右侧箭头后可纵向滚动继续查询，右侧「全 / 中 / 日 / 英」切换筛选。日语读音等注释仅在展开时展示。
+- 键帽高亮和气泡在按下时先提交。空闲时立即将新的组字串标记在宿主输入框中，触摸在一帧内密集到达或赶上前一次宿主写入时，合并为一次最新写入。候选栏支持横滑。点右侧箭头后可纵向滚动继续查询，右侧「全 / 中 / 日 / 英」切换筛选。日语读音等注释仅在展开时展示。
 - 空格选当前页第一项。组字时回车按共享会话上屏原字母及已分步选中的前缀。数字键先执行空格选字，如有余键则完成当前组字，再插入数字。空闲数字直接输入。
-- `⇧` 单击只影响下一个字母，双击锁定大写，锁定后单击解除。大写字母按桌面 Shift+字母的方式带 Shift 修饰位送入会话。底行「中 / 英」切换纯英文直输。
+- 退格、`⇧` 和翻页键在按下时生效。退格长按连删。`⇧` 单击只影响下一个字母，双击锁定大写，锁定后单击解除，按住时可连点大写字母。`123`、`#+=` 或「拼音」可按住滑到字符键，松手输入并回到原来那页。底行「中 / 英」切换纯英文直输。
 - 底行标点键显示单次点击会出的逗号。标点默认「总是全角」：中文、日语和英文语境都出「，」，只有数字里的分隔符（如 3,000）和纯英文直输是半角；改成「跟着语言」后英文语境出「,」。两种模式下连按逗号都依次换成「，」→「、」→「,」，纯英文直输时不连按。长按可拖到选项或松开后点选。显式选择的中文标点会先处理当前组字，再按所选字符上屏。
 - 在容器 App 里修改方案、标点和候选选项，或确认清除学习。「输入 → 标点」可选「总是全角」（默认）或「跟着语言」。「输入 → 模糊音」可逐对开关，也可按节全开或全关。键盘下次弹出时读取 App Group 中的设置。共享设置不可读时用扩展容器里的旧设置，缺少旧设置时用手机默认值。

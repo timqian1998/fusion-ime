@@ -66,6 +66,7 @@ struct Hit<'a> {
     source: CandidateSource,
     annotation: Option<String>,
     aligned: bool,
+    proper_name: bool,
 }
 
 // All prefixes share the same lane-order flags. Use the remaining fields of
@@ -176,6 +177,7 @@ impl<'a> Prefix<'a> {
             source: CandidateSource::DictionaryPrefix,
             annotation: None,
             aligned: false,
+            proper_name: false,
         }
     }
 }
@@ -451,6 +453,7 @@ fn query_impl<'d, const COMPOSE: bool>(
                     source: CandidateSource::Dictionary,
                     annotation: None,
                     aligned: false,
+                    proper_name: word.proper_name,
                 });
             }
         }
@@ -524,6 +527,7 @@ fn query_impl<'d, const COMPOSE: bool>(
                     },
                     annotation: None,
                     aligned: word.aligned_reading,
+                    proper_name: false,
                 });
             },
             |word, cost, strict, suffix| {
@@ -662,6 +666,7 @@ fn query_impl<'d, const COMPOSE: bool>(
             source: form.source,
             annotation: None,
             aligned: form.aligned,
+            proper_name: false,
         }));
     }
     // In Japanese mode, favor full Mandarin matches when there is no
@@ -868,7 +873,18 @@ fn query_impl<'d, const COMPOSE: bool>(
         let reading = hit
             .reading
             .map_or_else(|| katakana_to_hiragana(hit.text), str::to_owned);
-        if let Some(&index) = seen.get(hit.text) {
+        let index = seen.get(hit.text).copied().unwrap_or(output.len());
+        // The leading spelling can have both name and ordinary word origins.
+        // Corpus-derived counts in the dictionary are in units of 1/1024.
+        if index == 0 {
+            evidence.common_reading |= !hit.proper_name
+                && hit.rank.4 <= -(32 * 1024)
+                && matches!(
+                    hit.rank.2,
+                    Match::Exact | Match::Mixed | Match::Auxiliary | Match::Loanword | Match::Loose
+                );
+        }
+        if index < output.len() {
             output[index].add_origin(crate::CandidateOrigin {
                 language: Language::Japanese,
                 reading,
@@ -1049,6 +1065,7 @@ fn add_loose_hits<'a>(
                     source: CandidateSource::Dictionary,
                     annotation: None,
                     aligned: false,
+                    proper_name: word.pos.starts_with("名詞,固有名詞,人名,"),
                 });
             }
         }
@@ -1127,6 +1144,7 @@ fn loanword_hit<'a>(
         },
         aligned: false,
         annotation: show_original.then(|| annotation(word)).flatten(),
+        proper_name: false,
     }
 }
 

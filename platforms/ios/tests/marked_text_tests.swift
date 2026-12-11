@@ -156,6 +156,39 @@ final class MarkedTextTests: XCTestCase {
         XCTAssertEqual(host.calls, [mark("zhong guo")])
     }
 
+    func testIdleReadingWritesImmediatelyAndBurstWritesTheLatestOnFlush() throws {
+        let (input, typing, host) = try setup()
+        var cadence = ReadingCadence()
+        func send(_ key: Unicode.Scalar, at time: TimeInterval) {
+            let deferReading = cadence.shouldDefer(keyAt: time, alreadyQueued: typing.hasPendingReading)
+            input.send(.key(Key(character: key), time), to: host, deferReading: deferReading)
+        }
+        send("n", at: 1)
+        XCTAssertEqual(host.calls, [mark("n")])
+        cadence.didWrite(returnedAt: 1.002)
+
+        send("i", at: 1.010)
+        send("h", at: 1.013)
+        XCTAssertTrue(typing.hasPendingReading)
+        XCTAssertEqual(host.calls, [mark("n")])
+        typing.flushPendingReading(to: host)
+        typing.flushPendingReading(to: host)
+        XCTAssertEqual(host.calls, [mark("n"), mark("ni h")])
+        cadence.didWrite(returnedAt: 1.030)
+        send("a", at: 1.100)
+        XCTAssertFalse(typing.hasPendingReading)
+        XCTAssertEqual(host.calls.last, mark("ni ha"))
+    }
+
+    func testAKeyThatArrivedDuringASlowHostWriteIsCoalesced() {
+        var cadence = ReadingCadence()
+        XCTAssertFalse(cadence.shouldDefer(keyAt: 1, alreadyQueued: false))
+        cadence.didWrite(returnedAt: 1.040)
+        XCTAssertTrue(cadence.shouldDefer(keyAt: 1.030, alreadyQueued: false))
+        XCTAssertTrue(cadence.shouldDefer(keyAt: 1.080, alreadyQueued: true))
+        XCTAssertFalse(cadence.shouldDefer(keyAt: 1.120, alreadyQueued: false))
+    }
+
     func testSelectionReplacesTheMarkAndCancelsQueuedReading() throws {
         for flushFirst in [false, true] {
             let (input, typing, host) = try setup()

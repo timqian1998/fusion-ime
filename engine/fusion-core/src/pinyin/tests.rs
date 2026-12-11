@@ -90,6 +90,31 @@ fn apostrophes_force_boundaries_and_keep_original_offsets() {
 }
 
 #[test]
+fn next_initial_requires_full_leading_syllables() {
+    for (settings, keys, tail, expected) in [
+        (Settings::default(), "kaich", 3, ["kai", "che"]),
+        (Settings::default(), "fang'a", 5, ["fang", "an"]),
+        (shuangpin_settings("xiaohe"), "fha", 2, ["fang", "an"]),
+        (shuangpin_settings("weiruan"), "fho", 2, ["fang", "an"]),
+    ] {
+        let lattice = parse(keys, &settings).unwrap();
+        let (restricted, offset) = lattice.with_next_initial(true).unwrap();
+        assert_eq!(offset, tail, "{keys}");
+        assert!(
+            restricted
+                .top_paths(128)
+                .iter()
+                .any(|path| readings(path) == expected),
+            "{keys}"
+        );
+    }
+    for keys in ["bj", "t", "zhon", "tsunami"] {
+        let lattice = parse(keys, &Settings::default()).unwrap();
+        assert!(lattice.with_next_initial(true).is_none(), "{keys}");
+    }
+}
+
+#[test]
 fn full_pinyin_supports_initials_prefixes_and_v() {
     let mut engine = Engine::new(Settings::default());
     for (typed, retroflex) in [("z", "zh"), ("c", "ch"), ("s", "sh")] {

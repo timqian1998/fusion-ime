@@ -46,6 +46,7 @@ struct ContainerView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @SceneStorage("container.selectedTab") private var selectedTab = ContainerTab.start
     @State private var settings = AppPreferences.defaults
+    @State private var keyHaptics = false
     @State private var confirmingClear = false
     @State private var notice: String?
 
@@ -69,6 +70,7 @@ struct ContainerView: View {
         .onAppear {
             do { settings = try preferences.load() }
             catch { notice = "暂时无法读取键盘设置。" }
+            keyHaptics = (try? preferences.loadKeyHaptics()) ?? false
         }
         .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("好", role: .cancel) { notice = nil }
@@ -102,6 +104,14 @@ struct ContainerView: View {
                 ForEach(PunctuationMode.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             Toggle("自动纠错", isOn: setting(\.autocorrect))
+            Toggle("按键振动", isOn: Binding(get: { keyHaptics }, set: { enabled in
+                do {
+                    try preferences.saveKeyHaptics(enabled)
+                    keyHaptics = enabled
+                } catch {
+                    notice = "无法保存键盘设置。"
+                }
+            }))
             NavigationLink {
                 FuzzySettingsView(enabled: $settings.fuzzy) { enabled, pairs in
                     updateSettings { FuzzySettings.setEnabled(enabled, pairs: pairs, in: &$0) }

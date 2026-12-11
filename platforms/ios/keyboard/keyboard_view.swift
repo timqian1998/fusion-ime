@@ -38,6 +38,9 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
     }
 
     var onKey: ((KeyboardKey, TimeInterval, Bool, Bool) -> Void)?
+    var onPressSubmitted: ((TimeInterval, TimeInterval) -> Void)?
+    var onReleaseHeldShift: ((TimeInterval) -> Void)?
+    var onRestorePanel: ((KeyboardPanel) -> Void)?
     var onBar: ((BarAction) -> Void)?
     var onCandidate: ((Int, TimeInterval) -> Void)?
     var onMoreCandidates: (() -> Void)?
@@ -108,6 +111,7 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
     private var viewportGate = KeyboardViewportGate()
     private var displayLink: CADisplayLink?
     private var updatingLayers = false
+    private var keyHaptics: UIImpactFeedbackGenerator?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -272,7 +276,8 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
             stripScroll.contentSize = CGSize(width: width, height: strip.size.height)
             if !showsKeys { stripScroll.frame.size.width = min(width, bar.content.width) }
             if compositionChanged || overlayChanged { stripScroll.contentOffset = .zero }
-            layers.updateCandidates(strip, visible: stripScroll.bounds, expanded: false, theme: theme)
+            // Rasterize the visible strip during typing. Scrolling extends the raster window.
+            layers.updateCandidates(strip, visible: stripScroll.bounds, expanded: false, theme: theme, prefetch: !showsKeys)
             drawn.insert(.bar)
         }
         let barTime = ProcessInfo.processInfo.systemUptime - barStarted
@@ -376,7 +381,7 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
         panelScroll.frame = panel.list
         panelLayout = panel
         layers.updateFilters(panel, theme: theme)
-        let skip = strip?.fittingCount(in: bar?.content.width ?? 0) ?? 0
+        let skip = strip?.fittingItems(in: bar?.content.width ?? 0) ?? 0
         let grid = CandidateLayout(items: expandedItems, width: panel.list.width, theme: theme, grid: true, skip: skip)
         self.grid = grid
         panelScroll.contentSize = grid.size
@@ -447,6 +452,7 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
     }
 
     func globeTouchDown(at time: TimeInterval) {
+        playKeyHaptic()
         let effects = touchTracker.globeBegan(at: time)
         guard !effects.isEmpty else { return }
         apply(effects)
@@ -454,6 +460,16 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
     }
 
     private var touchLayout: KeyboardLayout? { drawingEnabled && overlay == .keys ? layout : nil }
+
+    func prepareKeyHaptics(enabled: Bool) {
+        keyHaptics = enabled ? UIImpactFeedbackGenerator(style: .light) : nil
+        keyHaptics?.prepare()
+    }
+
+    private func playKeyHaptic() {
+        keyHaptics?.impactOccurred()
+        keyHaptics?.prepare()
+    }
 
     private func track(_ phase: TouchTracker<ObjectIdentifier>.Phase, _ touches: Set<UITouch>) {
         // UIKit delivers each phase on the main thread. Keep all delivered touches, even
@@ -463,9 +479,20 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
             if $0.time != $1.time { return $0.time < $1.time }
             return UInt(bitPattern: $0.id) < UInt(bitPattern: $1.id)
         }) {
+            let startedOnKey = phase == .began && touchTracker.choices.isEmpty
+                && touchLayout?.frame(at: sample.point) != nil
             let effects = touchTracker.handle(phase, id: sample.id, point: sample.point, time: sample.time,
                                               layout: touchLayout, bar: bar, panel: panelLayout)
-            apply(effects)
+            if startedOnKey {
+                TouchTracker<ObjectIdentifier>.deliverPress(effects, submitFeedback: {
+                    self.invalidatePresses()
+                    CATransaction.flush()
+                    self.onPressSubmitted?(sample.time, ProcessInfo.processInfo.systemUptime)
+                    self.playKeyHaptic()
+                }, apply: apply)
+            } else {
+                apply(effects)
+            }
         }
         invalidatePresses()
     }
@@ -480,6 +507,8 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
         for effect in effects {
             switch effect {
             case .key(let key, let time, let repeating, let heldShift): onKey?(key, time, repeating, heldShift)
+            case .releaseHeldShift(let time): onReleaseHeldShift?(time)
+            case .restorePanel(let panel): onRestorePanel?(panel)
             case .bar(let action): onBar?(action)
             case .scheduleTimer(let id, let delay): schedule(id, after: delay)
             case .cancelTimer(let id): touchTimers.removeValue(forKey: id)?.invalidate()

@@ -71,14 +71,17 @@ pub(super) fn chinese_with_model(
                 }
             }
             if supported && !reading_buffer.is_empty() {
+                let (source, whole_input_only) = source
+                    .strip_suffix(";whole-input-only")
+                    .map_or((source, false), |source| (source, true));
                 let is_person_name = source.split('+').any(|id| id == "wikidata-famous-people");
-                packed_person_names |= is_person_name;
+                packed_person_names |= is_person_name || whole_input_only;
                 lexemes.push((
                     lex.pool.intern(&reading_buffer)?,
                     word,
                     frequency.abs().to_bits(),
                     is_person_name,
-                    source == "wikidata-famous-people",
+                    whole_input_only || source == "wikidata-famous-people",
                 ));
             } else {
                 skipped += 1;

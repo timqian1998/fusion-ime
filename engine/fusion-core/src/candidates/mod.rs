@@ -10,6 +10,7 @@ pub(crate) use chinese::incremental::{
 pub(crate) struct SentenceCaches<'a> {
     revision: (u64, u64),
     decoder: SentenceCache<'a>,
+    next_initial: SentenceCache<'a>,
     correction: SentenceCache<'a>,
     #[cfg(test)]
     invalidations: usize,
@@ -20,6 +21,7 @@ impl Default for SentenceCaches<'_> {
         Self {
             revision: (0, 0),
             decoder: SentenceCache::new(),
+            next_initial: SentenceCache::new(),
             correction: SentenceCache::for_corrections(),
             #[cfg(test)]
             invalidations: 0,
@@ -78,6 +80,7 @@ pub(super) struct Budget {
 pub(crate) struct QueryCache<'a> {
     words: chinese::WordCache<'a>,
     learned: Option<Vec<chinese::learned::Phrase>>,
+    next_initial_words: Option<Vec<Candidate>>,
     romaji: Option<japanese::PrefixHits<'a>>,
     correction: Option<(bool, bool, Vec<autocorrect::ChineseHit>)>,
     pub needs_full_tail: bool,
@@ -127,20 +130,43 @@ pub(crate) struct Lookup {
     pub zh_corrections: Vec<Candidate>,
     pub zh_full_finals: usize,
     pub en_corrections: Vec<Candidate>,
+    pub next_initial_words: Vec<Candidate>,
+    pub literal_chinese: bool,
+    pub next_initial_reading: bool,
     pub paged: bool,
 }
 
 impl Lookup {
-    pub(crate) fn place_corrections(&mut self, complete_pinyin: bool, limit: usize) {
+    pub(crate) fn place_next_initial_words(&mut self, limit: usize) {
+        let lane = &mut self.lanes.zh;
+        for (index, mut word) in std::mem::take(&mut self.next_initial_words)
+            .into_iter()
+            .enumerate()
+        {
+            if let Some(index) = lane.iter().position(|entry| entry.text == word.text) {
+                word.merge_origins(&lane.remove(index));
+            }
+            let position = self.chinese.auxiliary_head + index * 4;
+            lane.insert(position.min(lane.len()), word);
+        }
+        lane.truncate(limit);
+    }
+
+    pub(crate) fn place_corrections(&mut self, limit: usize) {
         if !self.zh_corrections.is_empty() {
             let mut finals = std::mem::take(&mut self.zh_corrections);
-            self.lanes
-                .zh
-                .retain(|original| !finals.iter().any(|entry| entry.text == original.text));
-            let ordinary = finals.split_off(self.zh_full_finals);
-            let position = usize::from(complete_pinyin && !self.lanes.zh.is_empty());
-            self.lanes.zh.splice(position..position, ordinary);
-            self.lanes.zh.splice(0..0, finals);
+            if self.literal_chinese {
+                finals.retain(|entry| !self.lanes.zh.iter().any(|other| other.text == entry.text));
+                self.lanes.zh.extend(finals);
+            } else {
+                self.lanes
+                    .zh
+                    .retain(|original| !finals.iter().any(|entry| entry.text == original.text));
+                let ordinary = finals.split_off(self.zh_full_finals);
+                let position = usize::from(self.pinyin.complete && !self.lanes.zh.is_empty());
+                self.lanes.zh.splice(position..position, ordinary);
+                self.lanes.zh.splice(0..0, finals);
+            }
             self.lanes.zh.truncate(limit);
         }
         if !self.en_corrections.is_empty() {
@@ -286,14 +312,15 @@ pub(crate) fn query<'d>(
             })
         };
         let uncached;
-        let (learned, mut words) = if let Some(cache) = cache.as_deref_mut() {
+        let (learned, mut words, next_initial_cache) = if let Some(cache) = cache.as_deref_mut() {
             (
                 cache.learned.get_or_insert_with(matching).as_slice(),
                 Some(&mut cache.words),
+                Some(&mut cache.next_initial_words),
             )
         } else {
             uncached = matching();
-            (uncached.as_slice(), None)
+            (uncached.as_slice(), None, None)
         };
         let complete_long_word = settings.prediction.long_word
             && settings.ranking.page_size >= 2
@@ -313,7 +340,7 @@ pub(crate) fn query<'d>(
                 selected_prefix,
                 budget,
                 settings,
-                true,
+                false,
                 reserve_after_foreign_context,
                 (complete_long_word || settings.languages.japanese)
                     .then_some(&mut lookup.chinese_exact_text),
@@ -343,6 +370,37 @@ pub(crate) fn query<'d>(
             });
             lookup.long_word = long_word(&lanes.zh);
             lanes.zh.truncate(limit);
+        }
+        let vowel_tail = settings.input_mode == InputMode::FullPinyin
+            && keys.ends_with(['a', 'e', 'o'])
+            && !lookup.chinese.has_exact_word();
+        let separated_vowel = vowel_tail && keys.as_bytes().iter().rev().nth(1) == Some(&b'\'');
+        let next_initial = (!lookup.pinyin.complete || separated_vowel)
+            .then(|| lattice.with_next_initial(vowel_tail))
+            .flatten();
+        lookup.next_initial_reading = next_initial.is_some();
+        lookup.literal_chinese = !lanes.zh.is_empty()
+            && (lookup.pinyin.complete
+                || lookup.chinese.complete_word
+                || lookup.chinese.direct_initials
+                || lookup.next_initial_reading);
+        if let Some((lattice, _)) = &next_initial {
+            let mut complete = || {
+                chinese::next_initial_words(
+                    lattice,
+                    lexicon,
+                    dicts,
+                    settings,
+                    selected_prefix,
+                    learned,
+                    sentence.as_deref_mut().map(|cache| &mut cache.next_initial),
+                )
+            };
+            lookup.next_initial_words = if let Some(cache) = next_initial_cache {
+                cache.get_or_insert_with(complete).clone()
+            } else {
+                complete()
+            };
         }
     }
     let mut borrowed_originals = Vec::new();
@@ -413,6 +471,7 @@ pub(crate) fn query<'d>(
     if settings.autocorrect {
         if settings.input_mode == InputMode::FullPinyin
             && lookup.english_frequency.is_none()
+            && !lookup.chinese.complete_word
             && !lookup.chinese.strong(&settings.ranking)
         {
             let complete = lookup.pinyin.complete;
@@ -446,6 +505,7 @@ pub(crate) fn query<'d>(
                 &mut lanes.zh,
                 &mut lookup.chinese,
                 keys.len(),
+                lookup.literal_chinese,
                 settings,
             );
         }

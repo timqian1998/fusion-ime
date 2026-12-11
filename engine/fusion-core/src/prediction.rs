@@ -412,7 +412,8 @@ pub(crate) fn long_word(
             continue;
         };
         for (key, word) in words.filter_map(Result::ok) {
-            if word.frequency > threshold
+            if !word.low_evidence()
+                && word.frequency > threshold
                 && existing.iter().all(|entry| entry.text != word.word)
                 && (*script != ChineseScript::Simplified
                     || !word.word.chars().any(crate::variants::traditional_only))

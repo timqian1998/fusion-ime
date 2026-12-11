@@ -139,6 +139,21 @@ final class LayerTests: XCTestCase {
         }
     }
 
+    func testTypingRasterizesOnlyVisibleCandidatesUntilUserScrolls() throws {
+        let theme = KeyboardTheme(dark: false)
+        let layers = try makeLayers()
+        let candidates = CandidateLayout(items: (0..<24).map { CandidateItem(text: "候选项\($0)") },
+                                         width: 180, theme: theme)
+        let visible = CGRect(x: 0, y: 0, width: 180, height: 40)
+        let artwork = KeyboardDrawing(theme: theme).candidates(candidates, hairline: 1 / scale)
+        layers.updateCandidates(candidates, visible: visible, expanded: false, theme: theme, prefetch: false)
+        XCTAssertEqual(layers.strip.realizedIndices, Set(artwork.indices.filter { artwork[$0].frame.intersects(visible) }))
+        let scrolled = visible.offsetBy(dx: 10, dy: 0)
+        layers.strip.updateVisible(scrolled)
+        let prefetch = scrolled.insetBy(dx: -90, dy: 0)
+        XCTAssertEqual(layers.strip.realizedIndices, Set(artwork.indices.filter { artwork[$0].frame.intersects(prefetch) }))
+    }
+
     func testUsageIncludesHiddenKeysScrollContentAndPopupsAndClearDropsAllInk() throws {
         let layers = try makeLayers()
         let theme = KeyboardTheme(dark: false)

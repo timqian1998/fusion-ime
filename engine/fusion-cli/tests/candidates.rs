@@ -2,8 +2,11 @@ use std::{process::Command, sync::OnceLock};
 
 use fusion_cli::DictionaryPack;
 use fusion_core::{
-    CandidateLanes, CandidateSource, Engine, FuzzyPair, InputMode, Language, Query, Settings,
-    candidates::page_range, ranking::RankingOptions,
+    CandidateLanes, CandidateSource, Engine, FuzzyPair, InputMode, Language, Query,
+    SelectionFeedback, Settings,
+    candidates::page_range,
+    composition::{Composition, Selection},
+    ranking::RankingOptions,
 };
 
 fn settings_for_scheme(scheme: &str) -> Settings {
@@ -36,6 +39,130 @@ fn fixture_engine(settings: Settings) -> Engine<'static> {
     let mut engine = Engine::new(settings);
     engine.attach_dictionaries(pack.views());
     engine
+}
+
+#[test]
+fn next_initial_words_precede_opening_characters_and_corrections() {
+    for (scheme, keys, word, character) in [
+        ("quanpin", "zhongg", "中国", "中"),
+        ("quanpin", "beij", "北京", "北"),
+        ("quanpin", "xinh", "信号", "新"),
+        ("quanpin", "kaich", "开车", "开"),
+        ("quanpin", "fang'a", "方案", "方"),
+        ("xiaohe", "wft", "问题", "问"),
+        ("xiaohe", "fha", "方案", "方"),
+        ("weiruan", "wft", "问题", "问"),
+        ("weiruan", "fho", "方案", "方"),
+    ] {
+        let mut settings = settings_for_scheme(scheme);
+        settings.languages.english = false;
+        settings.languages.japanese = false;
+        let engine = fixture_engine(settings);
+        let query = Query {
+            keys,
+            context_before_cursor: "",
+            limit: 9,
+        };
+        let ranked = engine.candidates(query);
+        assert_eq!(ranked[0].text, word, "{scheme}: {keys}");
+        assert_eq!(ranked[0].covered_keys, keys.len(), "{scheme}: {keys}");
+        assert_eq!(engine.candidate_lanes(query).zh[0].text, word, "{keys}");
+        let character = ranked
+            .iter()
+            .position(|entry| entry.text == character)
+            .unwrap();
+        assert!(
+            ranked[..character]
+                .iter()
+                .all(|entry| entry.source != CandidateSource::Autocorrect)
+        );
+    }
+}
+
+#[test]
+fn next_initial_word_respects_a_confirmed_opening_character_choice() {
+    let mut engine = fixture_engine(settings_for_scheme("xiaohe"));
+    let query = Query {
+        keys: "wft",
+        context_before_cursor: "",
+        limit: 9,
+    };
+    let ranked = engine.candidates(query);
+    assert_eq!(ranked[0].text, "问题");
+    let opening = ranked
+        .iter()
+        .find(|entry| entry.text == "问")
+        .unwrap()
+        .clone();
+    assert_eq!(opening.covered_keys, 2);
+    let mut composition = Composition::default();
+    for key in query.keys.chars() {
+        composition.push(key);
+    }
+    assert!(matches!(
+        composition.select(opening),
+        Some(Selection::Continue)
+    ));
+    assert_eq!(engine.candidates(query)[0].text, "问题");
+    composition.push('i');
+    let final_character = engine
+        .candidates(Query {
+            keys: "ti",
+            ..query
+        })
+        .into_iter()
+        .find(|entry| entry.text == "题")
+        .unwrap();
+    let Some(Selection::Commit(commit)) = composition.select(final_character) else {
+        panic!("the last character must commit the composition");
+    };
+    engine.record_composition(&commit, true);
+    assert_eq!(engine.candidates(query)[0].text, "问");
+    let forced = engine.candidate_page_with_prefix(
+        query.keys,
+        "",
+        RankingOptions {
+            forced_language: Some(Language::Chinese),
+            ..RankingOptions::default()
+        },
+        "",
+        0,
+    );
+    assert_eq!(forced.candidates[0].text, "问");
+    engine.record_selection(SelectionFeedback {
+        keys: query.keys,
+        candidate: &ranked[0],
+        allow_learning: true,
+    });
+    assert_eq!(engine.candidates(query)[0].text, "问题");
+}
+
+#[test]
+#[ignore = "requires the full production dictionaries under FUSION_IME_HOME/dict"]
+fn next_initial_words_in_full_dictionary() {
+    let home = std::env::var_os("FUSION_IME_HOME").expect("load scripts/env first");
+    let pack = DictionaryPack::load(&std::path::PathBuf::from(home).join("dict")).unwrap();
+    for (scheme, keys, auxiliary, first, position, word) in [
+        ("quanpin", "went", false, "went", 2, "问题"),
+        ("quanpin", "dianm", false, "店面", 1, "店面"),
+        ("quanpin", "diann", false, "电脑", 1, "电脑"),
+        ("quanpin", "womenzaik", false, "我们在看", 1, "我们在看"),
+        ("quanpin", "tsunami", false, "津波", 1, "津波"),
+        ("xiaohe", "xtx", false, "学校", 5, "学习"),
+        ("xiaohe", "key", false, "key", 9, "可以"),
+        ("xiaohe", "wfti", false, "问题", 1, "问题"),
+        ("xiaohe", "wftk", false, "问听", 1, "问听"),
+        ("xiaohe", "bwj", true, "钡", 3, "北京"),
+        ("xiaohe", "uij", true, "事", 4, "时间"),
+    ] {
+        let mut settings = settings_for_scheme(scheme);
+        settings.pinyin.auxiliary.enabled = auxiliary;
+        let mut engine = Engine::new(settings);
+        engine.attach_dictionaries(pack.views());
+        let ranked = engine.candidate_page_with_prefix(keys, "", RankingOptions::default(), "", 0);
+        assert_eq!(ranked.candidates[0].text, first, "{keys}");
+        assert_eq!(ranked.candidates[position - 1].text, word, "{keys}");
+    }
 }
 
 #[test]
@@ -197,7 +324,7 @@ fn disabled_fuzzy_preserves_exact_candidates_and_partial_selection() {
             "quanpin",
             "zhongguor",
             false,
-            ["中国", "中", "种", "重", "中国人"],
+            ["中国人", "中国", "中", "种", "重"],
         ),
         ("quanpin", "zg", false, ["中国", "这个", "整个", "中", "种"]),
         ("weiruan", "vsgo", false, ["中国", "中", "种", "重", "钟"]),
@@ -475,8 +602,8 @@ fn includes_opening_words_and_both_kana_scripts() {
     assert!(lanes.zh.iter().any(|item| item.text == "中国"));
     assert!(lanes.zh.iter().any(|item| item.text == "中"));
     let lanes = query("zhongguor", "quanpin", false, 9);
-    assert_eq!(lanes.zh[0].text, "中国");
-    assert!(lanes.zh.iter().any(|item| item.text == "中国人"));
+    assert_eq!(lanes.zh[0].text, "中国人");
+    assert!(lanes.zh.iter().any(|item| item.text == "中国"));
     let lanes = query("tsunami", "quanpin", false, 3);
     assert_eq!(
         lanes

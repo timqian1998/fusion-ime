@@ -76,6 +76,7 @@ struct WordGraph<'a, 'k, 'd> {
     max_quality: usize,
     simplified: bool,
     exact_sentences: bool,
+    allow_low_evidence: bool,
 }
 
 enum BigramScores<'a> {
@@ -319,6 +320,9 @@ struct Path<'a> {
     word_frequency: f32,
     is_person_name: bool,
     whole_input_only: bool,
+    sentence_anchor: bool,
+    needs_sentence_anchor: bool,
+    contains_low_evidence: bool,
     rarest_single: f32,
     strongest_bigram: u32,
 }
@@ -371,6 +375,9 @@ impl<'a> Opening<'a> {
             word_frequency: self.frequency,
             is_person_name: false,
             whole_input_only: false,
+            sentence_anchor: false,
+            needs_sentence_anchor: false,
+            contains_low_evidence: false,
             rarest_single: f32::INFINITY,
             strongest_bigram: 0,
         }
@@ -494,7 +501,10 @@ impl<'a> Path<'a> {
             }),
             word_frequency: word.entry.frequency,
             is_person_name: word.entry.is_person_name,
-            whole_input_only: word.entry.whole_input_only,
+            whole_input_only: word.entry.whole_input_only && self.words == 0,
+            sentence_anchor: word.sentence_anchor(),
+            needs_sentence_anchor: word.entry.low_evidence() && !self.sentence_anchor,
+            contains_low_evidence: self.contains_low_evidence || word.entry.low_evidence(),
             rarest_single: if word.reading.len() == 2 {
                 self.rarest_single.min(word.entry.frequency)
             } else {
@@ -521,6 +531,7 @@ impl<'a> Path<'a> {
         result.score += score;
         result.end = phrase.end;
         result.words += 1;
+        result.sentence_anchor = false;
         result.isolated_singles -=
             usize::from(self.last_isolated && bigram_count >= min_bigram.max(1));
         result.last_isolated = false;
@@ -573,6 +584,24 @@ impl<'a> Path<'a> {
             && !self.auxiliary
     }
 
+    fn common_exact_reading(&self, config: &RankingConfig) -> bool {
+        // Single-character input has its own language and kana reserves.
+        if self.syllables() < 2
+            || self.phonetics.quality != 0
+            || self.phonetics.fuzzy_count != 0
+            || self.auxiliary
+            || self.whole_input_only
+            || self.contains_low_evidence
+        {
+            return false;
+        }
+        if self.words == 1 {
+            return self.sentence_anchor;
+        }
+        self.weakest_bigram.is_some_and(|count| count >= 3)
+            && self.rarest_single * 1_000_000.0 >= config.chinese_common_per_million as f32
+    }
+
     fn candidate(&self) -> Candidate {
         let mut entry = candidate(
             &self.text,
@@ -610,10 +639,16 @@ impl<'a> Path<'a> {
     }
 
     fn spelling(&self) -> impl Iterator<Item = &'static str> + use<'_> {
-        self.reading.as_chunks::<2>().0.iter().filter_map(|&raw| {
-            SyllableId::from_raw(u16::from_le_bytes(raw)).map(SyllableId::spelling)
-        })
+        spelling(&self.reading)
     }
+}
+
+fn spelling(reading: &[u8]) -> impl Iterator<Item = &'static str> + use<'_> {
+    reading
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .filter_map(|&raw| SyllableId::from_raw(u16::from_le_bytes(raw)).map(SyllableId::spelling))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -626,7 +661,7 @@ pub(super) fn query<'d>(
     selected_prefix: &str,
     budget: Budget,
     settings: &Settings,
-    exact_sentences: bool,
+    for_correction: bool,
     reserve_after_foreign_context: bool,
     mut exact_text: Option<&mut HashSet<String>>,
     mut cache: Option<&mut WordCache<'d>>,
@@ -655,7 +690,8 @@ pub(super) fn query<'d>(
         previous_word,
         max_quality: 0,
         simplified: settings.chinese_script == ChineseScript::Simplified,
-        exact_sentences: exact_sentences && settings.fuzzy_pairs.is_empty(),
+        exact_sentences: !for_correction && settings.fuzzy_pairs.is_empty(),
+        allow_low_evidence: !for_correction,
     };
     let end = lattice.keys().len();
     let full_pinyin = settings.input_mode == InputMode::FullPinyin;
@@ -709,6 +745,16 @@ pub(super) fn query<'d>(
             decoded
         };
         if quality == 0 {
+            evidence.complete_word = full.iter().any(|path| {
+                path.words == 1
+                    && path.phonetics.quality == 0
+                    && path.phonetics.fuzzy_count == 0
+                    && !path.auxiliary
+                    && !path.whole_input_only
+            });
+            evidence.low_evidence_word = full.iter().any(|path| {
+                path.whole_input_only && !path.is_person_name && path.phonetics.quality == 0
+            });
             // A complete syllable keeps its own characters ahead of alternate cuts.
             // Otherwise a weak sentence cannot take the place of a full word hit.
             let first = full.first();
@@ -725,24 +771,34 @@ pub(super) fn query<'d>(
                         && path.phonetics.fuzzy_count == 0
                         && !path.auxiliary
                 };
-                full.iter().position(exact_word).filter(|&index| {
-                    let word = &full[index];
-                    // A longer established name can lead a composed guess on
-                    // exact input if no ordinary complete word competes.
-                    !first.supported_composition(config)
-                        || word.is_person_name
-                            && !word.whole_input_only
-                            && word.syllables() >= 3
-                            && !full
-                                .iter()
-                                .filter(|path| exact_word(path))
-                                .any(|path| !path.is_person_name)
-                })
+                full.iter()
+                    .position(|path| {
+                        exact_word(path) && (!path.whole_input_only || path.is_person_name)
+                    })
+                    .filter(|&index| {
+                        let word = &full[index];
+                        // A longer established name can lead a composed guess on
+                        // exact input if no ordinary complete word competes.
+                        !first.supported_composition(config)
+                            || word.is_person_name
+                                && !word.whole_input_only
+                                && word.syllables() >= 3
+                                && !full
+                                    .iter()
+                                    .filter(|path| exact_word(path))
+                                    .any(|path| !path.is_person_name)
+                    })
             } else {
                 None
             };
             if let Some(position) = promote {
                 full[..=position].rotate_right(1);
+            }
+            if settings.languages.japanese && !for_correction {
+                evidence.common_exact = full
+                    .iter()
+                    .find(|path| path.common_exact_reading(config))
+                    .map(Path::candidate);
             }
             // Names late in the lane may sit behind many opening characters.
             // Keep the best few available to the page merger even on a short query.
@@ -790,6 +846,7 @@ pub(super) fn query<'d>(
             .peekable();
         let best = full.peek().copied();
         if let Some(best) = best {
+            evidence.direct_initials |= quality == 3 && best.words == 1;
             evidence.observe_full(
                 quality,
                 best.auxiliary,
@@ -806,6 +863,8 @@ pub(super) fn query<'d>(
                 };
                 if let Some(best) = best {
                     evidence.protectable_reading = best.protectable_reading(config);
+                    evidence.low_evidence_composition =
+                        best.words > 1 && best.contains_low_evidence;
                     evidence.partial_completion = quality == 2 && best.syllables() == 1;
                     if quality == 0 && !best.auxiliary && best.words == 1 {
                         evidence.observe_word(best.word_frequency, best.phonetics.fuzzy_count != 0);
@@ -938,6 +997,9 @@ pub(super) fn query<'d>(
                 if ordered.is_empty() {
                     evidence.first_is_person_name = path.exact_person_name(end);
                 }
+                if path.auxiliary && evidence.auxiliary_head == ordered.len() {
+                    evidence.auxiliary_head += 1;
+                }
                 if covers_input && path.words > 1 {
                     evidence
                         .compositions
@@ -981,6 +1043,123 @@ pub(super) fn query<'d>(
     }
     ordered.extend(deferred_prefix);
     (ordered, evidence)
+}
+
+pub(super) fn next_initial_words<'d>(
+    lattice: &Lattice<'_>,
+    lexicon: Dictionary<'d>,
+    dicts: DictionarySet<'d>,
+    settings: &Settings,
+    selected_prefix: &str,
+    learned: &[learned::Phrase],
+    incremental: Option<&mut incremental::Cache<'d>>,
+) -> Vec<Candidate> {
+    // Frequencies in the Chinese lexicon are normalized per token.
+    const MIN_FREQUENCY: f32 = 0.000_010;
+    let bigram = dicts.get(Kind::ChineseBigram);
+    let previous_word = bigram.and_then(|_| {
+        selected_prefix
+            .char_indices()
+            .find_map(|(start, _)| lexicon.zh_word_id(&selected_prefix[start..]).ok().flatten())
+    });
+    let mut graph = WordGraph {
+        lattice,
+        learned: &[],
+        lexicon,
+        auxiliary: auxiliary::Lookup::Off,
+        previous_word,
+        max_quality: 0,
+        simplified: settings.chinese_script == ChineseScript::Simplified,
+        exact_sentences: settings.fuzzy_pairs.is_empty(),
+        allow_low_evidence: false,
+    };
+    let end = lattice.keys().len();
+    let mut matches = WordMatches {
+        words: Vec::new(),
+        dependencies: incremental::Dependencies::default(),
+    };
+    graph.collect(
+        0,
+        &mut Vec::new(),
+        Phonetics::default(),
+        incremental::Gates {
+            cheapest: &[],
+            max_cost: usize::MAX,
+        },
+        &mut matches,
+        None,
+    );
+    let mut words: Vec<_> = matches
+        .words
+        .iter()
+        .filter(|word| {
+            word.end == end
+                && word.entry.frequency >= MIN_FREQUENCY
+                && !word.entry.is_person_name
+                && !word.entry.whole_input_only
+                && !word.entry.word.chars().any(japanese_only)
+        })
+        .collect();
+    words.sort_unstable_by(|a, b| {
+        b.entry
+            .frequency
+            .total_cmp(&a.entry.frequency)
+            .then_with(|| a.entry.word.cmp(b.entry.word))
+            .then_with(|| a.reading.cmp(b.reading))
+    });
+    if let Some(best) = words.first() {
+        // A near tie can share the page while the opening characters remain easy to pick.
+        return std::iter::once(*best)
+            .chain(words.iter().copied().find(|word| {
+                settings.ranking.page_size >= 6
+                    && word.entry.word != best.entry.word
+                    && word.entry.frequency >= best.entry.frequency * 0.8
+            }))
+            .map(|word| {
+                candidate(
+                    word.entry.word,
+                    Language::Chinese,
+                    &spelling(word.reading).collect::<Vec<_>>().join(" "),
+                    CandidateSource::Dictionary,
+                    word.log_frequency,
+                    end,
+                )
+            })
+            .collect();
+    }
+    // Short inputs only promote dictionary words. For a longer sentence,
+    // let the usual decoder score supported continuations across word boundaries.
+    if sentence::exact_syllables(lattice) < 4 {
+        return Vec::new();
+    }
+    let learned: Vec<_> = learned
+        .iter()
+        .filter(|phrase| phrase.end < end)
+        .cloned()
+        .collect();
+    graph.learned = &learned;
+    let config = &settings.ranking;
+    let decoded = decode(
+        &graph,
+        bigram,
+        end,
+        24,
+        false,
+        config,
+        false,
+        false,
+        None,
+        incremental,
+    );
+    let best = decoded.full.iter().find(|path| {
+        path.words > 1
+            && !path.is_person_name
+            && path.word_frequency >= MIN_FREQUENCY
+            && path.supported_composition(config)
+            && path.eligible_alternative(config)
+            && !path.text.chars().any(japanese_only)
+    });
+    best.map(Path::candidate).into_iter().collect()
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1033,6 +1212,12 @@ fn decode<'d>(
         0
     };
     let mut sentence_alternatives = sentence_syllables >= 4;
+    // Fill the gap between two-syllable word lookup and the sentence model.
+    // Score only complete two-word paths, after preserving exact word hits.
+    let mut short_phrase = sentence_syllables == 3 && graph.previous_word.is_none();
+    let short_word_model = short_phrase
+        .then(|| bigram.and_then(Dictionary::zh_word_model))
+        .flatten();
     // Longer compositions use the existing model and its cheaper beam bounds.
     let mut sentence = (4..=7).contains(&sentence_syllables).then(|| {
         // Preserve the established context score after a partial selection.
@@ -1055,6 +1240,9 @@ fn decode<'d>(
         word_frequency: 0.0,
         is_person_name: false,
         whole_input_only: false,
+        sentence_anchor: false,
+        needs_sentence_anchor: false,
+        contains_low_evidence: false,
         rarest_single: f32::INFINITY,
         strongest_bigram: 0,
     });
@@ -1181,7 +1369,7 @@ fn decode<'d>(
             continue;
         }
         if start == 0
-            && sentence_alternatives
+            && (sentence_alternatives || short_phrase)
             && matches
                 .iter()
                 .any(|word| word.end == end && !word.entry.whole_input_only)
@@ -1189,6 +1377,7 @@ fn decode<'d>(
             // Exact dictionary words retain their existing competition and ordering.
             sentence = None;
             sentence_alternatives = false;
+            short_phrase = false;
         }
         if sentence.is_some() {
             active_beam = beam.min(12);
@@ -1217,6 +1406,50 @@ fn decode<'d>(
                 .map(|path| model.context(path.last))
                 .collect::<Vec<_>>()
         });
+        let phrase_objects = |word: &&Word<'_>| {
+            word.end == end
+                && word.phonetics.cost == 0
+                && word.phonetics.fuzzy_count == 0
+                && !word.entry.is_person_name
+                && !word.entry.whole_input_only
+        };
+        let phrase_heads = (short_phrase && start > 0).then(|| {
+            paths
+                .iter()
+                .zip(&outgoing)
+                .map(|(path, outgoing)| {
+                    if path.words == 1
+                        && path.syllables() <= 2
+                        && path.phonetics.cost == 0
+                        && !path.is_person_name
+                        && path.word_frequency > 0.0
+                    {
+                        let context = short_word_model
+                            .zip(path.last)
+                            .and_then(|(model, id)| model.context(id));
+                        let bonus = if sentence::is_verb(&path.text) {
+                            let objects = matches
+                                .iter()
+                                .filter(phrase_objects)
+                                .filter(|word| path.syllables() + word.reading.len() / 2 == 3);
+                            sentence::object_slot_bonus(objects.map(|word| {
+                                let (count, bonus) =
+                                    outgoing.map_or((0, 0.0), |scores| scores.score(word.entry.id));
+                                let score = word.log_frequency
+                                    + bonus
+                                    + sentence::short_pair_lift(context, &word.entry, count);
+                                (word.entry.word, score)
+                            }))
+                        } else {
+                            0.0
+                        };
+                        (bonus, context)
+                    } else {
+                        (0.0, None)
+                    }
+                })
+                .collect::<Vec<_>>()
+        });
         // Most words in a broad initials match have no bigram with any
         // surviving predecessor. Check that once per word instead of once
         // per path, and bound the best possible unigram-only continuation.
@@ -1240,12 +1473,22 @@ fn decode<'d>(
                 }
             }
         }
+        let allows_sentence_words = sentence.is_some();
         let matches = || {
             matches.iter().filter(|word| {
                 // 鱻 is available by its exact single-character reading in the paged list.
                 let complete = start == 0 && word.end == end;
-                (!word.entry.whole_input_only || complete)
-                    && (all_direct || !graph.simplified || word.entry.word != "鱻")
+                let permitted = if word.entry.low_evidence() {
+                    graph.allow_low_evidence
+                        && (complete || allows_sentence_words)
+                        && word.phonetics.quality == 0
+                        && word.phonetics.cost == 0
+                        && word.phonetics.fuzzy_count == 0
+                        && !word.auxiliary
+                } else {
+                    !word.entry.whole_input_only || complete
+                };
+                permitted && (all_direct || !graph.simplified || word.entry.word != "鱻")
             })
         };
         for word in matches() {
@@ -1255,10 +1498,13 @@ fn decode<'d>(
             let mut unigram = word.score(fuzzy_penalty);
             if sentence.is_some() {
                 unigram -= sentence::WORD_COST;
+                if word.entry.low_evidence() && (start > 0 || word.end < end) {
+                    unigram -= sentence::LOW_EVIDENCE_COST;
+                }
             }
             if start == 0
                 && word.end == end
-                && !word.entry.whole_input_only
+                && (!word.entry.whole_input_only || word.entry.low_evidence())
                 && let Some(bigram) = bigram
             {
                 let mut chars = word.entry.word.chars();
@@ -1306,8 +1552,10 @@ fn decode<'d>(
                 ));
                 continue;
             }
+            let phrase_heads = phrase_heads.as_deref().filter(|_| phrase_objects(&word));
             let without_bigram = broad && !supported_words.contains(&word.entry.id);
             if without_bigram
+                && phrase_heads.is_none()
                 && !word.auxiliary
                 && best.iter().enumerate().all(|(quality, bound)| {
                     bound.is_none_or(|(cost, score)| {
@@ -1326,6 +1574,13 @@ fn decode<'d>(
                 .as_mut()
                 .and_then(|model| model.first_character(word.entry.word));
             for (index, (previous, outgoing)) in paths.iter().zip(&outgoing).enumerate() {
+                // An exact but sparsely attested segment needs an adjacent
+                // ordinary word. Two weak segments cannot support each other.
+                if previous.needs_sentence_anchor && !word.sentence_anchor()
+                    || word.entry.low_evidence() && word.end == end && !previous.sentence_anchor
+                {
+                    continue;
+                }
                 let cost = previous.phonetics.cost + word.phonetics.cost;
                 if cost.saturating_add(cheapest[word.end]) > max_cost {
                     continue;
@@ -1345,7 +1600,16 @@ fn decode<'d>(
                         outgoing.map_or((0, 0.0), |scores| scores.score(word.entry.id));
                     (count, bonus, count)
                 };
-                let score = unigram + bonus;
+                let mut score = unigram + bonus;
+                if let Some(heads) = phrase_heads {
+                    let (verb_bonus, context) = heads[index];
+                    if previous.syllables() + word.reading.len() / 2 == 3 {
+                        // These features refine the path score only. Retain
+                        // the actual legacy counts for composition evidence.
+                        score += sentence::short_pair_lift(context, &word.entry, bigram_count);
+                        score += verb_bonus;
+                    }
+                }
                 if cutoff
                     .is_some_and(|(old, minimum)| cost == old && previous.score + score < minimum)
                     && !word.auxiliary
@@ -1383,11 +1647,11 @@ fn decode<'d>(
                     .as_mut()
                     .and_then(|model| model.first_character(&phrase.text));
                 let next = &mut positions[phrase.end];
-                for (index, previous) in paths
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, path)| path.phonetics.cost == 0 && path.phonetics.fuzzy_count == 0)
-                {
+                for (index, previous) in paths.iter().enumerate().filter(|(_, path)| {
+                    path.phonetics.cost == 0
+                        && path.phonetics.fuzzy_count == 0
+                        && !path.needs_sentence_anchor
+                }) {
                     let (count, bonus, observed) = word.as_ref().map_or((0, 0.0, 0), |word| {
                         if let Some(contexts) = &sentence_contexts {
                             contexts[index].score(word, boundary)
@@ -1420,7 +1684,11 @@ fn decode<'d>(
         if start == 0 && show_openings {
             prefixes.extend(
                 matches()
-                    .filter(|word| word.end != end && word.phonetics.quality == graph.max_quality)
+                    .filter(|word| {
+                        word.end != end
+                            && word.phonetics.quality == graph.max_quality
+                            && !word.entry.whole_input_only
+                    })
                     .map(|word| {
                         let count = score_bigram(bigram, graph.previous_word, word.entry.id);
                         let nonstandard_character = nonstandard_character(word);
@@ -1478,9 +1746,9 @@ fn cap_added_names(direct: &mut [Path<'_>]) {
     let mut base_name = f32::NEG_INFINITY;
     let mut added = f32::NEG_INFINITY;
     for path in direct.iter().filter(|path| path.phonetics.quality == 0) {
-        if path.whole_input_only {
+        if path.whole_input_only && path.is_person_name {
             added = added.max(path.score);
-        } else {
+        } else if !path.whole_input_only {
             base = base.max(path.score);
             if path.is_person_name {
                 base_name = base_name.max(path.score);
@@ -1497,10 +1765,9 @@ fn cap_added_names(direct: &mut [Path<'_>]) {
         };
         let ceiling = reference + 0.8_f32.ln();
         let shift = (added - ceiling).max(0.0);
-        for path in direct
-            .iter_mut()
-            .filter(|path| path.whole_input_only && path.phonetics.quality == 0)
-        {
+        for path in direct.iter_mut().filter(|path| {
+            path.whole_input_only && path.is_person_name && path.phonetics.quality == 0
+        }) {
             path.score -= shift;
         }
     }
@@ -1522,6 +1789,13 @@ fn bigram_bonus(count: u32) -> f32 {
 }
 
 impl Word<'_> {
+    fn sentence_anchor(&self) -> bool {
+        self.reading.len() >= 4
+            && self.entry.frequency >= 0.000_001
+            && !self.entry.whole_input_only
+            && !self.entry.is_person_name
+    }
+
     fn score(&self, fuzzy_penalty: f32) -> f32 {
         self.log_frequency - self.phonetics.fuzzy_count as f32 * fuzzy_penalty
     }

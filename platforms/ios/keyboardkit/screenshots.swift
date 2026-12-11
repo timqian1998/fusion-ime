@@ -120,7 +120,8 @@ extension KeyboardDiagnostics {
             let panel = CandidatePanelLayout(area: layout.keyArea, selected: composition?.forcedLanguage ?? .auto,
                                              active: active, japanese: settings.japanese, english: settings.english)
             layers.root.addSublayer(clipped(layers.panel.root, in: panel.list))
-            let grid = CandidateLayout(items: expanded, width: panel.list.width, theme: theme, grid: true, skip: count)
+            let grid = CandidateLayout(items: expanded, width: panel.list.width, theme: theme, grid: true,
+                                       skip: strip.fittingItems(in: bar.content.width))
             layers.updateCandidates(grid, visible: CGRect(origin: .zero, size: panel.list.size), expanded: true, theme: theme)
             layers.updateFilters(panel, theme: theme)
         }

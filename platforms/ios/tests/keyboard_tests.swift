@@ -1,3 +1,4 @@
+import CoreText
 import Foundation
 import FusionKit
 import XCTest
@@ -336,12 +337,102 @@ final class KeyboardTests: XCTestCase {
 
         let strip = CandidateLayout(items: items, width: 110, theme: theme)
         let expandedHeader = CandidateLayout(items: items, width: 110, theme: theme, headerNotes: true)
-        let skip = strip.fittingCount(in: 110)
+        let skip = strip.fittingItems(in: 110)
         let lower = CandidateLayout(items: items, width: 110, theme: theme, grid: true, skip: skip)
         XCTAssertEqual(skip, 2)
         XCTAssertEqual(lower.cells.map(\.index), [2, 3])
         XCTAssertTrue(strip.cells.allSatisfy { $0.noteOrigin == nil })
         XCTAssertNotNil(expandedHeader.cells[1].noteOrigin)
+    }
+
+    func testCandidatesWithoutGlyphsAreHiddenAndKeepTheirIndex() throws {
+        // Plane 4 is reserved and has no font, so it stands in for the many CJK Extension B and
+        // later ideographs that only the LastResort font draws, as a box.
+        let box = String(try XCTUnwrap(Unicode.Scalar(0x40000)))
+        let items = [
+            CandidateItem(text: box),
+            CandidateItem(text: "寿司", note: "すし", japanese: true),
+            CandidateItem(text: box + "子"),
+            // Extension B–F characters that system fonts draw stay: a standard Chinese character
+            // (𬌗, Extension E) and a JIS X 0213 kanji (𠮟, Extension B).
+            CandidateItem(text: "牙𬌗"),
+            CandidateItem(text: "𠮟る", note: "しかる", japanese: true),
+            CandidateItem(text: box, japanese: true),
+            CandidateItem(text: "すし", japanese: true),
+            CandidateItem(text: "sushi"),
+        ]
+        XCTAssertFalse(TextLayout.canDraw(box, japanese: false))
+        XCTAssertFalse(TextLayout.canDraw(box, japanese: false), "cached result")
+        XCTAssertTrue(TextLayout.canDraw("素食", japanese: false))
+        XCTAssertTrue(TextLayout.canDraw("😀", japanese: false))
+
+        let theme = KeyboardTheme(dark: false)
+        // Space commits the first candidate, so it shows even as a box.
+        let strip = CandidateLayout(items: items, width: 1000, theme: theme, highlightFirst: true)
+        XCTAssertEqual(strip.cells.map(\.index), [0, 1, 3, 4, 6, 7])
+        XCTAssertEqual(strip.fittingItems(in: 2000), items.count)
+        let grid = CandidateLayout(items: items, width: 320, theme: theme, grid: true, skip: 1)
+        XCTAssertEqual(grid.cells.map(\.index), [1, 3, 4, 6, 7])
+        XCTAssertEqual(grid.rows.flatMap { Array($0) }, Array(grid.cells.indices))
+
+        // The grid continues after the last strip cell, past hidden items without a cell.
+        let twoCells = strip.cells[1].frame.maxX
+        XCTAssertEqual(strip.fittingCount(in: twoCells), 2)
+        XCTAssertEqual(strip.fittingItems(in: twoCells), 2)
+        let lower = CandidateLayout(items: items, width: 320, theme: theme, grid: true,
+                                    skip: strip.fittingItems(in: twoCells))
+        XCTAssertEqual(lower.cells.map(\.index), [3, 4, 6, 7])
+        let threeCells = strip.cells[2].frame.maxX
+        XCTAssertEqual(strip.fittingCount(in: threeCells), 3)
+        XCTAssertEqual(strip.fittingItems(in: threeCells), 4)
+    }
+
+    func testExpandedCandidatesOfFullDictionaryDrawNoBoxes() throws {
+        guard let path = ProcessInfo.processInfo.environment["FUSION_IME_FULL_DICT"], !path.isEmpty else {
+            throw XCTSkip("Set FUSION_IME_FULL_DICT to check the expanded candidates of the full dictionary.")
+        }
+        func drawsBox(_ lines: [CTLine]) -> Bool {
+            lines.contains { line in
+                (CTLineGetGlyphRuns(line) as? [CTRun] ?? []).contains { run in
+                    let attributes = CTRunGetAttributes(run) as NSDictionary
+                    let font = attributes[kCTFontAttributeName as String] as! CTFont
+                    return CTFontCopyPostScriptName(font) as String == "LastResort"
+                }
+            }
+        }
+        var settings = AppPreferences.defaults
+        settings.incognito = true
+        let harness = Harness(dictionary: URL(fileURLWithPath: path, isDirectory: true), settings: settings)
+        XCTAssertFalse(harness.typing.dictionaryFailed, path)
+        let theme = KeyboardTheme(dark: false)
+        // In the full dictionary, sushi lists Extension A characters from page 13 and Extension B
+        // to H characters on pages 17-25. a and zhua have Extension B characters on page 1.
+        for keys in ["sushi", "a", "zhua"] {
+            harness.reset()
+            harness.type(keys)
+            var items = harness.candidates.map(CandidateItem.init)
+            while let page = harness.typing.composition?.page, page.hasNext, page.index < 30 {
+                XCTAssertTrue(harness.typing.goToPage(page.index + 1, host: harness.host))
+                items += harness.candidates.map(CandidateItem.init)
+            }
+            let grid = CandidateLayout(items: items, width: 1000, theme: theme, grid: true)
+            for cell in grid.cells {
+                XCTAssertFalse(drawsBox(cell.text.lines), "\(keys): \(items[cell.index].text)")
+            }
+            let hidden = Set(items.indices).subtracting(grid.cells.map(\.index))
+            for index in hidden {
+                let text = TextLayout(items[index].text, size: CandidateLayout.pointSize, color: theme.text,
+                                      japanese: items[index].japanese)
+                XCTAssertTrue(drawsBox(text.lines), "\(keys): \(items[index].text)")
+            }
+            if keys == "sushi" {
+                // PingFang draws Extension A, so those rare characters stay.
+                XCTAssertTrue(grid.cells.contains {
+                    items[$0.index].text.unicodeScalars.allSatisfy { (0x3400...0x4DBF).contains($0.value) }
+                })
+            }
+            print("\(keys): \(items.count) candidates, \(hidden.count) hidden")
+        }
     }
 
     func testDelayedHostEditMatchesOnlyItsOwnDocumentAndCursor() {

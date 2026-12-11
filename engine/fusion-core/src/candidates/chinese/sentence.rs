@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::LazyLock};
 
 use crate::{
     dictionary::{Dictionary, WordId, ZhFollowers, ZhWord, ZhWordContext, ZhWordModel},
@@ -6,11 +6,63 @@ use crate::{
 };
 
 pub(super) const WORD_COST: f32 = 1.5;
+pub(super) const LOW_EVIDENCE_COST: f32 = 0.5;
+const VERB_OBJECT_BONUS: f32 = 2.1;
 const UNIGRAM_MASS: f32 = 2500.0;
 const BIGRAM_WEIGHT: f32 = 0.5;
 const CHARACTER_WEIGHT: f32 = 0.5;
 const WITTEN_BELL_WEIGHT: f32 = 0.75;
 const UNIGRAM_ALPHA: f32 = 0.1;
+
+// Consecutive fixed-width Han words, sorted on each line. See zh_word_roles.py.
+static WORD_ROLES: LazyLock<[&[u8]; 4]> = LazyLock::new(|| {
+    let mut lines = include_bytes!("../../../../../data/zh_word_roles.txt")
+        .split(|&byte| byte == b'\n')
+        .skip(1);
+    std::array::from_fn(|_| lines.next().expect("Chinese word role table"))
+});
+
+pub(super) fn is_verb(text: &str) -> bool {
+    match text.len() {
+        3 => has_role::<3>(text, WORD_ROLES[0]),
+        6 => has_role::<6>(text, WORD_ROLES[1]),
+        _ => false,
+    }
+}
+
+fn is_noun(text: &str) -> bool {
+    match text.len() {
+        3 => has_role::<3>(text, WORD_ROLES[2]),
+        6 => has_role::<6>(text, WORD_ROLES[3]),
+        _ => false,
+    }
+}
+
+pub(super) fn object_slot_bonus<'a>(objects: impl Iterator<Item = (&'a str, f32)>) -> f32 {
+    let mut best = f32::NEG_INFINITY;
+    let mut noun = f32::NEG_INFINITY;
+    for (word, score) in objects {
+        best = best.max(score);
+        if is_noun(word) {
+            noun = noun.max(score);
+        }
+    }
+    // Use the best nominal reading as evidence for the verb. Give every
+    // object of that verb the same lift, preserving their language-model order.
+    if noun.is_finite() {
+        (VERB_OBJECT_BONUS - (best - noun)).max(0.0)
+    } else {
+        0.0
+    }
+}
+
+fn has_role<const WIDTH: usize>(text: &str, table: &[u8]) -> bool {
+    table
+        .as_chunks::<WIDTH>()
+        .0
+        .binary_search_by(|word| word.as_slice().cmp(text.as_bytes()))
+        .is_ok()
+}
 
 pub(super) fn exact_syllables(lattice: &Lattice<'_>) -> usize {
     let end = lattice.keys().len();
@@ -201,6 +253,20 @@ fn lift(count: f32, frequency: f32) -> f32 {
     }
 }
 
+pub(super) fn short_pair_lift(
+    context: Option<ZhWordContext<'_>>,
+    next: &ZhWord<'_>,
+    legacy_count: u32,
+) -> f32 {
+    let Some(context) = context.filter(|_| legacy_count == 0) else {
+        return 0.0;
+    };
+    let (count, _, _) = context.counts(next.id);
+    // Short compositions still use the legacy model. Recover the evidence in
+    // modern counts below its cutoff, with the same unigram prior.
+    lift(count as f32, next.frequency) * 1.25
+}
+
 fn discount(total: f32) -> f32 {
     BIGRAM_WEIGHT * (total / UNIGRAM_MASS).ln_1p()
 }
@@ -329,5 +395,17 @@ mod tests {
         assert_eq!(score(2).0, 0);
         assert!(score(1).1 > score(2).1 && score(2).1 > score(0).1);
         assert!(score(0).1 < 0.0);
+
+        let word = |id| ZhWord {
+            id,
+            word: "",
+            frequency: 0.01,
+            is_person_name: false,
+            whole_input_only: false,
+        };
+        let context = model.context(0).unwrap();
+        assert!(short_pair_lift(Some(context), &word(2), 0) > 0.0);
+        assert_eq!(short_pair_lift(Some(context), &word(0), 0), 0.0);
+        assert_eq!(short_pair_lift(Some(context), &word(2), 1), 0.0);
     }
 }

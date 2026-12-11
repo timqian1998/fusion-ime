@@ -56,6 +56,14 @@
     "download_date": "2026-12-07"
   },
   {
+    "source_id": "googlebooks-chi-sim-unigrams",
+    "url": "https://storage.googleapis.com/books/ngrams/books/20200217/chi_sim/1-00000-of-00001.gz",
+    "filename": "googlebooks-chi-sim-20200217-1gram.gz",
+    "size": 60833224,
+    "sha256": "6ab29862a8c904c261bb9d5a02a342285c4dbabf79cee5c4f8818076fd44fb86",
+    "download_date": "2026-12-10"
+  },
+  {
     "source_id": "jieba-dict",
     "url": "https://raw.githubusercontent.com/fxsjy/jieba/v0.42.1/jieba/dict.txt",
     "filename": "jieba-dict.txt",

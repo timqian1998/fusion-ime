@@ -154,6 +154,80 @@ impl<'a> Lattice<'a> {
             && !matches!(typed, "lue" | "nue")
     }
 
+    /// Complete readings compatible with an initial typed after full syllables.
+    /// This lattice is for Chinese display order only.
+    pub(crate) fn with_next_initial(&self, allow_vowel: bool) -> Option<(Self, usize)> {
+        let end = self.keys.len();
+        if end < 3 || !self.keys.is_ascii() {
+            return None;
+        }
+        let mut tail = end - 1;
+        if self.separates {
+            let last = self.keys.as_bytes()[tail];
+            if last == b'h' && matches!(self.keys.as_bytes()[tail - 1], b'z' | b'c' | b's') {
+                tail -= 1;
+            }
+            let typed = &self.keys[tail..];
+            if !data::syllables().initials.contains(typed)
+                && !(allow_vowel && matches!(typed, "a" | "e" | "o"))
+            {
+                return None;
+            }
+        }
+        let typed = &self.keys[tail..];
+        let endings: Vec<_> = if self.separates && matches!(typed, "a" | "e" | "o") {
+            // The ordinary lattice treats a delimited vowel as a literal
+            // syllable. Also look up longer readings for the display preview.
+            data::syllables()
+                .completions(typed)
+                .map(|syllable| Edge {
+                    start: tail,
+                    end,
+                    syllable: syllable.text,
+                    kind: EdgeKind::Exact,
+                    auxiliary: None,
+                    fuzzy_groups: FuzzyGroups::NONE,
+                })
+                .collect()
+        } else {
+            self.edges_from(tail)
+                .iter()
+                .filter(|edge| edge.kind == EdgeKind::Incomplete && edge.end == end)
+                .map(|&edge| Edge {
+                    kind: EdgeKind::Exact,
+                    ..edge
+                })
+                .collect()
+        };
+        if endings.is_empty() {
+            return None;
+        }
+        let mut edges = vec![Vec::new(); end];
+        edges[tail] = endings;
+        for start in (0..tail).rev() {
+            edges[start] = self
+                .edges_from(start)
+                .iter()
+                .filter(|edge| {
+                    let next = self.next_offset(edge);
+                    edge.kind == EdgeKind::Exact
+                        && edge.auxiliary.is_none()
+                        && next <= tail
+                        && !edges[next].is_empty()
+                })
+                .copied()
+                .collect();
+        }
+        (!edges[0].is_empty()).then_some((
+            Self {
+                keys: self.keys,
+                edges,
+                separates: self.separates,
+            },
+            tail,
+        ))
+    }
+
     /// Returns the cheapest paths covering the input, including any incomplete final reading.
     pub fn top_paths(&self, limit: usize) -> Vec<Segmentation<'a>> {
         let len = self.keys.len();

@@ -291,6 +291,7 @@ pub(super) fn filter_chinese_hits(
     originals: &mut Vec<Candidate>,
     evidence: &mut crate::ranking::ChineseEvidence,
     key_count: usize,
+    literal_chinese: bool,
     settings: &Settings,
 ) -> (Vec<Candidate>, usize) {
     if hits.is_empty() {
@@ -302,7 +303,8 @@ pub(super) fn filter_chinese_hits(
         !seen.contains(&entry.text)
             && !originals.iter().any(|original| {
                 original.text == entry.text
-                    && (original.covered_keys == key_count
+                    && (literal_chinese
+                        || original.covered_keys == key_count
                         || original.covered_keys + 1 == key_count
                             && original.reading == entry.reading)
             })
@@ -325,7 +327,9 @@ pub(super) fn filter_chinese_hits(
         // Corrections can provide the highest-scoring composition when the
         // literal reading needed an unfinished syllable or an initial.
         compositions.sort_unstable_by(|a, b| {
-            b.0.total_cmp(&a.0)
+            (literal_chinese && a.1)
+                .cmp(&(literal_chinese && b.1))
+                .then_with(|| b.0.total_cmp(&a.0))
                 .then_with(|| (a.1, a.2).cmp(&(b.1, b.2)))
         });
         let mut gate = super::chinese::CompositionLimit::new(&settings.ranking);
@@ -481,7 +485,7 @@ impl<'d> ChineseSearch<'_, 'd> {
                     paged: false,
                 },
                 self.settings,
-                false,
+                true,
                 false,
                 None,
                 Some(&mut cache),
@@ -558,7 +562,8 @@ impl<'d> ChineseSearch<'_, 'd> {
             let longer = self
                 .lexicon
                 .zh_pattern(path, end && !changed.is_empty(), |word, _| {
-                    if word.frequency <= 0.0
+                    if word.low_evidence()
+                        || word.frequency <= 0.0
                         || self.complete
                             && !full_final
                             && word.frequency * 1_000_000.0

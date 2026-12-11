@@ -490,11 +490,21 @@ pub(crate) struct ChineseEvidence {
     pub person_name_reserves: Vec<Candidate>,
     pub exact_person_matches: usize,
     pub protectable_reading: bool,
+    pub complete_word: bool,
+    pub common_exact: Option<Candidate>,
+    pub low_evidence_word: bool,
+    pub low_evidence_composition: bool,
+    pub auxiliary_head: usize,
+    pub direct_initials: bool,
     // Indices in the original Chinese lane, before long-word and typo suggestions.
     pub protectable_candidates: Vec<usize>,
 }
 
 impl ChineseEvidence {
+    pub(crate) fn has_exact_word(&self) -> bool {
+        self.word_frequency.is_some()
+    }
+
     pub(crate) fn observe_composition(
         &mut self,
         supported: bool,
@@ -603,6 +613,7 @@ pub(crate) struct JapaneseEvidence {
     pub pinyin_only: bool,
     pub prefix: bool,
     pub proper_name: bool,
+    pub common_reading: bool,
     complete: bool,
     alias_only: bool,
     fallback_morae: usize,
@@ -1136,6 +1147,9 @@ pub(crate) fn rank(
         || query.keys == "made"
             && english_frequency.is_some()
             && chinese.reading == ChineseReading::Exact;
+    let english_over_low_evidence = english_frequency.is_some()
+        && (chinese.low_evidence_composition && !chinese.complete_word
+            || chinese.low_evidence_word && !normal_chinese);
     let common_english =
         english_frequency.is_some_and(|frequency| frequency >= config.english_common_frequency);
     let japanese_reading = japanese.romaji_exact || japanese.romaji_loose;
@@ -1183,6 +1197,9 @@ pub(crate) fn rank(
         {
             winner = Some(Language::Chinese);
             reason = WinnerReason::ChineseWholeReading;
+        } else if english_over_low_evidence && !(japanese_context && japanese.exact) {
+            winner = Some(Language::English);
+            reason = WinnerReason::EnglishWholeWord;
         } else if !uppercase
             && rare_japanese_reading
             && context != Language::English
@@ -1239,6 +1256,29 @@ pub(crate) fn rank(
             reason = WinnerReason::JapaneseOverWeakChinese;
         }
     }
+    // Match the whole Chinese reading before giving a Japanese overlap the
+    // lead. Explicit language choices and foreign context keep their priority.
+    if winner == Some(Language::Japanese)
+        && forced.is_none()
+        && learned.is_none()
+        && !matches!(context, Language::Japanese | Language::English)
+        && !uppercase
+        && let Some(entry) = &chinese.common_exact
+        // Romaji uses an apostrophe only after n. Other explicit syllable
+        // separators supply evidence beyond a coincidental mixed match.
+        && (!japanese.common_reading
+            || query
+                .keys
+                .as_bytes()
+                .windows(2)
+                .any(|pair| pair[1] == b'\'' && pair[0] != b'n'))
+    {
+        winner = Some(Language::Chinese);
+        reason = WinnerReason::ChineseWholeReading;
+        let queue = &mut queues[index(Language::Chinese)];
+        let entry = take_text(queue, &entry.text).unwrap_or(entry);
+        queue.push_front(entry);
+    }
     // Keep the established reserve for exact, common two-letter English words.
     let short_common_english = common_english
         && query.keys.len() == 2
@@ -1261,6 +1301,7 @@ pub(crate) fn rank(
             && learned_order.iter().all(|&lane| lane == Language::Chinese)
             && !uppercase
             && !short_common_english
+            && !english_over_low_evidence
             && !matches!(
                 reason,
                 WinnerReason::JapaneseSpelling | WinnerReason::EnglishOriginalLoanword
@@ -1288,6 +1329,34 @@ pub(crate) fn rank(
             .position(|&lane| lane == Language::English && Some(lane) != winner)
     {
         order[1..=position].rotate_right(1);
+    }
+    let mut forced_chinese_choice = None;
+    // A common English whole-word overlap can display a Chinese alternative
+    // without changing the winner or the Japanese reserves.
+    if !lookup.next_initial_words.is_empty()
+        && (winner == Some(Language::Chinese)
+            || winner == Some(Language::English) && common_english)
+    {
+        let queue = &mut queues[index(Language::Chinese)];
+        let auxiliary = &lanes.zh[..chinese.auxiliary_head.min(lanes.zh.len())];
+        let remembered = learned_order.contains(&Language::Chinese);
+        if remembered && forced == Some(Language::Chinese) {
+            forced_chinese_choice = queue.front().map(|entry| (*entry).clone());
+        }
+        let head = auxiliary.len()
+            + usize::from(
+                remembered
+                    && queue
+                        .front()
+                        .is_some_and(|first| !auxiliary.iter().any(|c| c.text == first.text)),
+            );
+        for (index, word) in lookup.next_initial_words.iter().enumerate() {
+            if remembered && queue.front().is_some_and(|entry| entry.text == word.text) {
+                continue;
+            }
+            take_text(queue, &word.text);
+            queue.insert((head + index * 4).min(queue.len()), word);
+        }
     }
 
     let first_page_chinese = &lanes.zh[..lanes.zh.len().min(config.page_size)];
@@ -1534,6 +1603,27 @@ pub(crate) fn rank(
             protected_head,
         );
     }
+    let first_page = config.page_size.min(query.limit);
+    if winner == Some(Language::English)
+        && common_english
+        && forced.is_none()
+        && learned.is_none()
+        && first_page >= 6
+        && let Some(word) = lookup.next_initial_words.first()
+        && candidates
+            .iter()
+            .take(first_page)
+            .all(|entry| entry.language != Language::Chinese)
+    {
+        place_extra(
+            &mut candidates,
+            &mut placements,
+            word,
+            ChineseHead,
+            first_page - 1,
+            query.limit,
+        );
+    }
     let automatic = options.forced_language.is_none() && learned.is_none();
     let chinese_weak = lanes.zh.is_empty()
         || !lookup.pinyin.complete && !normal_chinese && !chinese.partial_completion;
@@ -1545,6 +1635,19 @@ pub(crate) fn rank(
             && (!japanese_exact
                 || original_first == Some(Language::Chinese) && lookup.zh_full_finals > 0)
     {
+        let literal_head = lookup.literal_chinese.then(|| {
+            candidates
+                .iter()
+                .rposition(|entry| {
+                    entry.language == Language::Chinese && entry.covered_keys == query.keys.len()
+                })
+                .map_or(0, |index| index + 1)
+                .max(if lookup.next_initial_reading {
+                    config.page_size.saturating_sub(1)
+                } else {
+                    0
+                })
+        });
         let ordinary_head = if lookup.pinyin.complete {
             config.page_size.saturating_sub(1)
         } else if candidates.first().is_none_or(|entry| {
@@ -1587,6 +1690,10 @@ pub(crate) fn rank(
                         position += 1;
                     }
                 }
+                position = position.max(literal_head.unwrap_or(0));
+                if lookup.literal_chinese && candidates.iter().any(|c| c.text == entry.text) {
+                    continue;
+                }
                 place_extra(
                     &mut candidates,
                     &mut placements,
@@ -1606,6 +1713,7 @@ pub(crate) fn rank(
         // A common transposition can lead when the only alternatives are
         // partial Chinese readings and mechanical kana conversions.
         let english_typo = query.keys.len() >= 4
+            && !chinese.complete_word
             && entry.score >= (config.english_common_frequency / 2) as f32
             && superfluous_readings(&lookup)
             && lookup.zh_corrections.is_empty()
@@ -1745,7 +1853,16 @@ pub(crate) fn rank(
         placements.push(FollowingLanguage);
     }
     lookup.place_chinese_long_word(config.page_size, query.limit);
-    lookup.place_corrections(lookup.pinyin.complete, query.limit);
+    lookup.place_next_initial_words(query.limit);
+    if let Some(mut choice) = forced_chinese_choice {
+        let lane = &mut lookup.lanes.zh;
+        if let Some(index) = lane.iter().position(|entry| entry.text == choice.text) {
+            choice.merge_origins(&lane.remove(index));
+        }
+        lane.insert(0, choice);
+        lane.truncate(query.limit);
+    }
+    lookup.place_corrections(query.limit);
     RankedCandidates {
         lanes: lookup.lanes,
         candidates,
@@ -2185,6 +2302,59 @@ fn choose_winner(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn chinese_overlap_respects_the_japanese_reading_and_language_choice() {
+        let settings = Settings::default();
+        let memory = RankingMemory::default();
+        for (common_japanese, context, forced_language, expected) in [
+            (false, "", None, "你那"),
+            (true, "", None, "担う"),
+            (false, "これは", None, "担う"),
+            (false, "", Some(Language::Japanese), "担う"),
+        ] {
+            let keys = "nina";
+            let entry = |text, language, reading| {
+                candidate(
+                    text,
+                    language,
+                    reading,
+                    CandidateSource::Dictionary,
+                    0.0,
+                    keys.len(),
+                )
+            };
+            let mut lookup = Lookup::default();
+            lookup
+                .lanes
+                .zh
+                .push(entry("妮娜", Language::Chinese, "ni na"));
+            lookup
+                .lanes
+                .ja
+                .push(entry("担う", Language::Japanese, "になう"));
+            lookup.chinese.common_exact = Some(entry("你那", Language::Chinese, "ni na"));
+            lookup.japanese.exact = true;
+            lookup.japanese.romaji_exact = true;
+            lookup.japanese.common_reading = common_japanese;
+            let result = rank(
+                &settings,
+                lookup,
+                Query {
+                    keys,
+                    context_before_cursor: context,
+                    limit: 9,
+                },
+                RankingOptions {
+                    forced_language,
+                    app_id: None,
+                },
+                &memory,
+                false,
+            );
+            assert_eq!(result.candidates[0].text, expected);
+        }
+    }
 
     #[test]
     fn corpus_name_precedes_a_weak_composition_without_a_chinese_variant() {

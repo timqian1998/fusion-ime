@@ -30,11 +30,13 @@ public struct KeyboardLayout {
     }
 
     public let bounds: CGRect
+    public let panel: KeyboardPanel
     public let keys: [KeyFrame]
     public let keyArea: CGRect
 
     public init(size: CGSize, state: KeyState, english: Bool, globe: Bool, returnTitle: String, comma: String, scheme: String = "quanpin") {
         bounds = CGRect(origin: .zero, size: size)
+        panel = state.panel
         let width = min(size.width, 840)
         let rail = (size.width - width) / 2
         let bar = Self.barHeight

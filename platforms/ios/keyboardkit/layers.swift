@@ -89,30 +89,33 @@ public final class KeyboardScrollLayers {
     private var realized: [Int: ArtworkLayers] = [:]
     private var rasterWindow = CGRect.null
     private var viewportSize = CGSize.zero
+    private var prefetching = true
 
     init(scale: CGFloat, vertical: Bool) {
         self.scale = scale
         self.vertical = vertical
     }
 
-    func setArtwork(_ items: [ScrollArtwork], visible: CGRect) {
+    func setArtwork(_ items: [ScrollArtwork], visible: CGRect, prefetch: Bool) {
         self.items = items
         rasterWindow = .null
-        updateVisible(visible)
+        updateVisible(visible, prefetch: prefetch)
     }
 
-    public func updateVisible(_ visible: CGRect) {
+    public func updateVisible(_ visible: CGRect, prefetch: Bool = true) {
         guard !visible.isEmpty else { clearLayers(); rasterWindow = .null; return }
         // Keep one viewport of prefetch, split between the leading and trailing edges.
         // Recenter when a quarter page has scrolled so tiny offset changes reuse the same glyphs.
-        guard viewportSize != visible.size
+        guard prefetch != prefetching || viewportSize != visible.size
             || !rasterWindow.insetBy(dx: vertical ? 0 : visible.width / 4,
                                     dy: vertical ? visible.height / 4 : 0).contains(visible)
         else { return }
         viewportSize = visible.size
+        prefetching = prefetch
         let oldWindow = rasterWindow
-        rasterWindow = visible.insetBy(dx: vertical ? 0 : -visible.width / 2,
-                                       dy: vertical ? -visible.height / 2 : 0)
+        rasterWindow = prefetch
+            ? visible.insetBy(dx: vertical ? 0 : -visible.width / 2, dy: vertical ? -visible.height / 2 : 0)
+            : visible
         let indices = items.indices.filter { items[$0].frame.intersects(rasterWindow) }
         let wanted = Set(indices)
         for index in realized.keys.filter({ !wanted.contains($0) }) {
@@ -240,9 +243,11 @@ public final class KeyboardLayers {
                                                      warning: warning, hairline: 1 / scale), scale: scale)
     }
 
-    public func updateCandidates(_ layout: CandidateLayout, visible: CGRect, expanded: Bool, theme: KeyboardTheme) {
+    public func updateCandidates(_ layout: CandidateLayout, visible: CGRect, expanded: Bool, theme: KeyboardTheme,
+                                 prefetch: Bool = true) {
         let scroller = expanded ? panel : strip
-        scroller.setArtwork(KeyboardDrawing(theme: theme).candidates(layout, hairline: 1 / scale), visible: visible)
+        scroller.setArtwork(KeyboardDrawing(theme: theme).candidates(layout, hairline: 1 / scale), visible: visible,
+                             prefetch: prefetch)
     }
 
     public func updateFilters(_ layout: CandidatePanelLayout, theme: KeyboardTheme) {

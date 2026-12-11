@@ -25,6 +25,11 @@ struct TextLayout {
         cache.countLimit = 24
         return cache
     }()
+    private static let coverage: NSCache<NSString, NSNumber> = {
+        let cache = NSCache<NSString, NSNumber>()
+        cache.countLimit = 4096
+        return cache
+    }()
 
     let lines: [CTLine]
     let widths: [CGFloat]
@@ -41,11 +46,7 @@ struct TextLayout {
             widths = []
             return
         }
-        let paragraph = NSAttributedString(string: text, attributes: [
-            NSAttributedString.Key(kCTFontAttributeName as String): Self.font(size: size, weight: weight, japanese: japanese),
-            NSAttributedString.Key(kCTLanguageAttributeName as String): japanese ? "ja" : "zh-Hans",
-            NSAttributedString.Key(kCTForegroundColorAttributeName as String): color,
-        ])
+        let paragraph = Self.attributed(text, size: size, color: color, weight: weight, japanese: japanese)
         if let maxWidth {
             let setter = CTTypesetterCreateWithAttributedString(paragraph)
             var start = 0
@@ -60,6 +61,43 @@ struct TextLayout {
             lines = [CTLineCreateWithAttributedString(paragraph)]
         }
         widths = lines.map { ceil(CTLineGetTypographicBounds($0, nil, nil, nil)) }
+    }
+
+    /// Whether the candidate font or one of its system fallbacks has a glyph for every character.
+    /// The dictionaries list every Unihan reading. Most CJK Extension B and later ideographs have
+    /// no font on iOS or macOS, so CoreText falls back to LastResort, which draws a box.
+    /// Measured on iOS 26 and macOS 26: every BMP character in the dictionaries (Extension A
+    /// included) has a real font, so only text outside the BMP is checked, once per text.
+    static func canDraw(_ text: String, japanese: Bool) -> Bool {
+        guard text.unicodeScalars.contains(where: { $0.value > 0xFFFF }) else { return true }
+        let key = "\(japanese ? "ja" : "zh")\t\(text)" as NSString
+        if let known = coverage.object(forKey: key) { return known.boolValue }
+        let line = CTLineCreateWithAttributedString(attributed(text, size: CandidateLayout.pointSize,
+                                                               color: nil, weight: false, japanese: japanese))
+        let runs = CTLineGetGlyphRuns(line) as? [CTRun] ?? []
+        let drawable = runs.allSatisfy { run in
+            let attributes = CTRunGetAttributes(run) as NSDictionary
+            guard let value = attributes[kCTFontAttributeName as String],
+                  CFGetTypeID(value as CFTypeRef) == CTFontGetTypeID() else { return true }
+            let font = value as! CTFont
+            guard CTFontCopyPostScriptName(font) as String != "LastResort" else { return false }
+            let count = CTRunGetGlyphCount(run)
+            var glyphs = [CGGlyph](repeating: 0, count: count)
+            CTRunGetGlyphs(run, CFRange(location: 0, length: count), &glyphs)
+            return !glyphs.contains(0)
+        }
+        coverage.setObject(NSNumber(value: drawable), forKey: key)
+        return drawable
+    }
+
+    private static func attributed(_ text: String, size: CGFloat, color: CGColor?, weight: Bool,
+                                   japanese: Bool) -> NSAttributedString {
+        var attributes: [NSAttributedString.Key: Any] = [
+            NSAttributedString.Key(kCTFontAttributeName as String): font(size: size, weight: weight, japanese: japanese),
+            NSAttributedString.Key(kCTLanguageAttributeName as String): japanese ? "ja" : "zh-Hans",
+        ]
+        if let color { attributes[NSAttributedString.Key(kCTForegroundColorAttributeName as String)] = color }
+        return NSAttributedString(string: text, attributes: attributes)
     }
 
     private static func font(size: CGFloat, weight: Bool, japanese: Bool) -> CTFont {
@@ -163,6 +201,9 @@ public struct CandidateLayout {
         }
 
         for (index, item) in items.enumerated().dropFirst(skip) {
+            // Hide candidates that would draw as boxes. Cells keep their item index, so taps still
+            // select the right candidate. Space commits the first candidate, so it always shows.
+            guard index == 0 || TextLayout.canDraw(item.text, japanese: item.japanese) else { continue }
             let text = TextLayout(item.text, size: Self.pointSize,
                                   color: theme.text,
                                   japanese: item.japanese, maxWidth: grid ? maxWidth : nil)
@@ -185,5 +226,12 @@ public struct CandidateLayout {
     public func fittingCount(in width: CGFloat) -> Int {
         guard !cells.isEmpty else { return 0 }
         return max(1, cells.prefix { $0.frame.maxX <= width }.count)
+    }
+
+    /// The `skip` for a grid that continues after this strip: the items up to the last cell that
+    /// fits, counting hidden items, which have no cell.
+    public func fittingItems(in width: CGFloat) -> Int {
+        let count = fittingCount(in: width)
+        return count == 0 ? 0 : cells[count - 1].index + 1
     }
 }

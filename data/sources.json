@@ -1,5 +1,32 @@
 [
   {
+    "id": "googlebooks-chi-sim-unigrams",
+    "need": 1,
+    "name": "Google Books Ngram Viewer 简体中文 1-gram",
+    "url": "https://storage.googleapis.com/books/ngrams/books/20200217/chi_sim/1-00000-of-00001.gz",
+    "version": "20200217（Chinese 2019）",
+    "license": "CC-BY-3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "download_size": 60833224,
+    "format": "gzip UTF-8 TSV，每行一个词元，后接逐年匹配词次及卷数",
+    "role": "frequency",
+    "bundle_ok": true,
+    "notes": "来源 Google Books Ngram Viewer。官方导出及许可声明：https://storage.googleapis.com/books/ngrams/books/20200217/chi_sim/chi_sim-1-ngrams_exports.html 。取 1990–2019 年无词性标签的 2–4 字词元，累计词次和卷次，与宽松许可中文词表交叉验证并转换为输入法词频。App 不随包分发原始数据。"
+  },
+  {
+    "id": "fusion-ime-zh-common-words",
+    "need": 1,
+    "name": "融合输入法自编常用词复核表",
+    "url": "data/zh_common_words.tsv",
+    "version": "T72",
+    "license": "项目自有数据",
+    "license_url": "LICENSE",
+    "format": "UTF-8 TSV，含词形、普通话拼音、处理方式和理由",
+    "role": "supplement",
+    "bundle_ok": true,
+    "notes": "项目按现代汉语词义和读音自编，版权归项目所有者。仅补充审核过的词和读音，或处理同音普通词与截短姓名。"
+  },
+  {
     "id": "fusion-ime-zh-modern-words",
     "need": 1,
     "name": "融合输入法自编现代中文常用词回归集",
@@ -210,6 +237,17 @@
     "role": "supplement",
     "bundle_ok": true,
     "notes": "项目自行编写的日常用例和已标注词面。用于补充现代日常词与小样本搭配，词频统计及二元评测时可识别此来源。"
+  },
+  {
+    "id": "fusion-ime-zh-verb-object-regression",
+    "need": 2,
+    "name": "融合输入法自编中文动宾回归集",
+    "url": "data/zh_verb_object.tsv",
+    "version": "T71",
+    "license": "项目自有数据",
+    "role": "evaluation",
+    "bundle_ok": false,
+    "notes": "全部为项目自编短语。开发集与留出集预先固定，均只用于评测。"
   },
   {
     "id": "jieba-tokenizer",
@@ -513,6 +551,7 @@
     "license_url": "https://raw.githubusercontent.com/fxsjy/jieba/v0.42.1/LICENSE",
     "download_size": 5071852,
     "format": "空格分隔的词、频数和词性",
+    "derived_files": ["data/zh_word_roles.txt"],
     "role": "supplement",
     "bundle_ok": true,
     "notes": "评估作 AOSP 补充。"

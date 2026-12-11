@@ -36,6 +36,7 @@
 - 不读取、不上传我的学习记录和设置（Windows：%APPDATA%\fusion-ime\；macOS：~/Library/Application Support/fusion-ime/）。
 
 1. 判断我的系统。目前支持 64 位 Windows 10 / 11，以及 Apple 芯片、macOS 13 或更新的 Mac。其他系统（Intel Mac、ARM 版 Windows、Linux、安卓）告诉我暂不支持，然后停止。
+   如果我要装在 iPhone 或 iPad 上：这只能我自己在设备上操作，你不用下载任何文件。告诉我在 App Store 打开 https://apps.apple.com/app/id6845374281 安装（需要 iOS / iPadOS 17 或更新；中国大陆的 App Store 暂未上架），装好后在「设置 → 通用 → 键盘 → 键盘 → 添加新键盘」里添加「融合输入法」，打字时点地球键切换，不需要打开「允许完全访问」。然后停止。
 
 2. 打开 https://github.com/timqian1998/fusion-ime/releases/latest ，下载最新版本的安装文件和同一页的校验文件 SHA256SUMS.txt，放进「下载」文件夹：
    - Windows：fusion-ime-<版本>-windows-setup.exe（约 123 MB）
@@ -79,6 +80,7 @@ Safety rules you must follow:
 - Do not read or upload my learned words or settings (Windows: %APPDATA%\fusion-ime\; macOS: ~/Library/Application Support/fusion-ime/).
 
 1. Check my system. Supported today: 64-bit Windows 10 or 11, and Macs with Apple silicon on macOS 13 or later. On anything else (Intel Mac, Windows on ARM, Linux, Android) tell me it is not supported yet and stop.
+   If I want it on an iPhone or iPad: only I can do that on the device, and you do not need to download anything. Tell me to install it from the App Store at https://apps.apple.com/app/id6845374281 (iOS / iPadOS 17 or later; not yet on the App Store in mainland China), then add it under Settings → General → Keyboard → Keyboards → Add New Keyboard → Fusion IME, and tap the globe key to switch while typing. It does not need "Allow Full Access". Then stop.
 
 2. Open https://github.com/timqian1998/fusion-ime/releases/latest and download the latest installer plus the checksum file SHA256SUMS.txt from the same page into my Downloads folder:
    - Windows: fusion-ime-<version>-windows-setup.exe (about 123 MB)
@@ -158,7 +160,7 @@ If I ask to build from source, do not start right away: first tell me it needs R
 |---|---|---|
 | Windows 10 / 11（x64） | TSF，Rust | 能日常使用。[1.0.1 安装包](https://github.com/timqian1998/fusion-ime/releases/latest/download/fusion-ime-1.0.1-windows-setup.exe)（含 x64 和 x86 输入法、完整词典），还没有代码签名 |
 | macOS | InputMethodKit，Swift | 能日常使用。[1.0.1 dmg](https://github.com/timqian1998/fusion-ime/releases/latest/download/FusionIME-1.0.1.dmg)，已签名、公证 |
-| iOS | 键盘扩展，Swift | 开发中，已能在真机上安装测试 |
+| iOS / iPadOS 17 或更新 | 键盘扩展，Swift | 已在 [App Store 上架](https://apps.apple.com/app/id6845374281)（1.0.0，免费）。中国大陆的 App Store 暂未上架 |
 | 安卓 | — | 计划中 |
 
 ## 从源码构建

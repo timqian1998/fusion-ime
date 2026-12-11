@@ -35,6 +35,16 @@ final class PreferencesTests: XCTestCase {
         XCTAssertEqual(try fallback.load(), Settings())
     }
 
+    func testKeyHapticsDefaultOffAndRoundTripThroughTheGroup() throws {
+        let root = try directory()
+        let app = AppPreferences(container: root)
+        XCTAssertFalse(try app.loadKeyHaptics())
+        try app.saveKeyHaptics(true)
+        XCTAssertTrue(try AppPreferences(container: root).loadKeyHaptics())
+        try app.saveKeyHaptics(false)
+        XCTAssertFalse(try AppPreferences(container: root).loadKeyHaptics())
+    }
+
     func testFuzzySectionsCoverExactlyTheSharedSettingsPairs() {
         let sections = FuzzySettings.sections
         XCTAssertEqual(sections.map(\.title), ["声母", "韵母", "hu 与 f 互通"])

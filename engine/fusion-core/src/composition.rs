@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crate::{
     Candidate, CandidateSource, Engine, InputMode, Language, SelectionFeedback,
     dictionary::{Dictionary, Kind},
-    ranking::{CommittedWord, Learning},
+    ranking::{CommittedWord, Learning, PinyinEvidence},
 };
 use serde::{Deserialize, Serialize};
 
@@ -275,6 +275,31 @@ impl Engine<'_> {
             // These picks disambiguate one composition. Record its exact result
             // without replacing preferences for its homophones typed in isolation.
             learning.word(mode, &commit.0.keys, commit.text(), reading());
+            let mut start = 0;
+            for step in steps {
+                let keys = &commit.0.keys[start..step.keys_at_selection];
+                if step.end < step.keys_at_selection
+                    && step.candidate.source == CandidateSource::Dictionary
+                    && step.candidate.text.chars().count() == 1
+                    && let Ok(lattice) = self.parse_pinyin(keys)
+                    && !PinyinEvidence::from_lattice(Some(&lattice), mode).complete
+                    && let Some((_, tail)) = lattice.with_next_initial(true)
+                    && tail == step.end - start
+                {
+                    // Remember a confirmed opening-character pick for the keys
+                    // present when it was selected, after the whole edit commits.
+                    learning.selection(
+                        mode,
+                        SelectionFeedback {
+                            keys,
+                            candidate: &step.candidate,
+                            allow_learning: true,
+                        },
+                        None,
+                    );
+                }
+                start = step.end;
+            }
         } else {
             let mut start = 0;
             for step in steps {

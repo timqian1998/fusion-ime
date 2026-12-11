@@ -8,11 +8,14 @@ let keyboardLog = OSLog(subsystem: "io.github.timqian1998.fusionime.ios", catego
 
 @objc(FusionKeyboardController)
 final class KeyboardController: UIInputViewController {
+    private nonisolated static let supportDirectory = FileManager.default
+        .urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        .map { $0.appendingPathComponent("fusion-ime", isDirectory: true) }
+
     private static let sharedTyping = SharedTyping {
         let dictionary = Bundle(for: KeyboardController.self).bundleURL.appendingPathComponent("dict", isDirectory: true)
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            .map { $0.appendingPathComponent("fusion-ime", isDirectory: true) }
-        let typing = Typing(dictionary: dictionary, directory: support, groupContainer: { AppGroupProbe.container }) { issue in
+        let typing = Typing(dictionary: dictionary, directory: KeyboardController.supportDirectory,
+                            groupContainer: { AppGroupProbe.container }) { issue in
             os_log("Keyboard error %{private}@", log: keyboardLog, type: .error, issue.rawValue)
         }
         os_log("Engine ready dictionary=%{public}d", log: keyboardLog, type: .default, typing.dictionaryFailed ? 0 : 1)
@@ -50,6 +53,7 @@ final class KeyboardController: UIInputViewController {
     private var appearedAt: TimeInterval?
     private var appearanceNumber = 0
     private var reportedLearningStorage = false
+    private var performance = KeyboardPerformance()
     private struct KeyDraw {
         let number: Int
         let started: TimeInterval
@@ -67,7 +71,8 @@ final class KeyboardController: UIInputViewController {
     private var maintenance: Timer?
     private var panelIdle: Timer?
     private var readingUpdate: Timer?
-    private var readingKey: Int?
+    private var readingKey: (number: Int, time: TimeInterval)?
+    private var readingCadence = ReadingCadence()
     private var commitSamples: [Double] = []
     private var drawingCommit = false
     private var commitBarTime: TimeInterval?
@@ -140,6 +145,19 @@ final class KeyboardController: UIInputViewController {
         surface.onKey = { [weak self] key, time, repeating, heldShift in
             self?.tap(key, at: time, repeating: repeating, heldShift: heldShift)
         }
+        surface.onPressSubmitted = { [weak self] start, end in
+            self?.performance.recordPress(at: start, submittedAt: end)
+        }
+        surface.onReleaseHeldShift = { [weak self] time in
+            guard let self else { return }
+            let before = self.state.shift
+            self.state.releaseHeldShift(pressedAt: time)
+            if self.state.shift != before { self.render() }
+        }
+        surface.onRestorePanel = { [weak self] panel in
+            self?.state.restorePanel(panel)
+            self?.render()
+        }
         surface.onBar = { [weak self] in self?.bar($0) }
         surface.onCandidate = { [weak self] in self?.selectCandidate($0, at: $1) }
         surface.onMoreCandidates = { [weak self] in self?.loadMoreCandidates() }
@@ -168,6 +186,9 @@ final class KeyboardController: UIInputViewController {
         super.viewWillAppear(animated)
         Self.sharedTyping.begin(input) { [weak self] in self?.endAppearance() }
         visible = true
+        performance = KeyboardPerformance()
+        readingCadence = ReadingCadence()
+        surface.prepareKeyHaptics(enabled: (try? AppPreferences(container: AppGroupProbe.container).loadKeyHaptics()) == true)
         appearanceNumber += 1
         appearedAt = started
         reportedFirstPress = false
@@ -187,6 +208,7 @@ final class KeyboardController: UIInputViewController {
             changed += 1
         }
         os_log("edge_touches recognizers_changed=%{public}d", log: keyboardLog, type: .default, changed)
+        performance.edgeTouchesRecognizersChanged += changed
         hostLifecycleReady = true
         refreshHost()
         render()
@@ -236,7 +258,15 @@ final class KeyboardController: UIInputViewController {
         logCommitSamples()
         logFootprint("before-hidden")
         surface.suspendDrawing()
+        surface.prepareKeyHaptics(enabled: false)
         logFootprint("hidden-cleared")
+        do { try performance.save(in: Self.supportDirectory) }
+        catch {
+            if let data = try? performance.appearanceReport() {
+                os_log("Keyboard performance report could not be saved, appearance=%{public}@",
+                       log: keyboardLog, type: .default, String(decoding: data, as: UTF8.self))
+            }
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -309,6 +339,7 @@ final class KeyboardController: UIInputViewController {
         guard visible else { return }
         cancelPrediction()
         let started = ProcessInfo.processInfo.systemUptime
+        performance.recordKey()
         let first = !reportedFirstPress
         reportedFirstPress = true
         if case .letter = key { letterCount += 1 }
@@ -317,7 +348,7 @@ final class KeyboardController: UIInputViewController {
         pendingKeys.append(KeyDraw(number: keyNumber, started: started, first: first, measured: action != nil))
         if let action {
             let commit = CommitMethod(key).map { CommitEvent(method: $0, started: time) }
-            send(action, keyNumber: keyNumber, commit: commit)
+            send(action, key: (keyNumber, time), commit: commit)
         }
         else { render() }
         if reportedTypingFootprint { scheduleTypingIdle() }
@@ -406,15 +437,18 @@ final class KeyboardController: UIInputViewController {
         }
     }
 
-    private func send(_ action: InputAction, keyNumber: Int? = nil, commit: CommitEvent? = nil) {
+    private func send(_ action: InputAction, key: (number: Int, time: TimeInterval)? = nil, commit: CommitEvent? = nil) {
         guard visible, Self.sharedTyping.owns(input) else { return }
         checkHostChange()
         var host: ProxyHost?
         if let proxy = connectedProxy {
-            host = withHost(proxy, keyNumber: keyNumber, measureCommit: commit != nil) {
-                input.send(action, to: $0, deferReading: keyNumber != nil, deferPrediction: true)
+            let deferReading = key.map {
+                readingCadence.shouldDefer(keyAt: $0.time, alreadyQueued: readingUpdate != nil)
+            } ?? false
+            host = withHost(proxy, key: key, measureCommit: commit != nil) {
+                input.send(action, to: $0, deferReading: deferReading, deferPrediction: true)
             }
-            if let keyNumber, let index = pendingKeys.indices.last, pendingKeys[index].number == keyNumber {
+            if let key, let index = pendingKeys.indices.last, pendingKeys[index].number == key.number {
                 pendingKeys[index].engineTime = input.typing?.lastEngineKeyTime
             }
         } else if input.typing == nil {
@@ -422,7 +456,7 @@ final class KeyboardController: UIInputViewController {
         }
         renderAfterInput(commit: commit, host: host)
         if input.typing?.hasPendingReading != true { cancelReadingUpdate() }
-        else if let keyNumber { scheduleReadingUpdate(keyNumber: keyNumber) }
+        else if let key { scheduleReadingUpdate(key: key) }
         scheduleMaintenance()
     }
 
@@ -481,19 +515,19 @@ final class KeyboardController: UIInputViewController {
         }
     }
 
-    private func scheduleReadingUpdate(keyNumber: Int) {
-        readingKey = keyNumber
+    private func scheduleReadingUpdate(key: (number: Int, time: TimeInterval)) {
+        readingKey = key
         // One bounded window per burst. New keys replace the pending reading
         // without moving the deadline or allocating more work on the main run loop.
         guard readingUpdate == nil else { return }
-        let timer = Timer(timeInterval: Typing.markedReadingInterval, repeats: false) { [weak self] _ in
+        let timer = Timer(timeInterval: ReadingCadence.frameInterval, repeats: false) { [weak self] _ in
             guard let self else { return }
             let key = self.readingKey
             self.cancelReadingUpdate()
             self.checkHostChange()
             guard let typing = self.input.typing, typing.hasPendingReading,
                   let proxy = self.connectedProxy else { return }
-            self.withHost(proxy, keyNumber: key, coalesced: true) { typing.flushPendingReading(to: $0) }
+            self.withHost(proxy, key: key, coalesced: true) { typing.flushPendingReading(to: $0) }
         }
         readingUpdate = timer
         RunLoop.main.add(timer, forMode: .common)
@@ -517,7 +551,7 @@ final class KeyboardController: UIInputViewController {
     }
 
     @discardableResult
-    private func withHost(_ proxy: UITextDocumentProxy, keyNumber: Int? = nil, coalesced: Bool = false,
+    private func withHost(_ proxy: UITextDocumentProxy, key: (number: Int, time: TimeInterval)? = nil, coalesced: Bool = false,
                           measureCommit: Bool = false, _ body: (ProxyHost) -> Void) -> ProxyHost {
         let before = documentPosition(proxy)
         let uptime = ProcessInfo.processInfo.systemUptime
@@ -526,9 +560,13 @@ final class KeyboardController: UIInputViewController {
         applyingHostEdits = true
         body(host)
         applyingHostEdits = false
-        if let keyNumber, host.markCalls > 0 {
+        if visible, let returned = host.markReturnedAt {
+            readingCadence.didWrite(returnedAt: returned)
+            performance.recordMark(duration: host.markTime, keyAt: key?.time, returnedAt: returned)
+        }
+        if let key, host.markCalls > 0 {
             os_log("Keyboard host key=%{public}d set_marked_text_ms=%{public}.2f calls=%{public}d coalesced=%{public}d instance=%{public}@",
-                   log: keyboardLog, type: .info, keyNumber, host.markTime * 1000, host.markCalls,
+                   log: keyboardLog, type: .info, key.number, host.markTime * 1000, host.markCalls,
                    coalesced ? 1 : 0, instance)
         }
         markedStart = host.markedStart
@@ -669,6 +707,7 @@ final class KeyboardController: UIInputViewController {
         }
         markedStart = nil
         markedEnd = nil
+        readingCadence = ReadingCadence()
         state.resetShift()
         closeCandidates()
         surface.resetTouches()
@@ -789,6 +828,7 @@ final class KeyboardController: UIInputViewController {
                                 rebuilt: KeyboardView.Regions, typing: Typing) {
         for key in pendingKeys {
             let elapsed = (time - key.started) * 1000
+            performance.recordDraw(milliseconds: elapsed)
             if key.measured {
                 os_log("Keyboard key=%{public}d key_to_draw_ms=%{public}.2f engine_ms=%{public}.2f candidate_draw_ms=%{public}.2f instance=%{public}@",
                        log: keyboardLog, type: .info, key.number, elapsed,
@@ -801,7 +841,7 @@ final class KeyboardController: UIInputViewController {
                 keySamples.append(elapsed)
                 if keySamples.count == 32 { logKeySamples() }
             }
-            if elapsed > 16 {
+            if elapsed > KeyboardPerformance.slowKeyMilliseconds {
                 let composition = surface.composition
                 let length = (composition?.selected.count ?? 0) + (composition?.remaining.count ?? 0)
                 os_log("Keyboard slow key key_to_draw_ms=%{public}.2f instance=%{public}@ drawn=%{public}@ rebuilt=%{public}@ candidate_count=%{public}d composition_length=%{public}d",
@@ -899,6 +939,7 @@ private final class ProxyHost: InputHost {
     private(set) var markedStart: DocumentPosition?
     private(set) var markTime: TimeInterval = 0
     private(set) var markCalls = 0
+    private(set) var markReturnedAt: TimeInterval?
     private(set) var insertTime: TimeInterval = 0
     private(set) var unmarkTime: TimeInterval = 0
     private(set) var insertReturnedAt: TimeInterval?
@@ -948,7 +989,9 @@ private final class ProxyHost: InputHost {
         guard let proxy else { return }
         let started = ProcessInfo.processInfo.systemUptime
         proxy.setMarkedText(text, selectedRange: selectedRange)
-        markTime += ProcessInfo.processInfo.systemUptime - started
+        let finished = ProcessInfo.processInfo.systemUptime
+        markTime += finished - started
+        markReturnedAt = finished
         markCalls += 1
     }
 

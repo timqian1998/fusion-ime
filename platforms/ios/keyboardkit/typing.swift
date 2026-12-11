@@ -33,23 +33,23 @@ public enum KeyboardPanel: Equatable {
 public struct KeyState {
     public private(set) var panel: KeyboardPanel = .letters
     public private(set) var shift: ShiftState = .lower
-    private var lastShift: TimeInterval?
+    private var lastShift: (time: TimeInterval, canLock: Bool)?
 
     public init() {}
 
     public mutating func tap(_ key: KeyboardKey, at time: TimeInterval, repeating: Bool = false,
                              heldShift: Bool = false) -> InputAction? {
         if key == .shift {
-            let doubleTap = lastShift.map { (0...0.32).contains(time - $0) } ?? false
+            let doubleTap = lastShift.map { $0.canLock && (0...0.32).contains(time - $0.time) } ?? false
             switch shift {
             case .lower: shift = .once
             case .once: shift = doubleTap ? .locked : .lower
             case .locked: shift = .lower
             }
-            lastShift = shift == .once ? time : nil
+            lastShift = shift == .once ? (time, true) : nil
             return nil
         }
-        lastShift = nil
+        lastShift?.canLock = false
         switch key {
         case .numbers: panel = .numbers
         case .more: panel = panel == .numbers ? .symbols : .numbers
@@ -60,11 +60,17 @@ public struct KeyState {
             guard let translated = key.sessionKey(capitalized: heldShift || shift != .lower, repeating: repeating) else {
                 return nil
             }
-            if case .letter = key, shift == .once { shift = .lower }
+            if case .letter = key, shift == .once { resetShift() }
             return .key(translated, time)
         }
         return nil
     }
+
+    public mutating func releaseHeldShift(pressedAt time: TimeInterval) {
+        if shift == .once, lastShift?.time == time { resetShift() }
+    }
+
+    public mutating func restorePanel(_ panel: KeyboardPanel) { self.panel = panel }
 
     public mutating func resetShift() {
         shift = .lower
@@ -108,9 +114,26 @@ public enum InputIssue: String {
     case memoryClear = "memory-clear"
 }
 
+public struct ReadingCadence {
+    // An input burst faster than 60 Hz can only present its newest mark this frame.
+    public static let frameInterval: TimeInterval = 1.0 / 60
+    private var lastKeyAt: TimeInterval?
+    private var lastWriteReturnedAt: TimeInterval?
+
+    public init() {}
+
+    public mutating func shouldDefer(keyAt time: TimeInterval, alreadyQueued: Bool) -> Bool {
+        let sharesFrame = lastKeyAt.map { time - $0 < Self.frameInterval } ?? false
+        let arrivedDuringWrite = lastWriteReturnedAt.map { time < $0 } ?? false
+        lastKeyAt = time
+        return alreadyQueued || sharesFrame || arrivedDuringWrite
+    }
+
+    public mutating func didWrite(returnedAt time: TimeInterval) { lastWriteReturnedAt = time }
+}
+
 /// Construct on the loader queue, then use exclusively on the keyboard's main thread.
 public final class Typing {
-    public static let markedReadingInterval: TimeInterval = 0.032
     public private(set) var lastEngineKeyTime: TimeInterval?
     public private(set) var lastLearningTime: TimeInterval = 0
     public private(set) var didCommit = false
