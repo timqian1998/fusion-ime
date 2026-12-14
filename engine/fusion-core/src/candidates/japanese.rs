@@ -363,6 +363,7 @@ pub(super) fn query<'d>(
     dicts: DictionarySet<'d>,
     settings: &Settings,
     budget: Budget,
+    full_tail: bool,
     japanese_context: bool,
     chinese: (&[Candidate], bool),
     cache: Option<&mut Option<PrefixHits<'d>>>,
@@ -376,6 +377,7 @@ pub(super) fn query<'d>(
             dicts,
             settings,
             budget,
+            full_tail,
             japanese_context,
             chinese,
             cache,
@@ -389,6 +391,7 @@ pub(super) fn query<'d>(
             dicts,
             settings,
             budget,
+            full_tail,
             japanese_context,
             chinese,
             cache,
@@ -405,6 +408,7 @@ fn query_impl<'d, const COMPOSE: bool>(
     dicts: DictionarySet<'d>,
     settings: &Settings,
     budget: Budget,
+    full_tail: bool,
     japanese_context: bool,
     (chinese_page, weak_chinese): (&[Candidate], bool),
     cache: Option<&mut Option<PrefixHits<'d>>>,
@@ -734,6 +738,8 @@ fn query_impl<'d, const COMPOSE: bool>(
                 )
             }));
     }
+    let prefix_limit = limit;
+    let limit = if full_tail { usize::MAX } else { limit };
     let memo_key = (!paged && limit <= 16 && keys.len() == 1).then(|| MemoKey {
         key: keys.as_bytes()[0],
         limit,
@@ -744,7 +750,7 @@ fn query_impl<'d, const COMPOSE: bool>(
     let prefixes = match (lexicon, cache, memo_key) {
         (Some(lexicon), _, Some(key)) => {
             cached_prefixes = memo.get(key, None, || {
-                PrefixHits::collect(lexicon, keys, readings, config, limit)
+                PrefixHits::collect(lexicon, keys, readings, config, prefix_limit)
                     .ranked
                     .into_iter()
                     .map(OwnedPrefix::from)
@@ -758,19 +764,25 @@ fn query_impl<'d, const COMPOSE: bool>(
         }
         (Some(lexicon), Some(cache), None) => {
             if cache.as_ref().is_none_or(|hits| {
-                hits.limit < limit || hits.limit == usize::MAX && limit != usize::MAX
+                hits.limit < prefix_limit || hits.limit == usize::MAX && prefix_limit != usize::MAX
             }) {
-                *cache = Some(PrefixHits::collect(lexicon, keys, readings, config, limit));
+                *cache = Some(PrefixHits::collect(
+                    lexicon,
+                    keys,
+                    readings,
+                    config,
+                    prefix_limit,
+                ));
             }
             cache.as_ref()
         }
         (Some(lexicon), None, None) => {
-            local_prefixes = PrefixHits::collect(lexicon, keys, readings, config, limit);
+            local_prefixes = PrefixHits::collect(lexicon, keys, readings, config, prefix_limit);
             Some(&local_prefixes)
         }
         (None, _, _) => None,
     };
-    if limit != usize::MAX
+    if prefix_limit != usize::MAX
         && let (Some(lexicon), Some(prefixes)) = (lexicon, prefixes)
         && !prefixes.ranked.is_empty()
     {
@@ -836,7 +848,7 @@ fn query_impl<'d, const COMPOSE: bool>(
     // A caller explicitly requesting the whole lane needs a full output list.
     // Merge its ordered dictionary prefixes without building a second hit array.
     let mut all_prefixes = prefixes
-        .filter(|_| limit == usize::MAX)
+        .filter(|_| prefix_limit == usize::MAX)
         .into_iter()
         .flat_map(|hits| hits.ranked.iter().map(|prefix| prefix.hit()))
         .peekable();

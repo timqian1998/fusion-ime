@@ -56,19 +56,19 @@ cargo run -p fusion-cli -- session --scheme xiaohe --dict fixtures 'xnhe41'
 
 `Settings::punctuation_mode` 默认是 `PunctuationMode::FollowLanguage`，另有 `AlwaysFullwidth` 和供既有调用使用的 `AlwaysHalfwidth`。`punctuation::punctuate(key, context, &settings, state)` 返回上屏文字、光标前要删的 Unicode 标量数 `delete_before`、标点语言、判断理由和 `next_state`。外壳应用删除与插入后再保存返回的状态。
 
-判断前文语言时会跳过半角标点和空白。跟随语言模式下，中文和日语语境按逗号键都默认上屏「，」，刚上屏日语候选时也一样。英文语境仍用半角 `,`。数字后的句点、逗号和冒号继续使用半角。中文语境下，反斜杠键 `\` 仍可直接输入「、」。
+跟着语言模式下，标点按当前句子的语言决定。中文、日语句子用中文标点，英文句子用半角。换行、句末标点以及英文句末的半角句点分隔句子。数字、空白、半角标点和 emoji 不参与语言判断。中日文字和拉丁字母混排时默认用中文标点。英文句子须以拉丁字母开头，含常见英文虚词，且英文单词数至少是中日文字数的一半；句中有「的、了、是、很、这、我」等中文虚词时，英文单词须多于中日文字，例如「This Is Us 很好看」按中文。句中有「，」「（」「《」等中文标点时用中文标点。当前句子没有文字时，依次回退到前面最近有文字的句子、上一次上屏的语言和中文。反斜杠键 `\` 在中文标点样式下可直接输入「、」。
 
-总是全角模式沿用已有中日标点映射，在英文语境使用中文标点，例如 `hello，` 和 `“hello”`。缺少对应的日文标点时用中文标点，再回落到 Unicode 全角形式。数字后的分隔符和会话的英文直输仍用半角。
+总是全角模式下，英文句子和数字后的标点也用全角。没有中文映射的 ASCII 标点使用对应的 Unicode 全角形式。会话的纯英文直输使用半角标点。
 
-在设定的时间窗内连按逗号键，依次得到「，」→「、」→「,」→「，」。跟随语言模式的英文语境从「,」开始同一循环。数字分隔符和 `AlwaysHalfwidth` 模式下的逗号保持半角。其他具有两种形态的标点在全角与半角间切换。
+在设定的时间窗内连按逗号键，依次得到「，」→「、」→「,」→「，」。跟随语言模式的英文句子从「,」开始同一循环。其他具有两种形态的标点在全角与半角间切换，例如连按句点键把 `3。` 改成 `3.`。
 
-Rust 外壳可用 `punctuation::alternate_punctuation(key, context, &settings, state, &inserted)` 计算刚插入标点的下一个形态。传入初次插入前的上下文和状态，配对引号可保留这一次的开合位置。返回值的 `delete_before` 为刚插入标点的 Unicode 标量数。没有其他形式、数字分隔符或总是半角模式时返回 `None`。外壳负责确认键位、时间窗口和光标位置，并在成功替换后保存新状态。
+Rust 外壳可用 `punctuation::alternate_punctuation(key, context, &settings, state, &inserted)` 计算刚插入标点的下一个形态。传入初次插入前的上下文和状态，配对引号可保留这一次的开合位置。返回值的 `delete_before` 为刚插入标点的 Unicode 标量数。没有其他形式或处于总是半角模式时返回 `None`。外壳负责确认键位、时间窗口和光标位置，并在成功替换后保存新状态。
 
 | 入参 | 含义 |
 |---|---|
 | `Context::before` | 光标前的文字。读不到时传 `None`，读到空文档时传 `Some("")`。配对引号读取当前段落末尾最多 500 个字符。 |
 | `Context::last_language` | 本输入法上一次上屏的语言。没有记录时传 `None`。 |
-| `Context::candidate_language` | 这次按键触发的候选上屏语言。提供时以候选语言为依据应用上述标点规则，前文仍用于配对引号。`Language::Other` 归入英文语境。 |
+| `Context::candidate_language` | 这次按键触发的候选上屏语言。中文和日语候选按句末两个中日文字计入，英文和 `Language::Other` 候选按一个普通英文单词计入。当前句子没有文字时直接用候选语言。前文仍用于配对引号。 |
 | `State` | 外壳保存单、双引号开合状态，供读不到前文时使用。仅当光标前紧邻的 ASCII 空格确由输入法插入时，设置 `automatic_space`。英文标点可要求删除该空格。 |
 
 组字时在追加按键之前调用 `punctuation::composition_action(key, keys, &settings)`。遇到 `SchemeKey`、`PinyinSeparator`、`AuxiliaryGuide`、`RomajiLongVowel` 或 `Verbatim` 时继续组字。数字键返回 `CandidateSelection`。遇到 `Punctuation` 时，如果有首候选，先上屏并把它的语言传给 `punctuate`。某个标点键先触发原样输入时，追加之后再查询候选。识别为网址或邮件地址的组字，合并候选只给一条原样文字，与三语开关无关，三路候选为空。大小写保持原样。
@@ -88,13 +88,14 @@ cargo run -p fusion-cli -- punct --before hello --fullwidth --key ,
 
 ### 候选查询
 
-- 中文用音节格查词，按覆盖范围划出词边。完整模糊读法和精确读法同档，简拼和未完成音节各自保留较低的档位。整句分数为词频的自然对数之和，加上相邻词的 `ln(1 + 二元计数)`，再减去每个模糊音节的惩罚。分数相同时优先采用较少模糊音节的读法，随后按表记和读音稳定排序。相同表记仅返回一次，模糊候选的 `annotation` 记录实际使用的组，例如「模糊音 z/zh」。按键带有效辅助码时，匹配部首码前缀的单字优先。解码对每个位置、每档精度保留有限的路径，简拼和未完成音节的整句搜索限制在最便宜的可解析路径附近。
+- 中文用音节格查词，按覆盖范围划出词边。完整模糊读法和精确读法同档，简拼和未完成音节各自保留较低的档位。整句分数为词频的自然对数之和，加上相邻词的二元得分，再减去每个模糊音节的惩罚。精确读音的二元得分取 Witten–Bell 插值概率与一元概率之比的对数，两三个音节权重为 1，更长为 0.6，每个词另扣固定代价。没有新版二元模型、读音不精确，或四至七个音节整串命中普通词条时，改用 `ln(1 + 二元计数)`。四音节以上的普通整词（每十亿 100 以上）排在组句之前。分数相同时优先采用较少模糊音节的读法，随后按表记和读音稳定排序。相同表记仅返回一次，模糊候选的 `annotation` 记录实际使用的组，例如「模糊音 z/zh」。按键带有效辅助码时，匹配部首码前缀的单字优先。解码对每个位置、每档精度保留有限的路径，简拼和未完成音节的整句搜索限制在最便宜的可解析路径附近。
 - 默认简体模式在中文解码前排除 Unihan 标记的繁体专用字。保留简繁共用的字，例如「乾」「著」。分页查询也可用完整读音 `xian` 输入指定生僻字「鱻」。`Settings::chinese_script` 预留繁体选项。
 - 每次最多展示三条自动组句。保留得分最高的组句。其余组句须在首条的对数分差以内，每个单字段须达到常用字频率。含单字段且不足四个音节的组句还须至少有一对相邻段达到二元计数门槛。已知日本国字从自动组句中排除。模糊音、简拼、辅助码和自动纠错使用同一组门槛。词典整词、用户词和整串选词记录照常参与排序。
-- 多音节输入先显示靠前的整词和组句，再给最多两个前缀词留位，随后按字频显示首个音节的常用单字。五音节以上优先显示两音节的前缀词。剩余词和单字可继续翻页。中文候选中的日本字形和部首排在同音节的中文单字之后，包括低频单字。
+- 多音节读音完整时，保留原先按分数排出的前三个完整候选。接着按分数排剩余组句及达到 `RankingConfig::chinese_common_word_ppb`（默认每十亿 400）的精确普通整词。带人名标记的词有基础词库证据就视为普通整词。随后给最多两个前缀词留位，先出一页首音节常用单字，再给出其余整词，然后继续出常用单字和剩余前缀。人名保留位用首页的单字、前缀或空位，首页已经出现的人名只显示一次。五音节以上优先显示两音节前缀词。简拼、未完成音节、全拼单音节和辅助码沿用各自的规则。中文候选中的日本字形和部首排在同音节的中文单字之后，包括低频单字。
+- 双拼按键同时匹配字母缩写和词频达到每百万 10 的精确普通整词时，整词优先，缩写释义排第二。整串选词记录和用户词仍优先。
 - 日语查询整词读音、混打、外来语、读音前缀及长音别名，再用语料词频和匹配代价排序。无语料支持且表记等同读音的词条由假名兜底统一提供，独立拉丁表记交给英文路。兜底默认平假名在前，含外来语专用假名或「ー」时片假名在前。普通话生僻读音匹配在常规候选及假名兜底之后，语言识别不计此类命中。手动切到日语可浏览无语料证据的纯拼音词。
 - 英文路先查整词，再按词频给至少三个字母的前缀补全。分页查询的自动模式显示完整词、省略撇号的缩写和已匹配外来语的原词。切到英文后，补全在整词之后。含大写字母的多键输入可显示原样，回车随时可原样上屏。限量接口在中日均无候选时仍可提供英文补全。
-- 中文长词联想默认开启。至少两个完整音节可匹配更长的词典读音，词频须高于 `Settings::prediction.long_word_min_frequency_ppb`，默认每十亿 2000。第一页最多一项，占末位或当前页末尾的空位。已有精确词和达到二元门槛的精确组句保留原位。该候选的来源和排序解释均标记为长词联想，语言识别不使用它。
+- 中文长词联想默认开启。至少两个完整音节可匹配更长的词典读音，词频须高于 `Settings::prediction.long_word_min_frequency_ppb`，默认每十亿 2000。预测人名还要求已输入至少一半音节。第一页最多一条联想，占可用的末位。普通整词占满首页时省略联想，已有精确词和达到二元门槛的精确组句保留原位。该候选的来源和排序解释均标记为长词联想，语言识别不使用它。
 
 ```text
 cargo run -p fusion-cli -- candidates --dict fixtures chengri
@@ -147,7 +148,7 @@ cargo run -p fusion-cli -- predict --after thank --lang en
 | `chinese_composition_limit` | 自动组句上限，默认 3，可在 0～3 之间设置。 |
 | `chinese_composition_max_log_gap` | 其他组句相对第一条可落后的对数分值，默认 5120，即 5 个自然对数单位。 |
 | `chinese_common_character_ppb` | 常用单字频率门槛，默认每十亿 2000。 |
-| `chinese_word_bigram_weight` | 默认 1024，表示在完整命中的双字词代价中加入一倍 `ln(1 + 两字的二元计数)`。 |
+| `chinese_word_bigram_weight` | 默认 0。设为 1024 时，在完整命中的双字词得分中加入一倍 `ln(1 + 两字的二元计数)`。 |
 | `japanese_mixed_reserve_cost`、`romaji_fallback_min_kana` | 默认 −1024、7。一般混打以语料词频判断能否占保底位。逐字对齐的精确混打及严格匹配的复合动词活用也可使用该位置。纯假名兜底越过中文拼字时需要零代价的完整罗马字读法，至少七个由多键构成的音拍（拗音算一拍，独立元音、拨音标记和长音符不计）。 |
 | `reserve_slots`、`page_size`、`japanese_han_tail`、`english_prefix_min` | 默认 3、9、2、3，分别是保底范围、页大小、纯拼音日语及异体字的页尾位置数、英文补全的最短前缀。 |
 | `chinese_weak_ratio` | 默认 100。额外外语词典保底可替换比本路首位低至少约两个数量级的中文候选、部分候选或缺少搭配支持的组句。 |
@@ -272,6 +273,22 @@ iOS 键盘扩展可按已开启的语言映射所需文件，挂到一个引擎�
 
 自动新增词的读音只靠逐字拼接、Jieba 计数低于 20、Google Books 卷次低于 20 时，在来源栏附加 `;whole-input-only`，来源编号和许可证沿用原值。编译器把标记写入中文 v1 已有的整串标记位。独立候选需要完整精确拼写。简拼、模糊音、长词提示和纠错略过这类词，英语整词可以超过只有弱证据的中文。四到七音节的精确整句中，弱词片段要紧邻一个有词频证据的普通多音节词，再额外扣 0.5 对数分。
 
+T80 在 T74 的完整中文主表上复核单字。Jieba 是唯一词频来源且原词频达到每百万 2 次时，保留能由 AOSP、Unihan 的《通用规范汉字表》字段或 Google Books 1990–2019 年至少 20 卷次交叉证实的字。其余调到每百万 1.9 次，保留各读音。按引擎过滤表认定的繁体字沿用原词频。UTF-8 字节误作 GBK 解码用于独立核对，命中可能来自字节碰撞。多字词须能完整对应独立来源中的原词，且乱码词形本身只在 Jieba 有证据，才删除对应词条。
+
+网络词、现代词及常用词复核表中可以上屏的词条，按每百万 0.5 次校正底值。保留「少见」分档，保留既有的同音词频比值和含字对加分的上限，也保留原词频顺序和整串匹配标记。遇到同音限制时沿用允许的上限。运行 `python -B -m tools.data.zh_jieba_review <T74 build 目录> <FUSION_IME_HOME/rebuild-t80>`，审核明细写入目标的 `audit/`。将 `FUSION_IME_HOME` 临时指向目标再运行 `fusion-cli build-dict`，正式词典另行保留。
+
+#### 日常词和网络词（T81、T81b、T81c）
+
+T81b 以 `FUSION_IME_HOME/rebuild-t81/build/` 为基线。加载 `scripts/env.ps1` 或 `scripts/env.sh` 后，运行 `python -B -m tools.data.zh_web_words build <Release fusion-cli>`，用已审词表重建 `rebuild-t81b/dict/` 和配套的 Tatoeba 留出词典。重建沿用 T81 的网络词加权、同音复核及中文二元数据。
+
+[日常词表](../data/zh_daily_words.tsv)记录经语料复核保留的 T81 词条。[新增网页词表](../data/zh_web_words.tsv)记录语料证实的新词，词频以含该词的训练文档数为分子、训练集汉字数为分母，用旧词的对数拟合换算。弱证据词和口语整句沿用整串匹配标记。重建目录中的 `weight-changes.tsv` 记录移除、保留及新增词条。
+
+复跑语料统计时，在 `FUSION_IME_HOME` 下的 Python 虚拟环境安装 `tools/requirements.txt` 中的 PyArrow 和 NumPy。按顺序运行 `python -B -m tools.data.zh_web_sample`、`python -B -m tools.data.zh_web_frequency prepare`，再用 `count train --review <T81 原日常词表>` 和 `count holdout` 分别统计。固定的 FineWeb-2 提交、分片、行组与校验信息见 `data/sources.json` 和 `data/sources.lock.json`。样本及清洗中间产物保存在 `rebuild-t81b/`。运行 `python -B -m tools.data.zh_web_words --daily <T81 原日常词表> review` 生成按频率排列的审词表，逐批填入决定后用 `export` 生成词表。运行 `python -B -m tools.data.verify_zh_web_readings` 可独立导出子串差异、常见单字读音差异及固定种子的 500 条样本。
+
+T81c 以 `rebuild-t81b/build/` 为基线，词表是 `data/zh_debris_words.tsv`，找词和审词的步骤见 [评测说明](../tools/eval/README.md)。重建命令是 `python -B -m tools.data.zh_debris_words build <Release fusion-cli>`。构建最后一步读取 [读音修正表](../data/zh_reading_fixes.tsv)：`替换` 把错误读音改正，`补充` 给同一个词加第二个读音，词频不变。表里的条目在词库中找不到时构建会停下，避免修正悄悄失效。
+
+用 `python -B -m tools.eval.web_coverage` 对照 T80、T81 和 T81b 的留出集覆盖。用 `python -B -m tools.eval.daily <Release fusion-cli> --before <rebuild-t81/dict> --after <rebuild-t81b/dict> --output <结果目录> --include-hot` 回放固定自检并保存逐条名次。将 `FUSION_IME_HOME` 指向重建目录，用 `python tools/build_notices.py --notice-path <重建目录/THIRD_PARTY_NOTICES.md>` 生成配套声明，再加 `--check` 验证。
+
 `python -B -m tools.data.verify_evidence_ranking <correction|english> <Release fusion-cli> <词典目录> <结果目录>` 回放两类重码，并逐条输出首选冲突。纠错探针读取 T66d、T72b 覆盖样本和动宾集，`--lexicon` 指定与二进制词典配套的 TSV。英语探针合并 T09 英语样本和词典高频英文整词。前后运行使用同一份覆盖样本和相同的 `--english-count`。
 
 更新数据时，在正式缓存环境中运行 `python -B -m tools.data.fetch_famous_people`，随后运行 `python -B -m tools.data.famous_people extract <快照统计.json>`。查询响应保存在 `FUSION_IME_HOME/raw/wikidata-t66b/` 和 `raw/wikidata-t66c/`，抓取命令加 `--offline` 可校验本地快照。`extract` 默认读取配套的 `build/ja_lexicon.tsv` 里的 SudachiDict 姓、名词条。`--fallback-audit <样本.tsv>` 按固定种子抽取 200 条用罗马字核对后补入的日语词条，`--trial-dir` 可导出供邻近门槛比较的词表。在已有 T66b 完整构建输入上只追加这批日语词条，可使用 `stage <T66b 构建目录> <独立缓存目录> --fallback-only`。
@@ -385,7 +402,7 @@ cargo run -p fusion-cli -- memory-sync --memory-file LOCAL_LOG --sync-folder SYN
 
 | 操作 | 调用方式 |
 |---|---|
-| 设置与引擎 | 用 `fusion_ime_settings_default(sizeof(settings), &settings)` 初始化 ABI 14 设置，再调用 `fusion_ime_engine_create`。库检查版本、设置大小和 `candidate_size`，兼容 ABI 6 至 13 的结构及调用。库复制双拼方案 ID。默认开启三语。清除 `languages` 中的 `FUSION_IME_ENABLE_JAPANESE` 或 `FUSION_IME_ENABLE_ENGLISH` 位可关闭日语或英文，中文固定开启。清除 `pinyin_flags` 中默认启用的 `FUSION_IME_ENABLE_AUTOCORRECT` 位可关闭纠错。联想默认标志仅含 `FUSION_IME_PREDICT_LONG_WORD`，上屏后联想需额外打开 `FUSION_IME_PREDICT_AFTER_COMMIT`。`fusion_ime_engine_update_settings` 替换配置并保留选字记忆和会话记忆。销毁所有共享会话后调用 `fusion_ime_engine_destroy`。 |
+| 设置与引擎 | 用 `fusion_ime_settings_default(sizeof(settings), &settings)` 初始化 ABI 15 设置，再调用 `fusion_ime_engine_create`。库检查版本、设置大小和 `candidate_size`，兼容 ABI 6 至 14 的结构及调用。库复制双拼方案 ID。默认开启三语。清除 `languages` 中的 `FUSION_IME_ENABLE_JAPANESE` 或 `FUSION_IME_ENABLE_ENGLISH` 位可关闭日语或英文，中文固定开启。清除 `pinyin_flags` 中默认启用的 `FUSION_IME_ENABLE_AUTOCORRECT` 位可关闭纠错。联想默认标志仅含 `FUSION_IME_PREDICT_LONG_WORD`，上屏后联想需额外打开 `FUSION_IME_PREDICT_AFTER_COMMIT`。`fusion_ime_engine_update_settings` 替换配置并保留选字记忆和会话记忆。销毁所有共享会话后调用 `fusion_ime_engine_destroy`。 |
 | 标点 | `fusion_ime_engine_punctuate` 接收 Unicode 标量按键、UTF-8 前文、上次上屏语言、当前候选语言及状态标志。语言缺省传 AUTO。读不到前文时传空字节视图并设置 `FUSION_IME_PUNCT_NO_CONTEXT`。返回结构体内含字节缓冲区，按 `text_len` 读取。成功上屏后保存 `next_quote_flags`，下次按需和前文、自动空格标志一起传回。`fusion_ime_engine_composition_action` 判断组字时该键的用途。 |
 | 词典 | `fusion_ime_engine_attach_directory` 按标准文件名只打开已开启语言的词典，初次挂载至少需要一份。重新开启语言时从此前挂载的目录加载对应文件，关闭时卸下对应映射。中文词表与二元词典继续校验词表 CRC。打开或校验失败时保留原配置与映射。更新磁盘词典时应替换文件。用 `fusion_ime_engine_attach_bytes` 时，调用方管理自己的字节块和映射。传空数组可卸载全部词典。 |
 | 查询 | `fusion_ime_engine_query` 接收剩余按键、光标前文、已选文字 `selected_prefix`、条数上限及强制语言。第一次查询时传空的 `selected_prefix`。用 `fusion_ime_result_count` 读条数，用 `fusion_ime_result_candidate` 按索引读取候选及 `covered_keys`。选中部分候选时保留已选文字，以 `covered_keys` 切分剩余按键后再查。整串候选及原样候选覆盖全部剩余按键。上限分别应用于最终结果和三路候选。原样候选独立于上限，按键非空时有一项。 |
@@ -397,6 +414,7 @@ cargo run -p fusion-cli -- memory-sync --memory-file LOCAL_LOG --sync-folder SYN
 | ABI 11 词库结果与状态 | `fusion_ime_engine_import_memory_report` 和 `fusion_ime_engine_export_memory_report` 写出条数与错误。`fusion_ime_engine_memory_status` 读取状态快照，`fusion_ime_engine_retry_memory` 立即重试并写出结果。按键后或宿主定时器里调用 `fusion_ime_session_take_memory_status_changed`，收到 1 时再读取快照。会话视图的 C 结构体沿用原布局。 |
 | ABI 13 形码表 | 用 `FUSION_IME_ENABLE_AUXILIARY` 启用辅助码，再按需设置 `FUSION_IME_AUXILIARY_XIAOHE` 选择小鹤形。`fusion_ime_engine_import_aux_report` 接收源和目标路径，调用方通过报告的 `error` 判断导入结果。`fusion_ime_engine_load_aux` 载入已有表，`fusion_ime_engine_aux_source` 返回实际使用的来源。切换方案或换表后可刷新共享会话。 |
 | ABI 14 学习同步 | `fusion_ime_engine_set_sync_folder` 接收 UTF-8 路径，空视图关闭同步。`fusion_ime_engine_sync_now` 立即尝试，`fusion_ime_engine_sync_status` 读取状态。返回 `FUSION_IME_OK` 后检查 `last_error`。用 `fusion_ime_engine_delete_sync_file` 暂停发布并移除本机文件。原有结构布局和维护返回值兼容，`fusion_ime_engine_maintain_memory` 的布尔值仍表示是否压缩过本机日志。 |
+| ABI 15 翻页键 | `paging_flags` 的三个位分别控制左右方向键、`-` / `=`、`<` / `>`。核心默认开启方向键和 `<` / `>`，ABI 6 至 14 使用同样的默认值。PageUp、PageDown 始终可在组字时翻页。启用 `-` / `=` 后，`=` 翻下一页，`-` 优先翻上一页，第一页仍可作日语长音。网址、邮箱和已有的拼音键用途优先。`fusion_ime_session_paging_direction` 只读查询按键的翻页方向。外壳传入是否还有上一子页，可先处理窗口内部翻页，再将到达子页边界的键交给共享会话。 |
 | 上屏后联想 | 用 `fusion_ime_engine_predict` 传入 `fusion_ime_prediction_query`，再用 `fusion_ime_prediction_count` 和 `fusion_ime_prediction_candidate` 读取结果和分数组成。候选视图有效到 `fusion_ime_result_release`。后一个词上屏成功时，用原查询和选择调用 `fusion_ime_engine_record_prediction`。密码框等私密输入将 `private_input` 设为 1。 |
 | 版本与错误 | `fusion_ime_version_utf8` 返回库加载期间有效的静态版本字符串。旧的 `fusion_ime_version(void)` 额外提供 NUL 结尾。接口返回固定宽度状态码。ABI 11 词库操作返回 `FUSION_IME_OK` 时，调用方还要检查报告里的操作错误码。Rust panic 在 ABI 边界捕获，状态接口返回 `FUSION_IME_PANIC`，旧版本函数返回空指针。 |
 

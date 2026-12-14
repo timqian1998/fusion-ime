@@ -85,7 +85,7 @@ if ! $local_only && ! xcrun notarytool history --keychain-profile "$profile" >/d
 fi
 
 FUSION_IME_BUNDLE_DICT="$FUSION_IME_HOME/dict" sh platforms/macos/scripts/build.sh
-version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' platforms/macos/bundle/Info.plist)
+version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$output/FusionIME.app/Contents/Info.plist")
 name="FusionIME-$version"
 if $local_only; then
     name="$name-local"

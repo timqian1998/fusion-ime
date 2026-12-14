@@ -1,7 +1,7 @@
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::{Rc, Weak};
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::time::Duration;
 
 use fusion_core::ranking::{MemoryIssue, RankingMemory};
@@ -28,6 +28,9 @@ use super::mouse::{self, MouseHook};
 use super::popup::{Content, Popup, screen_anchor};
 use super::resources::Resources;
 use super::{DISPLAY_ATTRIBUTE, ModuleRef, attributes, boundary, log_error, note_error};
+
+#[cfg(test)]
+mod input_scope_tests;
 
 #[implement(
     ITfTextInputProcessorEx,
@@ -479,6 +482,7 @@ impl Runtime {
         let Ok(compartments) = context.cast::<ITfCompartmentMgr>() else {
             return true;
         };
+        // Chromium password fields report IS_PRIVATE and disable their TSF context.
         [
             GUID_COMPARTMENT_KEYBOARD_DISABLED,
             GUID_COMPARTMENT_EMPTYCONTEXT,
@@ -656,6 +660,10 @@ impl Runtime {
             move |cookie| {
                 let selection = composition::selection(&target, cookie)?;
                 let privacy = composition::privacy(&target, &selection, cookie);
+                if privacy == Privacy::Protected {
+                    log_protected_input();
+                    return Ok(());
+                }
                 if let Some(committed) = &prediction_selection {
                     result.set(
                         privacy.allows_context()
@@ -663,35 +671,33 @@ impl Runtime {
                     );
                     return Ok(());
                 }
-                if privacy != Privacy::Protected {
-                    result.set(match idle_punctuation {
-                        Some(c) => {
-                            let repeat = runtime.punctuation_repeat(
-                                &target,
-                                &connection,
-                                &selection,
-                                cookie,
-                                privacy,
-                                c,
-                                Some(stroke),
-                            );
-                            let preceding = if repeat == PunctuationRepeat::Continue {
-                                None
-                            } else {
-                                preceding_text(privacy, None, &selection, cookie)
-                            };
-                            let pack = connection.resources.dictionary_pack();
-                            let (engine, _) = connection.resources.engine(&pack);
-                            runtime.state.borrow().needs_idle_punctuation_edit(
-                                &engine,
-                                c,
-                                preceding.as_deref(),
-                                repeat,
-                            )
-                        }
-                        None => true,
-                    });
-                }
+                result.set(match idle_punctuation {
+                    Some(c) => {
+                        let repeat = runtime.punctuation_repeat(
+                            &target,
+                            &connection,
+                            &selection,
+                            cookie,
+                            privacy,
+                            c,
+                            Some(stroke),
+                        );
+                        let preceding = if repeat == PunctuationRepeat::Continue {
+                            None
+                        } else {
+                            preceding_text(privacy, None, &selection, cookie)
+                        };
+                        let pack = connection.resources.dictionary_pack();
+                        let (engine, _) = connection.resources.engine(&pack);
+                        runtime.state.borrow().needs_idle_punctuation_edit(
+                            &engine,
+                            c,
+                            preceding.as_deref(),
+                            repeat,
+                        )
+                    }
+                    None => true,
+                });
                 Ok(())
             },
         )?;
@@ -783,6 +789,7 @@ impl Runtime {
         let privacy = composition::privacy(context, &selection, cookie);
         let current = self.current(context);
         if privacy == Privacy::Protected {
+            log_protected_input();
             self.mode_hint.take();
             self.interrupt_gestures();
             self.interrupt_input();
@@ -1288,6 +1295,13 @@ fn preceding_text(
     range.and_then(|range| composition::before(&range, cookie).ok())
 }
 
+fn log_protected_input() {
+    static LOGGED: AtomicBool = AtomicBool::new(false);
+    if !LOGGED.swap(true, Ordering::Relaxed) {
+        log_error("input-protected", None);
+    }
+}
+
 struct Editing<'a>(&'a Cell<bool>);
 
 impl Drop for Editing<'_> {
@@ -1774,8 +1788,10 @@ fn translate_with_keyboard(wparam: WPARAM, lparam: LPARAM, mut keyboard: [u8; 25
         VK_ESCAPE => Key::Escape,
         VK_RETURN => Key::Enter,
         VK_SPACE => Key::Select(0),
-        VK_LEFT | VK_PRIOR if !shift => Key::PreviousPage,
-        VK_RIGHT | VK_NEXT if !shift => Key::NextPage,
+        VK_LEFT if !shift => Key::Left,
+        VK_RIGHT if !shift => Key::Right,
+        VK_PRIOR if !shift => Key::PreviousPage,
+        VK_NEXT if !shift => Key::NextPage,
         VK_UP | VK_DOWN if !shift => Key::VerticalArrow,
         VK_TAB if !shift => Key::Tab,
         VK_TAB | VK_LEFT | VK_PRIOR | VK_RIGHT | VK_NEXT | VK_UP | VK_DOWN => return None,
@@ -2097,9 +2113,9 @@ mod tests {
     #[test]
     fn maps_unmodified_navigation_keys_for_composition() {
         for (virtual_key, key) in [
-            (VK_LEFT, Key::PreviousPage),
+            (VK_LEFT, Key::Left),
             (VK_PRIOR, Key::PreviousPage),
-            (VK_RIGHT, Key::NextPage),
+            (VK_RIGHT, Key::Right),
             (VK_NEXT, Key::NextPage),
             (VK_UP, Key::VerticalArrow),
             (VK_DOWN, Key::VerticalArrow),
@@ -2118,12 +2134,9 @@ mod tests {
     #[test]
     fn guide_paging_keys_turn_the_real_candidate_page() {
         let pack = fusion_cli::DictionaryPack::fixtures().unwrap();
-        let mut engine = fusion_core::Engine::new(fusion_core::Settings {
-            input_mode: fusion_core::InputMode::Shuangpin {
-                scheme_id: "xiaohe".into(),
-            },
-            ..Default::default()
-        });
+        let config: Config =
+            serde_json::from_value(serde_json::json!({"scheme": "xiaohe"})).unwrap();
+        let mut engine = fusion_core::Engine::new(config.engine_settings());
         engine.attach_dictionaries(pack.views());
         let mut state = State::default();
         for c in "jpgz".chars() {
@@ -2148,6 +2161,7 @@ mod tests {
             (nav(VK_RIGHT), nav(VK_LEFT)),
             (nav(VK_NEXT), nav(VK_PRIOR)),
             (symbol('>'), symbol('<')),
+            (symbol('='), symbol('-')),
         ] {
             for ((vk, keyboard), index) in [(next, 1), (previous, 0)] {
                 let key = translate_with_keyboard(vk, LPARAM(0), keyboard).unwrap();
@@ -2285,7 +2299,7 @@ mod tests {
         let pressed = translate_with_keyboard(virtual_key, LPARAM(0), keys).unwrap();
         let repeated = translate_with_keyboard(virtual_key, LPARAM(1 << 30), keys).unwrap();
         assert_eq!(state.punctuation_shortcut(repeated), None);
-        for expected in ["，", ",", "，"] {
+        for expected in [",", "，", ","] {
             let mut state = state.clone();
             let mut engine = fusion_core::Engine::new(store.current().0.engine_settings());
             if expected == "," {

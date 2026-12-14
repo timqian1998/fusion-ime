@@ -66,6 +66,8 @@ pub struct RankingConfig {
     pub chinese_composition_max_log_gap: u32,
     /// Minimum frequency for a common single character, in parts per billion.
     pub chinese_common_character_ppb: u32,
+    /// Minimum frequency for a whole word to precede opening characters, in parts per billion.
+    pub chinese_common_word_ppb: u32,
     /// Percentage of syllables a dictionary word or qualifying bigram must cover.
     pub chinese_composition_min_coverage: usize,
     pub chinese_composition_max_isolated: usize,
@@ -136,9 +138,10 @@ impl Default for RankingConfig {
             chinese_composition_limit: 3,
             chinese_composition_max_log_gap: 5120,
             chinese_common_character_ppb: 2000,
+            chinese_common_word_ppb: 400,
             chinese_composition_min_coverage: 75,
             chinese_composition_max_isolated: 1,
-            chinese_word_bigram_weight: 1024,
+            chinese_word_bigram_weight: 0,
             english_two_letter_words: Cow::Borrowed(concat!(
                 "ad ah am an as at aw ax be by do eh ex go ha he hi if in is it ",
                 "ma me my no of oh ok on or ow ox pa so to tv uh um up us we yo",
@@ -488,9 +491,12 @@ pub(crate) struct ChineseEvidence {
     pub partial_completion: bool,
     pub first_is_person_name: bool,
     pub person_name_reserves: Vec<Candidate>,
+    pub established_name_word: Option<usize>,
     pub exact_person_matches: usize,
+    pub name_only_alternatives_in_head: bool,
     pub protectable_reading: bool,
     pub complete_word: bool,
+    pub abbreviation_competitor: Option<Candidate>,
     pub common_exact: Option<Candidate>,
     pub low_evidence_word: bool,
     pub low_evidence_composition: bool,
@@ -1288,8 +1294,10 @@ pub(crate) fn rank(
             .any(|word| word == query.keys);
     // A single complete Chinese reading has no equally supported alternative
     // to promote over a direct Japanese match (including strong mixed readings).
+    // Keep the language reserve when only added names back the established head.
     let japanese_over_opening_words = winner == Some(Language::Chinese)
-        && lookup.chinese_exact_text.len() == 1 + chinese.exact_person_matches
+        && (lookup.chinese_exact_text.len() == 1 + chinese.exact_person_matches
+            || chinese.name_only_alternatives_in_head)
         && (japanese.romaji_exact || japanese.mixed_corpus);
     let protected_head = if protect_chinese_syllable
         || settings.languages.japanese
@@ -1539,12 +1547,17 @@ pub(crate) fn rank(
             && matches!(winner, Some(Language::Japanese | Language::English))
             && config.page_size.min(query.limit) >= 2
     });
+    let established_name_word = chinese_reserve
+        .filter(|_| winner == Some(Language::Japanese) && !japanese_context && learned.is_none())
+        .and(chinese.established_name_word)
+        .map(|index| &lanes.zh[index]);
     let (mut candidates, mut placements): (Vec<Candidate>, Vec<_>) = candidate_pages(
         main,
         deferred,
         late_kana,
         FirstPage {
             chinese_reserve,
+            established_name_word,
             protected_head,
             defer_japanese: protect_chinese_syllable,
         },
@@ -1807,37 +1820,18 @@ pub(crate) fn rank(
         );
     }
     let page = config.page_size.min(query.limit);
-    if page > 1 && forced.is_none_or(|language| language == Language::Chinese) {
-        // Keep the language reserves and complete words near the head of the
-        // page. If there is space near the tail, keep competing names in order.
-        let slots = page.saturating_sub(5).clamp(1, 3).min(page - 1);
-        let names: Vec<_> = chinese
-            .person_name_reserves
-            .iter()
-            .take(slots)
-            .filter(|name| {
-                !candidates
-                    .iter()
-                    .take(page - slots)
-                    .any(|entry| entry.text == name.text)
-            })
-            .collect();
-        for (target, entry) in (page - names.len()..).zip(names) {
-            if !candidates
-                .iter()
-                .take(target + 1)
-                .any(|candidate| candidate.text == entry.text)
-            {
-                place_extra(
-                    &mut candidates,
-                    &mut placements,
-                    entry,
-                    PersonNameReserve,
-                    target,
-                    query.limit,
-                );
-            }
-        }
+    if page > 1
+        && !chinese.person_name_reserves.is_empty()
+        && forced.is_none_or(|language| language == Language::Chinese)
+    {
+        reserve_person_names(
+            &chinese.person_name_reserves,
+            &mut candidates,
+            &mut placements,
+            page,
+            protected_head,
+            query.keys.len(),
+        );
     }
     candidates.truncate(query.limit);
     placements.truncate(query.limit);
@@ -1880,6 +1874,56 @@ pub(crate) fn rank(
             placements,
         },
     }
+}
+
+fn reserve_person_names(
+    names: &[Candidate],
+    candidates: &mut Vec<Candidate>,
+    placements: &mut Vec<PlacementReason>,
+    page: usize,
+    protected_head: usize,
+    key_count: usize,
+) {
+    let slots = page.saturating_sub(5).clamp(1, 3).min(page - 1);
+    let names: Vec<_> = names
+        .iter()
+        .take(slots)
+        .filter(|name| {
+            !candidates
+                .iter()
+                .take(page)
+                .any(|entry| entry.text == name.text)
+        })
+        .collect();
+    let mut targets = (protected_head.max(1)..page)
+        .rev()
+        .filter(|&index| {
+            candidates.get(index).is_none_or(|entry| {
+                entry.language == Language::Chinese
+                    && (entry.covered_keys < key_count || entry.text.chars().count() == 1)
+            })
+        })
+        .take(names.len())
+        .collect::<Vec<_>>();
+    targets.reverse();
+    let mut displaced = Vec::new();
+    for (target, name) in targets.into_iter().zip(names) {
+        if target < candidates.len() {
+            displaced.push((candidates.remove(target), placements.remove(target)));
+        }
+        place_extra(
+            candidates,
+            placements,
+            name,
+            PlacementReason::PersonNameReserve,
+            target,
+            page,
+        );
+    }
+    let after_page = page.min(candidates.len());
+    let (entries, reasons): (Vec<_>, Vec<_>) = displaced.into_iter().unzip();
+    candidates.splice(after_page..after_page, entries);
+    placements.splice(after_page..after_page, reasons);
 }
 
 fn reserve_chinese_after_foreign_context(
@@ -2129,8 +2173,15 @@ fn reserve_foreign_words(
             None
         };
         if let Some(position) = first {
-            let displaced = candidates.remove(position);
-            let placement = placements.remove(position);
+            // The page gives up its lowest weak entry, so the stronger Chinese
+            // words behind the reserve keep their order and their place.
+            let last = candidates
+                .iter()
+                .take(page_size)
+                .rposition(weak)
+                .map_or(position, |last| last.max(position));
+            let displaced = candidates.remove(last);
+            let placement = placements.remove(last);
             place_extra(
                 candidates,
                 placements,
@@ -2169,6 +2220,7 @@ fn reserve_foreign_words(
 #[derive(Default)]
 struct FirstPage<'a> {
     chinese_reserve: Option<&'a Candidate>,
+    established_name_word: Option<&'a Candidate>,
     protected_head: usize,
     defer_japanese: bool,
 }
@@ -2220,8 +2272,32 @@ fn candidate_pages<'a>(
         {
             main.insert(visible - 1, (entry, PlacementReason::DictionaryReserve));
         }
+        // A strong Chinese alternative can use the last weak Japanese pinyin
+        // slot. The deferred reading stays in the queue for the next page.
+        let chinese_word = first_page
+            .established_name_word
+            .filter(|_| page_start == 0 && page_size > CHINESE_HEAD_SIZE)
+            .filter(|_| {
+                count + tail_count == page_size
+                    && deferred.as_slice()[..tail_count]
+                        .last()
+                        .is_some_and(|(_, reason)| *reason == PlacementReason::JapaneseHanTail)
+            })
+            .and_then(|word| {
+                main.iter()
+                    .position(|(entry, _)| entry.text == word.text)
+                    .filter(|&index| index >= count)
+            })
+            .and_then(|index| main.remove(index));
         result.extend(main.drain(..count));
-        result.extend(deferred.by_ref().take(tail_count));
+        result.extend(
+            deferred
+                .by_ref()
+                .take(tail_count - usize::from(chinese_word.is_some())),
+        );
+        if let Some((word, _)) = chinese_word {
+            result.push((word, PlacementReason::DictionaryReserve));
+        }
         if page_start == 0 {
             if first_page.defer_japanese && count < page_size {
                 // A short page has no automatic next page. The Japanese lane
@@ -2302,6 +2378,64 @@ fn choose_winner(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn person_name_reserves_replace_only_openings_or_empty_slots() {
+        let word = |text, covered_keys| {
+            candidate(
+                text,
+                Language::Chinese,
+                "",
+                CandidateSource::Dictionary,
+                0.0,
+                covered_keys,
+            )
+        };
+        let names = [word("王绎", 6), word("王怡", 6)];
+        let full = [
+            word("网易", 6),
+            word("亡佚", 6),
+            word("王毅", 6),
+            word("王异", 6),
+            word("王逸", 6),
+        ];
+        let mut candidates = full.to_vec();
+        candidates.extend(names.iter().cloned());
+        let mut placements = vec![PlacementReason::SameLanguage; candidates.len()];
+        reserve_person_names(&names, &mut candidates, &mut placements, 5, 2, 6);
+        assert_eq!(candidates[..5], full);
+
+        let prefix = word("网", 4);
+        candidates[2] = prefix.clone();
+        reserve_person_names(&names, &mut candidates, &mut placements, 5, 2, 6);
+        assert_eq!(
+            candidates[..6],
+            [
+                full[0].clone(),
+                full[1].clone(),
+                names[0].clone(),
+                full[3].clone(),
+                full[4].clone(),
+                prefix
+            ]
+        );
+        assert_eq!(placements[2], PlacementReason::PersonNameReserve);
+        assert_eq!(
+            candidates
+                .iter()
+                .filter(|entry| entry.text == "王绎")
+                .count(),
+            1
+        );
+
+        candidates.truncate(2);
+        placements.truncate(2);
+        reserve_person_names(&names, &mut candidates, &mut placements, 5, 2, 6);
+        assert_eq!(
+            candidates,
+            [full[0].clone(), full[1].clone(), names[0].clone()]
+        );
+    }
 
     #[test]
     fn chinese_overlap_respects_the_japanese_reading_and_language_choice() {
@@ -2616,7 +2750,7 @@ mod tests {
             .collect::<Vec<_>>();
         assert_eq!(
             &texts[..9],
-            &["甲", "咲く", "乙", "効く", "嘯く", "丙", "丁", "弱二", "戊"]
+            &["甲", "咲く", "乙", "効く", "嘯く", "弱一", "丙", "丁", "戊"]
         );
         assert_eq!(texts[9], "小く");
         assert_eq!(texts.last(), Some(&"訓む"));

@@ -154,6 +154,10 @@ try {
     python tools/check_size.py
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+    # These compare real words and names, so they need the full dictionaries.
+    cargo test --quiet --release -p fusion-cli --test candidates --test session -- --ignored
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
     cargo run --quiet --release -p fusion-cli -- latency
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

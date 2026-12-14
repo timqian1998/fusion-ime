@@ -745,7 +745,7 @@ fn digits_select_all_nine_ranked_candidates_and_learning_follows_permission() {
 }
 
 #[test]
-fn idle_punctuation_follows_context_and_keeps_numbers_and_manual_spaces() {
+fn idle_punctuation_follows_the_sentence_and_keeps_manual_spaces() {
     for (before, keys, expected) in [
         ("你好", ",", "你好，"),
         ("こんにちは", ",", "こんにちは，"),
@@ -753,7 +753,9 @@ fn idle_punctuation_follows_context_and_keeps_numbers_and_manual_spaces() {
         ("hello ", ",", "hello ,"),
         ("你好", "<>", "你好《》"),
         ("hello", "<>", "hello<>"),
-        ("", "3.14 1,000 12:30", "3.14 1,000 12:30"),
+        ("", "3.14 1,000 12:30", "3。14 1，000 12：30"),
+        ("I bought ", "3,000", "I bought 3,000"),
+        ("I love 寿司", ".", "I love 寿司."),
         ("你好", "\"!\"", "你好“！”"),
         ("你好", "'!'", "你好‘！’"),
     ] {
@@ -808,7 +810,7 @@ fn english_space_is_added_in_front_of_the_next_word_and_tracks_context() {
 }
 
 #[test]
-fn punctuation_commits_first_candidate_using_its_language() {
+fn punctuation_commits_first_candidate_as_part_of_the_sentence() {
     let mut input = Typist::new(Settings::default());
     for (key, expected) in [(',', "中国，"), ('.', "中国。")] {
         input.type_keys("zhongguo", None);
@@ -839,6 +841,18 @@ fn punctuation_commits_first_candidate_using_its_language() {
     assert_eq!(input.key(Key::Character(','), None).commit, "，");
     input.clear();
     assert_eq!(input.key(Key::Character(','), None).commit, "，");
+
+    input.type_keys("another", Some("我最近在用 "));
+    assert_eq!(input.candidates()[0].text, "another");
+    assert_eq!(
+        input.key(Key::Character(','), Some("我最近在用 ")).commit,
+        "another，"
+    );
+    input.type_keys("zhongguo", Some("I love "));
+    assert_eq!(
+        input.key(Key::Character('.'), Some("I love ")).commit,
+        "中国."
+    );
 }
 
 #[test]

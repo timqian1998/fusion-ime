@@ -100,15 +100,17 @@
 
     const anim = (el, keyframes, options) =>
       el.animate(keyframes, { easing: EASE, fill: "none", ...options });
-    // Wait for an animation, but never longer than its own length: frames can be throttled.
-    const settle = (a, ms) => Promise.race([a.finished.catch(() => {}), sleep(ms + 40)]);
     // The autoplay loop runs in generations. Stopping it bumps the generation, and every
     // wait of an older loop then never resolves, so a stale loop cannot touch the window.
     let gen = 0;
-    const wait = (ms) => {
+    const current = (promise) => {
       const g = gen;
-      return sleep(ms).then(() => (g === gen ? undefined : new Promise(() => {})));
+      return promise.then(() => (g === gen ? undefined : new Promise(() => {})));
     };
+    const wait = (ms) => current(sleep(ms));
+    // Wait for an animation, but never longer than its own length: frames can be throttled.
+    // Stopping the loop cancels its animations, so this has to check the generation too.
+    const settle = (a, ms) => current(Promise.race([a.finished.catch(() => {}), sleep(ms + 40)]));
     let hlAnim = null;
     let widthAnim = null;
 

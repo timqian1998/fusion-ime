@@ -186,6 +186,36 @@ fn fixture_sentences_use_witten_bell_scores() {
 }
 
 #[test]
+fn a_common_complete_homophone_keeps_its_frequency_rank() {
+    use fusion_core::{Engine, Query, Settings, dictionary::DictionarySet};
+
+    let words = input(
+        "zh_lexicon.tsv",
+        concat!(
+            "word\tpinyin\tfrequency\tsource\n",
+            "记得\tji de\t0.0002\ttest\n",
+            "级的\tji de\t0.00001\ttest\n",
+            "级\tji\t0.03\ttest\n",
+            "机\tji\t0.03\ttest\n",
+            "的\tde\t0.05\ttest\n",
+        ),
+    );
+    let pairs = input(
+        "zh_bigram.tsv",
+        "previous\tnext\tcount\n级\t的\t200\n机\t的\t300\n",
+    );
+    let [lexicon, bigram] = compile::chinese(&words, &pairs).unwrap();
+    let mut engine = Engine::new(Settings::default());
+    engine.attach_dictionaries(DictionarySet::new([view(&lexicon), view(&bigram)]).unwrap());
+    let candidates = engine.candidates(Query {
+        keys: "jide",
+        context_before_cursor: "",
+        limit: 9,
+    });
+    assert_eq!(candidates[0].text, "记得");
+}
+
+#[test]
 fn partial_query_consumes_separators_and_auxiliary_keys_and_uses_the_selected_word() {
     use fusion_core::{
         Engine, InputMode, Query, Settings, dictionary::DictionarySet, ranking::RankingOptions,

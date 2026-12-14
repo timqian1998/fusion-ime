@@ -1,5 +1,5 @@
 use crate::{
-    Candidate, CandidateSource, Language, Query, Settings,
+    Candidate, CandidateSource, InputMode, Language, Query, Settings,
     ranking::{PlacementReason, RankedCandidates, WinnerReason},
 };
 
@@ -54,11 +54,21 @@ impl Abbreviation {
     pub(crate) fn place_in_lanes(
         &self,
         lanes: &mut CandidateLanes,
+        competitor: Option<&Candidate>,
         page_size: usize,
         limit: usize,
     ) {
         if let Some(expansion) = &self.expansion {
-            place(&mut lanes.zh, None, expansion, 0, limit);
+            if let Some(word) = competitor {
+                place(&mut lanes.zh, None, word, 0, limit);
+            }
+            place(
+                &mut lanes.zh,
+                None,
+                expansion,
+                usize::from(competitor.is_some()),
+                limit,
+            );
         }
         if self.literal.language == Language::English {
             place(
@@ -71,25 +81,52 @@ impl Abbreviation {
         }
     }
 
+    pub(crate) fn can_follow_dictionary_word(&self, settings: &Settings) -> bool {
+        self.expansion.is_some() && matches!(settings.input_mode, InputMode::Shuangpin { .. })
+    }
+
     pub(crate) fn place_ranked(
         &self,
         ranked: &mut RankedCandidates,
         force: Option<Language>,
         strong_pinyin: bool,
+        competitor: Option<&Candidate>,
         page_size: usize,
         limit: usize,
     ) {
         let explanation = &mut ranked.explanation;
         let remembered = explanation.winner_reason == WinnerReason::SelectionHistory
             || explanation.placements.first() == Some(&PlacementReason::UserDictionary);
+        let mut word_first = false;
         if let Some(expansion) = &self.expansion
             && force.is_none_or(|language| language == Language::Chinese)
         {
+            if let Some(word) = competitor.filter(|_| !remembered) {
+                word_first = true;
+                if ranked
+                    .candidates
+                    .first()
+                    .is_none_or(|first| first.text != word.text)
+                {
+                    place(
+                        &mut ranked.candidates,
+                        Some(&mut explanation.placements),
+                        word,
+                        0,
+                        limit,
+                    );
+                    explanation.placements[0] = PlacementReason::SameLanguage;
+                    explanation
+                        .language_order
+                        .retain(|&lane| lane != Language::Chinese);
+                    explanation.language_order.insert(0, Language::Chinese);
+                }
+            }
             place(
                 &mut ranked.candidates,
                 Some(&mut explanation.placements),
                 expansion,
-                usize::from(remembered),
+                usize::from(remembered || word_first),
                 limit,
             );
         } else if strong_pinyin
@@ -119,7 +156,8 @@ impl Abbreviation {
                 &mut ranked.candidates,
                 Some(&mut explanation.placements),
                 &self.literal,
-                self.literal_position(page_size, limit),
+                self.literal_position(page_size, limit)
+                    .max(2 * usize::from(word_first)),
                 limit,
             );
         }
@@ -129,7 +167,7 @@ impl Abbreviation {
             explanation.language_order.retain(|&lane| lane != language);
             explanation.language_order.insert(0, language);
         }
-        self.place_in_lanes(&mut ranked.lanes, page_size, limit);
+        self.place_in_lanes(&mut ranked.lanes, competitor, page_size, limit);
     }
 
     fn literal_position(&self, page_size: usize, limit: usize) -> usize {

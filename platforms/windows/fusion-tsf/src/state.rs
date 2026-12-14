@@ -17,6 +17,8 @@ pub enum Key {
     },
     Enter,
     Tab,
+    Left,
+    Right,
     PreviousPage,
     NextPage,
     VerticalArrow,
@@ -35,6 +37,8 @@ impl Key {
             Self::Escape => SessionKey::Escape,
             Self::Enter => SessionKey::Enter,
             Self::Tab => SessionKey::Tab,
+            Self::Left => SessionKey::Left,
+            Self::Right => SessionKey::Right,
             Self::PreviousPage => SessionKey::PageUp,
             Self::NextPage => SessionKey::PageDown,
             Self::VerticalArrow => SessionKey::Up,
@@ -696,15 +700,15 @@ mod tests {
     }
 
     #[test]
-    fn idle_punctuation_follows_context_and_keeps_numbers_and_manual_spaces() {
+    fn idle_punctuation_follows_the_sentence_and_keeps_manual_spaces() {
         let mut engine = Engine::new(Settings::default());
         for (before, keys, expected) in [
             ("你好", ",", "你好，"),
             ("こんにちは", ",", "こんにちは，"),
             ("hello", ",", "hello,"),
             ("hello ", ",", "hello ,"),
-            ("", "3.14", "3.14"),
-            ("3", ",", "3,"),
+            ("", "3.14", "3。14"),
+            ("3", ",", "3，"),
             ("你好", "\"!\"", "你好“！”"),
         ] {
             let mut state = State::default();
@@ -742,7 +746,7 @@ mod tests {
             ("です", '.', ["。", ".", "。", "."]),
             ("hello", '?', ["?", "？", "?", "？"]),
             ("你好", '^', ["……", "^", "……", "^"]),
-            ("です", '[', ["「", "[", "「", "["]),
+            ("です", '[', ["【", "[", "【", "["]),
             ("你好", '"', ["“", "\"", "“", "\""]),
             ("你好“字", '"', ["”", "\"", "”", "\""]),
         ] {
@@ -763,7 +767,7 @@ mod tests {
     }
 
     #[test]
-    fn always_fullwidth_comma_cycles_with_a_halfwidth_numeric_exception() {
+    fn always_fullwidth_punctuation_cycles_after_english_and_digits() {
         use PunctuationRepeat::{Continue, Track};
         use fusion_core::punctuation::PunctuationMode::AlwaysFullwidth;
 
@@ -783,11 +787,11 @@ mod tests {
             assert_eq!(document, expected);
         }
 
-        let mut document = String::new();
-        for c in "3.14".chars() {
-            assert!(edit_document(&mut state, &mut engine, &mut document, c, Track).is_none());
+        let mut document = "3".to_owned();
+        for (repeat, expected) in [(Track, "3。"), (Continue, "3.")] {
+            edit_document(&mut state, &mut engine, &mut document, '.', repeat).unwrap();
+            assert_eq!(document, expected);
         }
-        assert_eq!(document, "3.14");
     }
 
     #[test]
@@ -1132,7 +1136,13 @@ mod tests {
                 '/',
                 "你好/",
             ),
-            (FollowLanguage, PunctuationRepeat::Track, "3", '.', "3."),
+            (
+                FollowLanguage,
+                PunctuationRepeat::Disabled,
+                "I bought 3",
+                '.',
+                "I bought 3.",
+            ),
         ] {
             engine.update_settings(Settings {
                 punctuation_mode: mode,

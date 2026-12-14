@@ -30,6 +30,11 @@ final class SettingsForm: NSObject, NSWindowDelegate {
     let punctuation = NSPopUpButton(frame: .zero, pullsDown: false)
     let punctuationRepeat = NSButton(checkboxWithTitle: "连按切换中英文标点", target: nil, action: nil)
     let shiftToggle = NSPopUpButton(frame: .zero, pullsDown: false)
+    /// The shared wording with Windows (T76): what each group is, and a note.
+    static let pagingNotes = ["PageUp、PageDown 始终可用", "第一页按减号，仍打日语长音", "Shift + 逗号、Shift + 句号"]
+    let pagingArrows = NSButton(checkboxWithTitle: "方向键 ← →", target: nil, action: nil)
+    let pagingMinusEqual = NSButton(checkboxWithTitle: "减号、等号 - =", target: nil, action: nil)
+    let pagingBrackets = NSButton(checkboxWithTitle: "书名号键《 》", target: nil, action: nil)
     let chinese = NSButton(checkboxWithTitle: "中文", target: nil, action: nil)
     let japanese = NSButton(checkboxWithTitle: "日语", target: nil, action: nil)
     let english = NSButton(checkboxWithTitle: "英文", target: nil, action: nil)
@@ -71,6 +76,8 @@ final class SettingsForm: NSObject, NSWindowDelegate {
             (auxiliary, #selector(auxiliaryChanged(_:))), (showShapeCodes, #selector(showShapeCodesChanged(_:))),
             (importAuxiliary, #selector(importAuxiliaryClicked(_:))), (punctuation, #selector(punctuationChanged(_:))),
             (punctuationRepeat, #selector(punctuationRepeatChanged(_:))), (shiftToggle, #selector(shiftToggleChanged(_:))),
+            (pagingArrows, #selector(pagingChanged(_:))), (pagingMinusEqual, #selector(pagingChanged(_:))),
+            (pagingBrackets, #selector(pagingChanged(_:))),
             (japanese, #selector(japaneseChanged(_:))), (english, #selector(englishChanged(_:))),
             (autocorrect, #selector(autocorrectChanged(_:))),
             (allFuzzy, #selector(allFuzzyClicked(_:))), (noFuzzy, #selector(noFuzzyClicked(_:))),
@@ -137,6 +144,9 @@ final class SettingsForm: NSObject, NSWindowDelegate {
         punctuation.selectItem(at: PunctuationMode.allCases.firstIndex(of: settings.punctuation) ?? 0)
         punctuationRepeat.state = settings.punctuationRepeat ? .on : .off
         shiftToggle.selectItem(at: Self.shiftOptions.firstIndex { $0.value == settings.shiftToggle } ?? 0)
+        pagingArrows.state = settings.pagingArrows ? .on : .off
+        pagingMinusEqual.state = settings.pagingMinusEqual ? .on : .off
+        pagingBrackets.state = settings.pagingBrackets ? .on : .off
         japanese.state = settings.japanese ? .on : .off
         english.state = settings.english ? .on : .off
         autocorrect.state = settings.autocorrect ? .on : .off
@@ -202,6 +212,17 @@ final class SettingsForm: NSObject, NSWindowDelegate {
         update { $0.shiftToggle = option }
     }
 
+    @objc private func pagingChanged(_ sender: NSButton) {
+        let enabled = sender.state == .on
+        update {
+            switch sender {
+            case pagingArrows: $0.pagingArrows = enabled
+            case pagingMinusEqual: $0.pagingMinusEqual = enabled
+            default: $0.pagingBrackets = enabled
+            }
+        }
+    }
+
     @objc private func japaneseChanged(_ sender: NSButton) {
         let enabled = sender.state == .on
         update { $0.japanese = enabled }
@@ -253,12 +274,22 @@ final class SettingsForm: NSObject, NSWindowDelegate {
         fuzzyGrid.columnSpacing = 14
         fuzzyGrid.rowSpacing = 6
 
+        let paging = NSGridView(views: zip([pagingArrows, pagingMinusEqual, pagingBrackets], Self.pagingNotes).map {
+            let note = label($1)
+            note.textColor = .secondaryLabelColor
+            return [$0, note]
+        })
+        paging.rowAlignment = .firstBaseline
+        paging.columnSpacing = 12
+        paging.rowSpacing = 6
+
         let grid = NSGridView(views: [
             [label("拼音方案"), scheme],
             [label("候选字号"), candidateSize],
             [label("辅助码"), row(auxiliary, showShapeCodes, importAuxiliary)],
             [label("标点"), row(punctuation, punctuationRepeat)],
             [label("Shift 切换中英文"), shiftToggle],
+            [label("翻页"), paging],
             [label("语言"), row(chinese, japanese, english)],
             [label("输入"), autocorrect],
             [label("模糊音"), fuzzyGrid],
@@ -268,8 +299,12 @@ final class SettingsForm: NSObject, NSWindowDelegate {
         grid.rowAlignment = .firstBaseline
         grid.columnSpacing = 12
         grid.rowSpacing = 12
-        grid.row(at: 7).yPlacement = .top
-        grid.row(at: 7).rowAlignment = .none
+        // A nested grid has no baseline to share with its label.
+        for nested in [paging, fuzzyGrid] {
+            guard let row = grid.cell(for: nested)?.row else { continue }
+            row.yPlacement = .top
+            row.rowAlignment = .none
+        }
         grid.setContentCompressionResistancePriority(.required, for: .horizontal)
         grid.setContentCompressionResistancePriority(.required, for: .vertical)
 

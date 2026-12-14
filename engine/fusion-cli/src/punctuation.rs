@@ -7,15 +7,18 @@ use fusion_core::{
 
 const HELP: &str = "Usage: fusion-cli punct --key CHAR [OPTIONS]
 
+Punctuation follows the language of the current sentence by default.
+Chinese and Japanese sentences use Chinese punctuation. English sentences use halfwidth.
+
 Options:
   --before TEXT             Readable text before the cursor (omitted if unavailable)
-  --last-language zh|ja|en  Language of the last IME commit
-  --candidate-language LANG Language of the candidate just committed (zh, ja, en, other)
+  --last-language LANG      Language of the last IME commit (zh, ja, en, other)
+  --candidate-language LANG Language of the candidate appended to the sentence (zh, ja, en, other)
   --automatic-space         Mark the immediately preceding space as IME-inserted
   --double-open             The previous double quote was opening
   --single-open             The previous single quote was opening
   --halfwidth               Always use halfwidth punctuation
-  --fullwidth               Use fullwidth punctuation except for numeric separators
+  --fullwidth               Always use fullwidth punctuation
   --compose KEYS            Classify a key during composition
   --scheme ID               quanpin (default), xiaohe, weiruan, or another scheme
   --aux                     Enable the full-pinyin auxiliary guide

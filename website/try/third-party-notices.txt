@@ -147,6 +147,15 @@ DEALINGS IN THE SOFTWARE.
 - Copyright (c) 2009, The Android Open Source Project。词表转成 UTF-8，统一拼音和权重。
 - 65,105 条，解码后 3,570,346 字节。保留 Apache 许可、版权及适用声明。词频较旧，适合作为原型起点。
 
+### Hugging Face FineWeb-2 普通话汉字网页语料
+
+- 来源 ID 与版本 · `fineweb-2-cmn-hani` · v2.1.1 · af9c13333eb981300149d5ca60a8e9d659b276b9
+- 许可证 · ODC-BY-1.0
+- 词典 · zh_bigram, zh_lexicon
+- [来源](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/tree/af9c13333eb981300149d5ca60a8e9d659b276b9/data/cmn_Hani)
+- [上游许可与声明](https://opendatacommons.org/licenses/by/1-0/)
+- 数据由 Hugging Face 发布，出处为 Guilherme Penedo 等，FineWeb2: One Pipeline to Scale Them All (2025)，底层抓取来自 Common Crawl（https://commoncrawl.org/terms-of-use）。词典使用经审核的词形、聚合词频和相邻词的聚合计数，网页文本及链接未随词典分发。T81c 在相同版本和行组种子下扩大分片样本，使用切词后的词级统计。
+
 ### 融合输入法自编日语国字混打读音
 
 - 来源 ID 与版本 · `fusion-ime-ja-kanji-extra-readings` · T44
@@ -164,6 +173,15 @@ DEALINGS IN THE SOFTWARE.
 - [来源](https://github.com/timqian1998/fusion-ime/blob/main/data/zh_common_words.tsv)
 - [上游许可与声明](https://github.com/timqian1998/fusion-ime/blob/main/LICENSE)
 - 项目按现代汉语词义和读音自编，版权归项目所有者。仅补充审核过的词和读音，或处理同音普通词与截短姓名。
+
+### 融合输入法日常用语及同音对复核
+
+- 来源 ID 与版本 · `fusion-ime-zh-daily-words` · 2026-12-13
+- 许可证 · 项目自有数据
+- 词典 · zh_bigram, zh_lexicon
+- [来源](https://github.com/timqian1998/fusion-ime/blob/main/data/zh_daily_words.tsv)
+- [上游许可与声明](https://github.com/timqian1998/fusion-ime/blob/main/LICENSE)
+- T81 自编，按 T80 中文主表去重。data/zh_daily_homophones.tsv 记录同音词权重复核。T81c 自编场景词和确认恢复的 T81 条目见 data/zh_debris_words.tsv。
 
 ### 融合输入法自编中文网络用语词表
 
@@ -367,6 +385,15 @@ DEALINGS IN THE SOFTWARE.
 - [来源](https://query-next.wikidata.org/sparql)
 - [上游许可与声明](https://www.wikidata.org/wiki/Wikidata:Licensing)
 - 使用 Wikidata 结构化标签、别名、P1814、P734、P735、P1559、P2125 和站点链接计数。缺少整名读音时，可用 Wikidata 与 SudachiDict 的姓、名读音拼接，再用人物的英文名或罗马字转写核对。回归集和留出集用于评测。原始分段响应位于 raw/wikidata-t66b 和 raw/wikidata-t66c。
+
+### Wikidata 简体中文日常概念及作品标签
+
+- 来源 ID 与版本 · `wikidata-zh-daily` · 2026-12-13
+- 许可证 · CC0-1.0
+- 词典 · zh_bigram, zh_lexicon
+- [来源](https://www.wikidata.org/)
+- [上游许可与声明](https://www.wikidata.org/wiki/Wikidata:Licensing)
+- 只使用 Wikidata 结构化数据的中文标签及站点链接计数，选择通过类型、链接数和人工词形复核的词。
 
 ### World Loanword Database 日语子集
 

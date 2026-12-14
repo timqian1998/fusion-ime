@@ -44,6 +44,29 @@ final class LayerTests: XCTestCase {
         XCTAssertNil(layers.root.backgroundColor)
     }
 
+    func testCursorModeDimsOnlyGlyphsAndReusesEveryLayerAndBitmap() throws {
+        let layers = try makeLayers()
+        let keys = layout()
+        let theme = KeyboardTheme(dark: false)
+        layers.updateKeys(keys, state: KeyState(), theme: theme)
+        layers.updateComma(keys, theme: theme)
+        let before = KeyboardLayerUsage(root: layers.root)
+        let baseLayers = descendants(layers.keyArea)
+        let ink = baseLayers.filter { $0.contents != nil }
+        let images = ink.compactMap { $0.contents as AnyObject? }.map(ObjectIdentifier.init)
+
+        for active in [true, false] {
+            layers.setCursorActive(active)
+            XCTAssertEqual(descendants(layers.keyArea).map(ObjectIdentifier.init), baseLayers.map(ObjectIdentifier.init))
+            XCTAssertEqual(ink.compactMap { $0.contents as AnyObject? }.map(ObjectIdentifier.init), images)
+            XCTAssertTrue(ink.allSatisfy { $0.opacity == (active ? 0.30 : 1) })
+            XCTAssertTrue(baseLayers.filter { $0.contents == nil }.allSatisfy { $0.opacity == 1 })
+            let after = KeyboardLayerUsage(root: layers.root)
+            XCTAssertEqual(after.pixels, before.pixels)
+            XCTAssertEqual(after.layers, before.layers)
+        }
+    }
+
     func testCandidateHighlightUsesMeasuredColorsOnlyForActiveComposition() throws {
         let layers = try makeLayers()
         let items = [CandidateItem(text: "中国"), CandidateItem(text: "中")]
@@ -107,6 +130,72 @@ final class LayerTests: XCTestCase {
         }
         XCTAssertEqual(KeyboardLayerUsage(root: layers.root).pixels, initial.pixels)
         XCTAssertEqual(KeyboardLayerUsage(root: layers.root).layers, initial.layers)
+    }
+
+    func testReleasingHiddenInkKeepsTheVisibleKeysAndRedrawsTheLettersOnReturn() throws {
+        let layers = try makeLayers()
+        let theme = KeyboardTheme(dark: false)
+        var state = KeyState()
+        layers.updateKeys(layout(state), state: state, theme: theme)
+        let initial = KeyboardLayerUsage(root: layers.root)
+        layers.releaseHidden(strip: .zero, panel: .zero)
+        XCTAssertEqual(KeyboardLayerUsage(root: layers.root).pixels, initial.pixels, "visible letters stay")
+
+        let letters = try XCTUnwrap(layers.keyArea.sublayers?.first)
+        let symbols = try XCTUnwrap(layers.keyArea.sublayers?[1])
+        _ = state.tap(.numbers, at: 0)
+        layers.updateKeys(layout(state), state: state, theme: theme)
+        let shown = KeyboardLayerUsage(root: symbols).pixels
+        XCTAssertGreaterThan(KeyboardLayerUsage(root: letters).pixels, 0)
+        layers.releaseHidden(strip: .zero, panel: .zero)
+        XCTAssertEqual(KeyboardLayerUsage(root: letters).pixels, 0)
+        XCTAssertEqual(KeyboardLayerUsage(root: symbols).pixels, shown)
+
+        _ = state.tap(.alphabet, at: 1)
+        layers.updateKeys(layout(state), state: state, theme: theme)
+        XCTAssertEqual(KeyboardLayerUsage(root: layers.root).pixels, initial.pixels)
+        XCTAssertEqual(KeyboardLayerUsage(root: layers.root).layers, initial.layers)
+    }
+
+    func testReleasingFontsKeepsLaidOutTextAndDrawsTheSameAgain() throws {
+        let theme = KeyboardTheme(dark: false)
+        let items = [CandidateItem(text: "寿司"), CandidateItem(text: "すし", note: "寿司", japanese: true),
+                     CandidateItem(text: "sushi")]
+        func image(_ layout: CandidateLayout) throws -> [UInt8] {
+            let drawing = KeyboardDrawing(theme: theme)
+            return try render { context in
+                drawing.candidates(layout, hairline: 1 / scale).flatMap { $0.elements() }.forEach { $0.draw(in: context) }
+            }
+        }
+        let before = CandidateLayout(items: items, width: size.width, theme: theme, grid: true)
+        let expected = try image(before)
+        XCTAssertGreaterThan(Set(expected).count, 2)
+        CandidateLayout.releaseCaches()
+        XCTAssertEqual(try image(before), expected)
+        let after = CandidateLayout(items: items, width: size.width, theme: theme, grid: true)
+        XCTAssertEqual(after.cells.map(\.frame), before.cells.map(\.frame))
+        XCTAssertEqual(try image(after), expected)
+    }
+
+    func testReleasingHiddenInkKeepsThePanelPageAndTheKeysBehindIt() throws {
+        let layers = try makeLayers()
+        let theme = KeyboardTheme(dark: false)
+        layers.updateKeys(layout(), state: KeyState(), theme: theme)
+        let keys = KeyboardLayerUsage(root: layers.keyArea).pixels
+        let items = (0..<64).map { CandidateItem(text: "词条\($0)") }
+        let grid = CandidateLayout(items: items, width: 180, theme: theme, grid: true)
+        let visible = CGRect(x: 0, y: 90, width: 180, height: 102)
+        layers.setOverlay(.candidates)
+        layers.updateCandidates(grid, visible: visible, expanded: true, theme: theme)
+        let frames = KeyboardDrawing(theme: theme).candidates(grid, hairline: 1 / scale).map(\.frame)
+        let onScreen = Set(frames.indices.filter { frames[$0].intersects(visible) })
+        XCTAssertTrue(layers.panel.realizedIndices.isStrictSuperset(of: onScreen))
+
+        layers.releaseHidden(strip: .zero, panel: visible)
+        XCTAssertEqual(layers.panel.realizedIndices, onScreen)
+        XCTAssertEqual(KeyboardLayerUsage(root: layers.keyArea).pixels, keys)
+        layers.panel.updateVisible(visible.offsetBy(dx: 0, dy: 1))
+        XCTAssertTrue(layers.panel.realizedIndices.isStrictSuperset(of: onScreen), "scrolling prefetches again")
     }
 
     func testScrollingRealizesOnlyTheVisiblePageAndOnePageOfPrefetch() throws {

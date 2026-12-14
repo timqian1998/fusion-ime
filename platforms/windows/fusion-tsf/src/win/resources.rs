@@ -375,7 +375,15 @@ impl Resources {
 
     pub fn engine<'a>(&self, pack: &'a Option<Arc<MappedPack>>) -> (Engine<'a>, u64) {
         let (settings, revision) = self.settings.borrow().as_ref().map_or_else(
-            || (Default::default(), 0),
+            || {
+                (
+                    fusion_core::Settings {
+                        paging_keys: KeySettings::default().paging_keys(),
+                        ..Default::default()
+                    },
+                    0,
+                )
+            },
             |store| {
                 let (config, revision) = store.current();
                 (config.engine_settings(), revision)

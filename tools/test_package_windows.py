@@ -61,6 +61,15 @@ class PackageTest(unittest.TestCase):
             package.assemble(output, [empty] * len(package.PAYLOAD_FILES), output, lambda data: data)
         self.assertEqual(output.read_bytes(), b"previous")
 
+    def test_binaries_with_local_paths_are_rejected(self):
+        binary = self.root / "fusion_tsf.dll"
+        binary.write_bytes(b"/cargo/registry/src/windows/lib.rs")
+        package.require_no_local_paths(binary)
+        for spelling in (str(Path.home()).encode(), Path.home().as_posix().upper().encode("utf-16-le")):
+            binary.write_bytes(b"MZ" + spelling + b"/x.rs")
+            with self.assertRaisesRegex(ValueError, "path from this machine"):
+                package.require_no_local_paths(binary)
+
     @unittest.skipUnless(sys.platform == "win32", "Windows Compression API")
     def test_compression_and_raw_fallback(self):
         with package.Compressor() as compressor:

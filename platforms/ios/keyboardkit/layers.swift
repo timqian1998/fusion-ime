@@ -8,6 +8,7 @@ private final class ArtworkLayers {
     let root = CALayer()
     private var layers: [CALayer] = []
     private let shapeLayers: Bool
+    private var inkOpacity: Float = 1
 
     init(shapeLayers: Bool = false) { self.shapeLayers = shapeLayers }
 
@@ -25,11 +26,13 @@ private final class ArtworkLayers {
             (layer as? CAShapeLayer)?.path = nil
             switch element {
             case let .fill(rect, color, radius):
+                if inkOpacity != 1 { layer.opacity = 1 }
                 layer.contents = nil
                 layer.frame = rect.isEmpty ? .zero : rect
                 layer.backgroundColor = color
                 layer.cornerRadius = radius
             case let .shape(path, color):
+                if inkOpacity != 1 { layer.opacity = 1 }
                 layer.contents = nil
                 layer.backgroundColor = nil
                 layer.cornerRadius = 0
@@ -40,6 +43,7 @@ private final class ArtworkLayers {
                     shape.fillColor = color
                 }
             case let .ink(bounds, draw):
+                if inkOpacity != 1 { layer.opacity = inkOpacity }
                 layer.backgroundColor = nil
                 layer.cornerRadius = 0
                 // Align both edges in pixels to preserve the original fractional glyph origin.
@@ -58,6 +62,12 @@ private final class ArtworkLayers {
     }
 
     func clear() { trim(to: 0) }
+
+    func setInkOpacity(_ opacity: Float) {
+        guard opacity != inkOpacity else { return }
+        inkOpacity = opacity
+        for layer in layers where layer.contents != nil { layer.opacity = opacity }
+    }
 
     private func trim(to count: Int) {
         while layers.count > count {
@@ -204,6 +214,13 @@ public final class KeyboardLayers {
         }
     }
 
+    public func setCursorActive(_ active: Bool) {
+        let opacity: Float = active ? 0.30 : 1
+        letters.setInkOpacity(opacity)
+        symbols.setInkOpacity(opacity)
+        comma.setInkOpacity(opacity)
+    }
+
     @discardableResult
     public func updateKeys(_ layout: KeyboardLayout, state: KeyState, theme: KeyboardTheme) -> Bool {
         let alphabet = state.panel == .letters
@@ -267,6 +284,17 @@ public final class KeyboardLayers {
     }
 
     public func clearPopup() { popup.clear() }
+
+    /// Drop ink that cannot be seen: the letters behind the 123 page and the scroll prefetch.
+    /// The keys behind the panel stay, because closing it shows them without drawing again.
+    public func releaseHidden(strip stripVisible: CGRect, panel panelVisible: CGRect) {
+        if letters.root.isHidden {
+            letters.clear()
+            letterStyle = nil
+        }
+        strip.updateVisible(stripVisible, prefetch: false)
+        panel.updateVisible(panelVisible, prefetch: false)
+    }
 
     public func clear() {
         letters.clear()

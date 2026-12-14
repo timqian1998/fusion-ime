@@ -23,6 +23,10 @@ case "$build_number" in
         exit 2 ;;
 esac
 
+# All platforms share the workspace version in the root Cargo.toml.
+package=$(cargo pkgid -p fusion-ffi)
+version=${package##*[#@]}
+
 ios=platforms/ios
 output=$(sh "$ios/scripts/output-dir.sh")
 mkdir -p "$output"
@@ -61,6 +65,8 @@ verify="$CARGO_TARGET_DIR/release/fusion-cli"
 "$verify" verify-dict "$dictionary"
 
 export IPHONEOS_DEPLOYMENT_TARGET=17.0
+# Panic locations in dependencies would otherwise embed this Mac's home directory.
+rustflags=$(python -B tools/build_environment.py rustflags)
 
 copy_localizations() {
     for localization in "$1/"*.lproj; do
@@ -80,10 +86,11 @@ build() {
     mkdir -p "$scratch/modules"
     sdk=$(xcrun --sdk "$sdk_name" --show-sdk-path)
     if "$archive"; then
-        SDKROOT="$sdk" CARGO_PROFILE_RELEASE_DEBUG=line-tables-only \
+        SDKROOT="$sdk" CARGO_ENCODED_RUSTFLAGS="$rustflags" CARGO_PROFILE_RELEASE_DEBUG=line-tables-only \
             cargo build --release -p fusion-ffi --target "$rust_target"
     else
-        SDKROOT="$sdk" cargo build --release -p fusion-ffi --target "$rust_target"
+        SDKROOT="$sdk" CARGO_ENCODED_RUSTFLAGS="$rustflags" \
+            cargo build --release -p fusion-ffi --target "$rust_target"
     fi
     rust="$CARGO_TARGET_DIR/$rust_target/release/libfusion_ffi.a"
 
@@ -101,6 +108,7 @@ build() {
         awk -F. '{ printf "%02d%d%d", $1, $2, $3 }')
     xcode_build=$(/usr/bin/plutil -extract ProductBuildVersion raw "$xcode_plist")
     for plist in "$app/Info.plist" "$extension/Info.plist"; do
+        /usr/bin/plutil -replace CFBundleShortVersionString -string "$version" "$plist"
         /usr/bin/plutil -replace CFBundleVersion -string "$build_number" "$plist"
         /usr/bin/plutil -insert CFBundleSupportedPlatforms -json "[\"$platform\"]" "$plist"
         /usr/bin/plutil -insert DTPlatformName -string "$sdk_name" "$plist"
@@ -162,6 +170,9 @@ build() {
         mv "$scratch/FusionIME.dSYM" "$scratch/dSYMs/FusionIME.app.dSYM"
         mv "$scratch/FusionKeyboard.dSYM" "$scratch/dSYMs/FusionKeyboard.appex.dSYM"
     fi
+    # The linker's debug map lists the absolute paths of the objects. The dSYMs keep that information.
+    xcrun strip -S "$app/FusionIME" "$extension/FusionKeyboard"
+    python -B tools/build_environment.py check "$app/FusionIME" "$extension/FusionKeyboard"
 
     if [ "$sdk_name" = iphonesimulator ]; then
         entitlements="$ios/bundle/app-group.entitlements"

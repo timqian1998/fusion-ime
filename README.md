@@ -39,7 +39,7 @@
    如果我要装在 iPhone 或 iPad 上：这只能我自己在设备上操作，你不用下载任何文件。告诉我在 App Store 打开 https://apps.apple.com/app/id6845374281 安装（需要 iOS / iPadOS 17 或更新；中国大陆的 App Store 暂未上架），装好后在「设置 → 通用 → 键盘 → 键盘 → 添加新键盘」里添加「融合输入法」，打字时点地球键切换，不需要打开「允许完全访问」。然后停止。
 
 2. 打开 https://github.com/timqian1998/fusion-ime/releases/latest ，下载最新版本的安装文件和同一页的校验文件 SHA256SUMS.txt，放进「下载」文件夹：
-   - Windows：fusion-ime-<版本>-windows-setup.exe（约 123 MB）
+   - Windows：fusion-ime-<版本>-windows-setup.exe（约 157 MB）
    - macOS：FusionIME-<版本>.dmg
    在中国大陆从 GitHub 下载很慢或失败时，这两个文件都可以改从镜像下载：把下载地址里的 https://github.com/timqian1998/fusion-ime/ 换成 https://dl.fusionime.com/，例如 https://dl.fusionime.com/releases/download/v<版本>/<文件名>。镜像的文件和 GitHub 上的相同。
    用 SHA256SUMS.txt 核对 SHA-256（Windows 用 Get-FileHash，macOS 用 shasum -a 256）。页面上没有校验文件，或者对不上，就停下来告诉我。
@@ -83,7 +83,7 @@ Safety rules you must follow:
    If I want it on an iPhone or iPad: only I can do that on the device, and you do not need to download anything. Tell me to install it from the App Store at https://apps.apple.com/app/id6845374281 (iOS / iPadOS 17 or later; not yet on the App Store in mainland China), then add it under Settings → General → Keyboard → Keyboards → Add New Keyboard → Fusion IME, and tap the globe key to switch while typing. It does not need "Allow Full Access". Then stop.
 
 2. Open https://github.com/timqian1998/fusion-ime/releases/latest and download the latest installer plus the checksum file SHA256SUMS.txt from the same page into my Downloads folder:
-   - Windows: fusion-ime-<version>-windows-setup.exe (about 123 MB)
+   - Windows: fusion-ime-<version>-windows-setup.exe (about 157 MB)
    - macOS: FusionIME-<version>.dmg
    If downloading from GitHub is slow or fails in mainland China, download both files from the mirror instead: replace https://github.com/timqian1998/fusion-ime/ in the download URL with https://dl.fusionime.com/, for example https://dl.fusionime.com/releases/download/v<version>/<file name>. The mirror serves the same files as GitHub.
    Verify the SHA-256 against SHA256SUMS.txt (Get-FileHash on Windows, shasum -a 256 on macOS). If the page has no checksum file or it does not match, stop and tell me.
@@ -129,10 +129,10 @@ If I ask to build from source, do not start right away: first tell me it needs R
 - **英文和外来语互通。** 打 `computer` 能出「コンピューター」，打 `arubaito` 能出「アルバイト」，并注出原词「〔德〕Arbeit」。
 - **全拼和双拼。** 支持全拼和 18 种双拼方案，重点保证小鹤双拼、微软双拼。支持模糊音、自动纠错和分步选字；iOS 键盘另有上屏后联想。
 - **辅助码。** 可选内置的开源部首辅助码，也可以导入自己的小鹤形码表。
-- **标点默认全角。** 标点默认出全角，逗号键连按依次换成「、」「,」，数字里的小数点和冒号保持半角；其他标点连按可以在全角和半角之间切换。设置里可以改成「跟着语言」，英文后面就出半角标点；按 `Ctrl + .`（Mac 上是 `Control + .`）随时切换。
+- **标点跟着整句话的语言走。** 中文、日语句子用全角，英文句子用半角。连按逗号键可在「，」「、」「,」之间切换，连按其他标点可切换全角和半角。设置里可以改成「总是全角」，按 `Ctrl + .`（Mac 上是 `Control + .`）随时切换。
 - **认得常见人名。** 词典收了常见的中外名人姓名，中文、日语、英文名都有；人名不会挤掉同音的常用词。
 - **自带使用指南。** Windows 在设置窗口里，Mac 在输入法菜单里，例子跟着你的拼音方案变；新装后第一次打字会提示一次。
-- **完全离线，学习记录只存在本机。** 不联网，不上传任何输入。密码框不学习，有无痕模式。多台设备之间的同步借用你自己选的网盘文件夹。详见[隐私说明](PRIVACY.md)。
+- **完全离线，学习记录只存在本机。** 不联网，不上传任何输入。密码框不学习，有无痕模式。Windows 和 macOS 上可以把学习记录导出，拿到另一台电脑上导入；借用网盘文件夹同步还在开发中。详见[隐私说明](PRIVACY.md)。
 
 <p>
   <picture>
@@ -158,8 +158,8 @@ If I ask to build from source, do not start right away: first tell me it needs R
 
 | 平台 | 实现 | 状态 |
 |---|---|---|
-| Windows 10 / 11（x64） | TSF，Rust | 能日常使用。[1.0.1 安装包](https://github.com/timqian1998/fusion-ime/releases/latest/download/fusion-ime-1.0.1-windows-setup.exe)（含 x64 和 x86 输入法、完整词典），还没有代码签名 |
-| macOS | InputMethodKit，Swift | 能日常使用。[1.0.1 dmg](https://github.com/timqian1998/fusion-ime/releases/latest/download/FusionIME-1.0.1.dmg)，已签名、公证 |
+| Windows 10 / 11（x64） | TSF，Rust | 能日常使用。[1.0.3 安装包](https://github.com/timqian1998/fusion-ime/releases/latest/download/fusion-ime-1.0.3-windows-setup.exe)（含 x64 和 x86 输入法、完整词典），还没有代码签名 |
+| macOS | InputMethodKit，Swift | 能日常使用。[1.0.3 dmg](https://github.com/timqian1998/fusion-ime/releases/latest/download/FusionIME-1.0.3.dmg)，已签名、公证 |
 | iOS / iPadOS 17 或更新 | 键盘扩展，Swift | 已在 [App Store 上架](https://apps.apple.com/app/id6845374281)（1.0.0，免费）。中国大陆的 App Store 暂未上架 |
 | 安卓 | — | 计划中 |
 

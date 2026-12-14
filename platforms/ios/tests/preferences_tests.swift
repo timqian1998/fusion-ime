@@ -35,6 +35,30 @@ final class PreferencesTests: XCTestCase {
         XCTAssertEqual(try fallback.load(), Settings())
     }
 
+    func testOldDefaultPunctuationFollowsTheNewDefaultUntilChosenAgain() throws {
+        let root = try directory()
+        let app = AppPreferences(container: root)
+        let directory = try XCTUnwrap(app.directory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appendingPathComponent("settings.json")
+        let old = Data("{\"punctuation\":\"always_fullwidth\",\"scheme\":\"xiaohe\"}".utf8)
+        try old.write(to: url)
+
+        // The keyboard can only read the Group file, so reading alone has to settle it.
+        let keyboard = KeyboardPreferences(local: nil) { root }
+        for settings in [keyboard.load().settings, keyboard.load().settings, try app.load()] {
+            XCTAssertEqual(settings.punctuation, .followLanguage)
+            XCTAssertEqual(settings.scheme, "xiaohe")
+        }
+        XCTAssertEqual(try Data(contentsOf: url), old)
+
+        var chosen = try app.load()
+        chosen.punctuation = .alwaysFullwidth
+        try app.save(chosen)
+        XCTAssertEqual(try app.load().punctuation, .alwaysFullwidth)
+        XCTAssertEqual(KeyboardPreferences(local: nil) { root }.load().settings.punctuation, .alwaysFullwidth)
+    }
+
     func testKeyHapticsDefaultOffAndRoundTripThroughTheGroup() throws {
         let root = try directory()
         let app = AppPreferences(container: root)

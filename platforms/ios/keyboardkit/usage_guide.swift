@@ -3,7 +3,7 @@ public enum UsageGuide {
     public static let fullAccess = "键盘离线运行，不需要开启完全访问。打字、学习和设置都不依赖它。"
 
     public enum Behavior: CaseIterable {
-        case letters, space, select, enter, backspace
+        case letters, space, select, enter, backspace, moveCursor
         case expand, filter, reading
         case english, shift, capsLock
         case quanpinKeys, xiaoheKeys, weiruanKeys, schemeExamples
@@ -70,6 +70,7 @@ public enum UsageGuide {
                     Item(.select, "点按候选", "选中的整词会上屏。"),
                     Item(.enter, "组字时按回车", "上屏原样的字母。"),
                     Item(.backspace, "组字时按删除键", "删掉最后一个输入键。"),
+                    Item(.moveCursor, "按住空格左右滑动", "移动光标。"),
                 ]
             case .candidates:
                 return [
@@ -96,11 +97,11 @@ public enum UsageGuide {
                 ]
             case .punctuation:
                 return [
-                    Item(.punctuation, "按标点键", "默认出全角标点。组字时先上屏首选，再输入标点。"),
+                    Item(.punctuation, "按标点键", "按整句话的语言决定。中文、日语句子用全角，英文句子用半角。组字时先上屏首选，再输入标点。"),
                     Item(.commaCycle, "在底行显示「中」时快速连按逗号",
                          "刚输入的逗号依次换成\(TrialGuide.commaCycle.map { "「\($0)」" }.joined(separator: "、"))。"),
                     Item(.longPressComma, "长按逗号", "弹出更多标点。比如在底行显示「中」时可以选「\(TrialGuide.longPressPunctuation)」。"),
-                    Item(.numbers, "点底行的「123」", "打开数字和符号。点「拼音」回到字母键盘。"),
+                    Item(.numbers, "点底行的「123」", "打开数字和符号。「.」和「。」各有一个键，按哪个就出哪个。点「拼音」回到字母键盘。"),
                 ]
             case .japanese:
                 return [

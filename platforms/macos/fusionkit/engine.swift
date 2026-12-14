@@ -40,6 +40,10 @@ extension Settings {
         if !japanese { settings.languages &= ~UInt32(fusion_swift_enable_japanese) }
         settings.punctuation_mode = UInt32(punctuation == .alwaysFullwidth
             ? FUSION_IME_PUNCT_ALWAYS_FULLWIDTH : FUSION_IME_PUNCT_FOLLOW_LANGUAGE)
+        // The ABI default leaves minus and equal off, so set every group.
+        settings.paging_flags = (pagingArrows ? UInt32(fusion_swift_paging_arrows) : 0)
+            | (pagingMinusEqual ? UInt32(fusion_swift_paging_minus_equal) : 0)
+            | (pagingBrackets ? UInt32(fusion_swift_paging_brackets) : 0)
         return try withUTF8(scheme == "quanpin" ? "" : scheme) { scheme in
             settings.input_mode = UInt32(scheme.len == 0 ? FUSION_IME_INPUT_FULL_PINYIN : FUSION_IME_INPUT_SHUANGPIN)
             settings.shuangpin_scheme = scheme
@@ -162,10 +166,24 @@ public final class Engine {
         try Session(engine: self, stagedCommits: true, afterEvent: nil)
     }
 
-    fileprivate func commitsPunctuation(_ scalar: Unicode.Scalar, keys: String) throws -> Bool {
+    /// Whether the key ends the reading `keys` and commits punctuation, rather than joining it.
+    public func commitsPunctuation(_ scalar: Unicode.Scalar, keys: String) throws -> Bool {
         var action: fusion_ime_composition_action = 0
         try withUTF8(keys) { try check(fusion_ime_engine_composition_action(handle, scalar.value, $0, &action)) }
         return action == FUSION_IME_ACTION_PUNCTUATION
+    }
+
+    /// What one press of a punctuation key commits. `last` is the language of the last commit and
+    /// `candidate` that of the candidate the key commits first; `.auto` means none.
+    public func punctuation(_ scalar: Unicode.Scalar, before: String?,
+                            last: Language = .auto, candidate: Language = .auto) throws -> String {
+        var result = fusion_ime_punctuation()
+        let context = InputContext(before: before)
+        try withUTF8(before ?? "") {
+            try check(fusion_ime_engine_punctuate(handle, scalar.value, $0, last.rawValue, candidate.rawValue,
+                                                  context.flags, &result))
+        }
+        return withUnsafeBytes(of: result.text) { String(decoding: $0.prefix(Int(result.text_len)), as: UTF8.self) }
     }
 }
 
@@ -186,6 +204,10 @@ public struct InputContext {
     }
 
     fileprivate var refreshFlags: UInt32 { flags & Self.noContext }
+}
+
+public enum PagingDirection {
+    case previous, next
 }
 
 public final class Session {
@@ -224,6 +246,19 @@ public final class Session {
         }
     }
 
+    /// Whether a key pages in the current composition. Changes nothing. Pass
+    /// true for `hostHasPrevious` when an earlier display page can be shown,
+    /// so that minus goes back before it can be a Japanese long vowel.
+    public func pagingDirection(for key: Key, hostHasPrevious: Bool) throws -> PagingDirection? {
+        var direction: fusion_ime_paging_direction = 0
+        try check(fusion_ime_session_paging_direction(handle, key.abi, hostHasPrevious ? 1 : 0, &direction))
+        switch direction {
+        case UInt32(FUSION_IME_PAGING_PREVIOUS): return .previous
+        case UInt32(FUSION_IME_PAGING_NEXT): return .next
+        default: return nil
+        }
+    }
+
     public func setEnglishMode(_ enabled: Bool) throws -> Composition {
         let result = try snapshot { view in
             try check(fusion_ime_session_set_english_mode(handle, enabled ? 1 : 0, view))
@@ -244,6 +279,8 @@ public final class Session {
         }
 
         let candidate = composition.candidates[index]
+        let comma = try engine.punctuation(",", before: context.before, candidate: candidate.language)
+        let anchor = comma == "," ? "word" : "字"
         let selection = try select(index, context: context)
         var prefix = selection.commit
         if selection.isActive {
@@ -251,19 +288,12 @@ public final class Session {
             prefix = try self.key(Key(.enter), context: context).commit
         }
 
-        // ABI 8 can choose an index or handle punctuation. To combine the two,
-        // give the idle punctuation call context in the displayed candidate's language.
+        // The session takes a candidate index and punctuation in separate calls.
+        // Start its repeat cycle using the sentence style chosen by the engine.
         var punctuationContext = context
-        let anchor: String
-        switch candidate.language {
-        case .japanese: anchor = "あ"
-        case .chinese: anchor = "，"
-        default: anchor = "a"
-        }
         if scalar == "\"" || scalar == "'" {
-            // With no readable prefix the session knows the quote state, and a
-            // completed selection has already supplied its last language.
-            punctuationContext.before = context.before.map { $0 + anchor } ?? (selection.isActive ? anchor : nil)
+            // A sentence boundary keeps the original paragraph's quote pairing.
+            punctuationContext.before = context.before.map { $0 + "! " + anchor } ?? (selection.isActive ? anchor : nil)
         } else {
             punctuationContext.before = anchor
         }

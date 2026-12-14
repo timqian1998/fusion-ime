@@ -79,7 +79,7 @@ typedef uint32_t fusion_ime_source;
 #define FUSION_IME_SOURCE_ABBREVIATION 12
 #define FUSION_IME_SOURCE_AFTER_COMMIT_PREDICTION 13
 
-#define FUSION_IME_ABI_VERSION 14
+#define FUSION_IME_ABI_VERSION 15
 #define FUSION_IME_INPUT_FULL_PINYIN 0
 #define FUSION_IME_INPUT_SHUANGPIN 1
 #define FUSION_IME_ENABLE_CHINESE (UINT32_C(1) << 0) /* Compatibility bit; Chinese is always on. */
@@ -98,6 +98,9 @@ typedef uint32_t fusion_ime_source;
 #define FUSION_IME_PUNCT_ALWAYS_FULLWIDTH 2
 #define FUSION_IME_PREDICT_AFTER_COMMIT (UINT32_C(1) << 0)
 #define FUSION_IME_PREDICT_LONG_WORD (UINT32_C(1) << 1)
+#define FUSION_IME_PAGING_ARROWS (UINT32_C(1) << 0)
+#define FUSION_IME_PAGING_MINUS_EQUAL (UINT32_C(1) << 1)
+#define FUSION_IME_PAGING_BRACKETS (UINT32_C(1) << 2) /* '<' and '>'. */
 
 #define FUSION_IME_FUZZY_Z_ZH (UINT32_C(1) << 0)
 #define FUSION_IME_FUZZY_C_CH (UINT32_C(1) << 1)
@@ -133,6 +136,7 @@ typedef struct {
     uint32_t prediction_flags; /* Defaults to FUSION_IME_PREDICT_LONG_WORD. */
     uint32_t long_word_min_frequency_ppb; /* Parts per billion, default 2000. */
     size_t candidate_size; /* Initialized by fusion_ime_settings_default. */
+    uint32_t paging_flags; /* ABI 15. Defaults to ARROWS | BRACKETS. */
 } fusion_ime_settings;
 
 typedef uint32_t fusion_ime_aux_source;
@@ -221,7 +225,10 @@ const char *fusion_ime_version(void);
 /* The returned bytes remain valid until the library is unloaded. */
 fusion_ime_status fusion_ime_version_utf8(fusion_ime_utf8 *out);
 
-/* Pass sizeof(*out) as out_size. Settings from ABI versions 1 through 5 are rejected. */
+/* Pass sizeof(*out) as out_size. A buffer with the ABI 6–14 layout receives
+ * ABI 14 defaults. ABI 6–14 input settings use the default paging keys.
+ * Settings from ABI versions 1 through 5 are rejected.
+ */
 fusion_ime_status fusion_ime_settings_default(uint32_t out_size, fusion_ime_settings *out);
 fusion_ime_status fusion_ime_engine_create(const fusion_ime_settings *settings, fusion_ime_engine *out);
 fusion_ime_status fusion_ime_engine_destroy(fusion_ime_engine engine);
@@ -246,8 +253,11 @@ fusion_ime_status fusion_ime_engine_aux_source(fusion_ime_engine engine, fusion_
  * application cannot read it. Empty before with no flag means a readable
  * empty prefix. last_language is the last IME commit (AUTO if absent).
  * candidate_language is AUTO unless punctuation follows a candidate commit
- * for the same key. Other uses English punctuation. Set AUTOMATIC_SPACE only
- * if the space is still immediately before the cursor.
+ * for the same key. Pass before without that candidate. FollowLanguage uses
+ * the sentence at the cursor, including the candidate when provided. Chinese
+ * and Japanese sentences use Chinese punctuation. English sentences use
+ * halfwidth punctuation. Digits do not affect the language.
+ * Set AUTOMATIC_SPACE only if the space is still immediately before the cursor.
  */
 fusion_ime_status fusion_ime_engine_punctuate(fusion_ime_engine engine, uint32_t key, fusion_ime_utf8 before, fusion_ime_language last_language, fusion_ime_language candidate_language, uint32_t flags, fusion_ime_punctuation *out);
 /* Call before appending a punctuation or number key. Append for SCHEME_KEY,
@@ -440,6 +450,11 @@ typedef struct {
     uint32_t modifiers; /* FUSION_IME_MOD_* mask. */
 } fusion_ime_key_event;
 
+typedef uint32_t fusion_ime_paging_direction;
+#define FUSION_IME_PAGING_NONE 0
+#define FUSION_IME_PAGING_PREVIOUS 1
+#define FUSION_IME_PAGING_NEXT 2
+
 #define FUSION_IME_SESSION_NO_CONTEXT (UINT32_C(1) << 0)
 #define FUSION_IME_SESSION_ALLOW_LEARNING (UINT32_C(1) << 1)
 
@@ -497,6 +512,13 @@ fusion_ime_status fusion_ime_session_create_staged(fusion_ime_engine engine, fus
 fusion_ime_status fusion_ime_session_accept_commit(fusion_ime_session session, uint8_t *out);
 fusion_ime_status fusion_ime_session_publish_prediction(fusion_ime_session session, fusion_ime_session_view *out);
 fusion_ime_status fusion_ime_session_destroy(fusion_ime_session session);
+/* ABI 15. Classify a key during composition without changing session state
+ * or invalidating borrowed views. Pass 1 for host_has_previous when an earlier
+ * host subpage is available, or 0 otherwise. Minus can page to a host or
+ * session page before it is considered as a Japanese long vowel. A direction
+ * can be returned at the first or last page, where the key may leave it in place.
+ */
+fusion_ime_status fusion_ime_session_paging_direction(fusion_ime_session session, fusion_ime_key_event event, uint8_t host_has_previous, fusion_ime_paging_direction *out);
 fusion_ime_status fusion_ime_session_key(fusion_ime_session session, fusion_ime_key_event event, fusion_ime_utf8 before, uint32_t flags, fusion_ime_session_view *out);
 /* ABI 7. Pass TRACK to start a punctuation cycle. Pass CONTINUE only after
  * the same punctuation key within the configured time window, with the

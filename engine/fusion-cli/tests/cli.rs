@@ -71,15 +71,19 @@ fn punct_replays_context_quotes_and_composition_decisions() {
     let cases: &[(&[&str], &str)] = &[
         (
             &["--before", "我们", "--key", ","],
-            "text=\"，\" delete_before=0 language=Chinese reason=Han",
+            "text=\"，\" delete_before=0 language=Chinese reason=CjkContext",
         ),
         (
-            &["--before", "東京", "--last-language", "ja", "--key", ","],
-            "language=Japanese reason=PreviousJapaneseCommit",
+            &["--before", "東京", "--last-language", "ja", "--key", "["],
+            "text=\"【\" delete_before=0 language=Chinese reason=CjkContext",
+        ),
+        (
+            &["--before", "我用 iPhone", "--key", "["],
+            "text=\"【\" delete_before=0 language=Chinese reason=CjkContext",
         ),
         (
             &["--before", "共3", "--key", "."],
-            "text=\".\" delete_before=0 language=English reason=NumericSeparator",
+            "text=\"。\" delete_before=0 language=Chinese reason=CjkContext",
         ),
         (
             &["--before", "hello ", "--automatic-space", "--key", ","],
@@ -92,15 +96,15 @@ fn punct_replays_context_quotes_and_composition_decisions() {
         (&["--before", "‘引文", "--key", "'"], "text=\"’\""),
         (
             &["--before", "カナ", "--halfwidth", "--key", "["],
-            "text=\"[\" delete_before=0 language=English reason=HalfwidthMode",
+            "text=\"[\" delete_before=0 language=English reason=ForcedHalfwidth",
         ),
         (
             &["--before", "hello", "--fullwidth", "--key", ","],
-            "text=\"，\" delete_before=0 language=Chinese reason=Latin",
+            "text=\"，\" delete_before=0 language=Chinese reason=LatinContext",
         ),
         (
             &["--before", "3", "--fullwidth", "--key", "."],
-            "text=\".\" delete_before=0 language=English reason=NumericSeparator",
+            "text=\"。\" delete_before=0 language=Chinese reason=DefaultChinese",
         ),
         (
             &["--compose", "n", "--scheme", "weiruan", "--key", ";"],
@@ -135,7 +139,7 @@ fn punct_replays_context_quotes_and_composition_decisions() {
                 "--candidate-language",
                 "zh",
             ],
-            "action=Punctuation\ntext=\"，\" delete_before=0 language=Chinese reason=Candidate",
+            "action=Punctuation\ntext=\"，\" delete_before=0 language=Chinese reason=CjkContext",
         ),
     ];
     for (args, expected) in cases {

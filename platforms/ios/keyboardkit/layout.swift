@@ -19,6 +19,19 @@ public struct KeyFrame: Equatable {
 public struct KeyboardLayout {
     public static let barHeight: CGFloat = 48
 
+    private static func characterRows(for panel: KeyboardPanel) -> [String] {
+        switch panel {
+        case .letters: return []
+        case .numbers: return ["1234567890", "-/:;()$&@\"", ".。,?!'"]
+        case .symbols: return ["[]{}#%^*+=", "_\\|~<>€£¥•", "°…¿¡`"]
+        }
+    }
+
+    /// The keys that commit what the sentence calls for. Both periods always type themselves (M35).
+    static func punctuationKeys(on panel: KeyboardPanel) -> [Unicode.Scalar] {
+        characterRows(for: panel).flatMap { $0.unicodeScalars.filter { $0 != "." && Key(character: $0).isPunctuation } }
+    }
+
     public static func height(compactHeight: Bool) -> CGFloat {
         // Portrait uses the measured ~54 pt row pitch. Keep the existing
         // compact-to-portrait height ratio, rounded to whole points.
@@ -34,7 +47,8 @@ public struct KeyboardLayout {
     public let keys: [KeyFrame]
     public let keyArea: CGRect
 
-    public init(size: CGSize, state: KeyState, english: Bool, globe: Bool, returnTitle: String, comma: String, scheme: String = "quanpin") {
+    public init(size: CGSize, state: KeyState, english: Bool, globe: Bool, returnTitle: String, comma: String,
+                scheme: String = "quanpin", punctuationTitles: [Unicode.Scalar: String] = [:]) {
         bounds = CGRect(origin: .zero, size: size)
         panel = state.panel
         let width = min(size.width, 840)
@@ -71,8 +85,10 @@ public struct KeyboardLayout {
 
         func symbols(_ row: String) -> [(KeyboardKey, String, CGFloat)] {
             row.unicodeScalars.map { scalar in
-                let key: KeyboardKey = (48...57).contains(scalar.value) ? .digit(scalar) : .symbol(scalar)
-                return (key, String(scalar), 1)
+                // The half-width period is written as it is, like a digit.
+                let literal = scalar == "." || (48...57).contains(scalar.value)
+                let key: KeyboardKey = literal ? .digit(scalar) : .symbol(scalar)
+                return (key, punctuationTitles[scalar] ?? String(scalar), 1)
             }
         }
 
@@ -87,11 +103,12 @@ public struct KeyboardLayout {
             frames += row([(.shift, shift, 1.5)] + letters("zxcvbnm") + [(.backspace, "⌫", 1.5)], at: 2)
         case .numbers, .symbols:
             let numbers = state.panel == .numbers
-            frames = row(symbols(numbers ? "1234567890" : "[]{}#%^*+="), at: 0)
-            frames += row(symbols(numbers ? "-/:;()$&@\"": "_\\|~<>€£¥•"), at: 1)
-            // Five wider punctuation keys fill the row edge to edge, as on the system keyboard.
+            let rows = Self.characterRows(for: state.panel)
+            frames = row(symbols(rows[0]), at: 0)
+            frames += row(symbols(rows[1]), at: 1)
+            // Wider punctuation keys fill the row edge to edge, as on the system keyboard.
             frames += row([(.more, numbers ? "#+=" : "123", 1.5)]
-                          + symbols(numbers ? ".,?!'" : "°…¿¡`").map { ($0.0, $0.1, 1.4) }
+                          + symbols(rows[2]).map { ($0.0, $0.1, 7 / CGFloat(rows[2].count)) }
                           + [(.backspace, "⌫", 1.5)], at: 2)
         }
         let first: (KeyboardKey, String, CGFloat) = state.panel == .letters ? (.numbers, "123", 1.28) : (.alphabet, "拼音", 1.28)

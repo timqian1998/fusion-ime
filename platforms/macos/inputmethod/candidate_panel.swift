@@ -25,8 +25,8 @@ final class CandidatePanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
-    func action(for key: Key) -> CandidateKeyAction? {
-        canvas.layout?.action(for: key)
+    func action(for key: Key, session: Session) throws -> CandidateKeyAction? {
+        try canvas.layout?.action(for: key, session: session)
     }
 
     var hasVisibleCandidates: Bool {

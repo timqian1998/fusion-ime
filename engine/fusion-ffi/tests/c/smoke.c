@@ -142,6 +142,71 @@ static void check_language_switches(const char *directory, fusion_ime_settings s
     CHECK(fusion_ime_engine_destroy(engine));
 }
 
+static void check_paging(fusion_ime_settings settings) {
+    /* Model a buffer allocated with the ABI 14 header, with a canary after it. */
+    struct {
+        uint32_t size;
+        uint32_t version;
+        uint32_t input[6];
+        fusion_ime_utf8 scheme;
+        uint32_t punctuation_and_prediction[3];
+        size_t candidate_size;
+        uint32_t canary;
+    } legacy = {0};
+    const uint32_t legacy_size = (uint32_t)offsetof(fusion_ime_settings, paging_flags);
+    fusion_ime_settings *legacy_settings = (fusion_ime_settings *)&legacy;
+    fusion_ime_engine engine;
+    fusion_ime_session session;
+    fusion_ime_session_view view;
+    fusion_ime_paging_direction direction;
+    const fusion_ime_key_event right = {FUSION_IME_KEY_RIGHT, 0, 0};
+    const fusion_ime_key_event greater = {FUSION_IME_KEY_CHARACTER, '>', FUSION_IME_MOD_SHIFT};
+    const fusion_ime_key_event equal = {FUSION_IME_KEY_CHARACTER, '=', 0};
+    const fusion_ime_key_event minus = {FUSION_IME_KEY_CHARACTER, '-', 0};
+    const uint32_t flags[] = {
+        FUSION_IME_PAGING_ARROWS, FUSION_IME_PAGING_BRACKETS, FUSION_IME_PAGING_MINUS_EQUAL
+    };
+    const fusion_ime_key_event events[] = {right, greater, equal};
+
+    assert((size_t)((uint8_t *)&legacy.canary - (uint8_t *)&legacy) == legacy_size);
+    legacy.canary = 0xfeed1234;
+    CHECK(fusion_ime_settings_default(legacy_size, legacy_settings));
+    assert(legacy.size == legacy_size && legacy.version == 14 && legacy.canary == 0xfeed1234);
+    CHECK(fusion_ime_engine_create(legacy_settings, &engine));
+    CHECK(fusion_ime_session_create(engine, &session));
+    view = type_keys(session, "ku");
+    CHECK(fusion_ime_session_paging_direction(session, right, 0, &direction));
+    assert(direction == FUSION_IME_PAGING_NEXT);
+    CHECK(fusion_ime_session_paging_direction(session, greater, 0, &direction));
+    assert(direction == FUSION_IME_PAGING_NEXT);
+    CHECK(fusion_ime_session_paging_direction(session, equal, 0, &direction));
+    assert(direction == FUSION_IME_PAGING_NONE);
+    CHECK(fusion_ime_session_paging_direction(session, minus, 1, &direction));
+    assert(direction == FUSION_IME_PAGING_NONE);
+    assert(equal_text(view.remaining, "ku"));
+
+    for (size_t i = 0; i < sizeof(flags) / sizeof(*flags); ++i) {
+        settings.paging_flags = flags[i];
+        CHECK(fusion_ime_engine_update_settings(engine, &settings));
+        for (size_t j = 0; j < sizeof(events) / sizeof(*events); ++j) {
+            fusion_ime_paging_direction expected = i == j ? FUSION_IME_PAGING_NEXT : FUSION_IME_PAGING_NONE;
+            CHECK(fusion_ime_session_paging_direction(session, events[j], 0, &direction));
+            assert(direction == expected);
+        }
+    }
+    CHECK(fusion_ime_session_paging_direction(session, minus, 0, &direction));
+    assert(direction == FUSION_IME_PAGING_NONE);
+    CHECK(fusion_ime_session_paging_direction(session, minus, 1, &direction));
+    assert(direction == FUSION_IME_PAGING_PREVIOUS);
+    assert(fusion_ime_session_paging_direction(session, minus, 2, &direction) == FUSION_IME_INVALID_ARGUMENT);
+    view = press(session, FUSION_IME_KEY_CHARACTER, '-', 0, "");
+    assert(view.handled && equal_text(view.remaining, "ku-"));
+    settings.paging_flags |= UINT32_C(8);
+    assert(fusion_ime_engine_update_settings(engine, &settings) == FUSION_IME_INVALID_ARGUMENT);
+    CHECK(fusion_ime_session_destroy(session));
+    CHECK(fusion_ime_engine_destroy(engine));
+}
+
 static void check_session(const char *directory, fusion_ime_settings settings) {
     const char *china = "\xe4\xb8\xad\xe5\x9b\xbd";
     const char *small = "\xe5\xb0\x8f";
@@ -314,7 +379,7 @@ static void check_punctuation(fusion_ime_engine engine, fusion_ime_settings sett
     CHECK(fusion_ime_engine_punctuate(engine, ',', utf8("hello"), 0, 0, 0, &result));
     assert(result.text_len == 3 && memcmp(result.text, "\xef\xbc\x8c", 3) == 0);
     CHECK(fusion_ime_engine_punctuate(engine, '.', utf8("3"), 0, 0, 0, &result));
-    assert(result.text_len == 1 && result.text[0] == '.');
+    assert(result.text_len == 3 && memcmp(result.text, "\xe3\x80\x82", 3) == 0);
 }
 
 static void check_composition_full(fusion_ime_settings settings) {
@@ -676,6 +741,8 @@ int main(int argc, char **argv) {
     assert(settings.candidate_size == sizeof(candidate));
     assert(settings.punctuation_mode == FUSION_IME_PUNCT_FOLLOW_LANGUAGE);
     assert(settings.prediction_flags == FUSION_IME_PREDICT_LONG_WORD);
+    assert(settings.paging_flags == (FUSION_IME_PAGING_ARROWS | FUSION_IME_PAGING_BRACKETS));
+    check_paging(settings);
     CHECK(fusion_ime_engine_create(&settings, &engine));
     CHECK(fusion_ime_engine_update_settings(engine, &settings));
     check_punctuation(engine, settings);
@@ -767,6 +834,6 @@ int main(int argc, char **argv) {
     check_memory(argv[1], settings);
     check_memory_sync(argv[1], settings);
     free(session_directory);
-    puts("fusion-ffi C smoke passed: ABI 6-13 compatibility, sessions, memory recovery, auxiliary import, and folder sync");
+    puts("fusion-ffi C smoke passed: ABI 6-14 compatibility, sessions, paging keys, memory recovery, auxiliary import, and folder sync");
     return 0;
 }

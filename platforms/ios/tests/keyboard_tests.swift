@@ -365,6 +365,8 @@ final class KeyboardTests: XCTestCase {
         XCTAssertFalse(TextLayout.canDraw(box, japanese: false), "cached result")
         XCTAssertTrue(TextLayout.canDraw("素食", japanese: false))
         XCTAssertTrue(TextLayout.canDraw("😀", japanese: false))
+        CandidateLayout.releaseCaches()
+        XCTAssertFalse(TextLayout.canDraw(box, japanese: false), "checked again after release")
 
         let theme = KeyboardTheme(dark: false)
         // Space commits the first candidate, so it shows even as a box.
@@ -712,11 +714,7 @@ final class KeyboardTests: XCTestCase {
 
     func testSharedPunctuationAndRepeatAtTheSameCursor() throws {
         let host = DiagnosticHost()
-        // The English case below is the follow-language behaviour; always
-        // fullwidth is the default since 2026-12-10.
-        var followLanguage = Settings()
-        followLanguage.punctuation = .followLanguage
-        let typing = Typing(dictionary: try dictionary(), settings: followLanguage)
+        let typing = Typing(dictionary: try dictionary(), settings: Settings())
         // T63: repeated commas cycle ， → 、 → , → ， at the same cursor.
         for (time, comma) in [(1.0, "，"), (1.1, "、"), (1.2, ","), (1.3, "，")] {
             typing.send(.key(Key(character: ","), time), to: host)
@@ -729,7 +727,7 @@ final class KeyboardTests: XCTestCase {
         // English context starts the same cycle from the halfwidth comma.
         let english = DiagnosticHost()
         english.text = "article"
-        let englishTyping = Typing(dictionary: try dictionary(), settings: followLanguage)
+        let englishTyping = Typing(dictionary: try dictionary(), settings: Settings())
         for (time, comma) in [(2.0, ","), (2.1, "，"), (2.2, "、")] {
             englishTyping.send(.key(Key(character: ","), time), to: english)
             XCTAssertEqual(english.text, "article" + comma)
@@ -757,24 +755,24 @@ final class KeyboardTests: XCTestCase {
 
     func testCommaPreviewRespectsContextAndFullwidthSetting() throws {
         let dictionary = try dictionary()
-        var followLanguage = Settings()
-        followLanguage.punctuation = .followLanguage
-        let typing = Typing(dictionary: dictionary, settings: followLanguage)
+        let typing = Typing(dictionary: dictionary, settings: Settings())
         let host = DiagnosticHost()
-        // T63: the first comma after Japanese is also ，; 、 comes from repeating.
-        for (prefix, comma) in [("日本語です", "，"), ("article", ","), ("中国1", ","), ("中国", "，")] {
+        for (prefix, comma) in [
+            ("日本語です", "，"), ("article", ","), ("中国1", "，"), ("中国", "，"),
+            ("我用 iPhone", "，"), ("I love 寿司", ","),
+        ] {
             host.text = prefix
             XCTAssertEqual(typing.commaTitle(before: host.beforeInput), comma)
             typing.send(.key(Key(character: ","), 0), to: host)
             XCTAssertEqual(host.text, prefix + comma)
             typing.send(.finish, to: host)
         }
-        // T64: always fullwidth shows ， after English too, but keeps , after digits.
+        // Always fullwidth applies to English sentences and numeric suffixes.
         var fullwidth = Settings()
         fullwidth.punctuation = .alwaysFullwidth
         let fullwidthTyping = Typing(dictionary: dictionary, settings: fullwidth)
         XCTAssertEqual(fullwidthTyping.commaTitle(before: "article"), "，")
-        XCTAssertEqual(fullwidthTyping.commaTitle(before: "中国1"), ",")
+        XCTAssertEqual(fullwidthTyping.commaTitle(before: "中国1"), "，")
     }
 
     func testFullwidthPunctuationStillRepeats() throws {

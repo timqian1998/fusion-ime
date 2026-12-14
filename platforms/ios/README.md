@@ -23,7 +23,9 @@ python -B platforms/ios/scripts/check_bundle.py "$output/FusionIME.app"
 python -B platforms/ios/scripts/check_bundle.py "$output/device/FusionIME.app"
 ```
 
-第一条构建命令使用 `c_fixture` 生成的 10 个测试词典。第二条用完整词典构建模拟器包和真机架构链接检查包。脚本使用 `swiftc` 和目标 SDK，把 `FusionKit`、`KeyboardKit` 和 Rust 静态库链接到 App 与扩展。输出为 `$output/FusionIME.app`。添加 `--device` 时，`$output/device/FusionIME.app` 是无签名的真机架构产物。主工作区的 `$output` 为 `$FUSION_IME_HOME/ios`，任务副本使用 `$FUSION_IME_HOME/ios-<名字>`。App 与扩展的版本为 `1.0.0`。`FUSION_IME_BUILD_NUMBER` 接受从 1 开始、不带前导零的整数，默认 1，并写入两个包的 `CFBundleVersion`。上传新构建前使用高于已上传版本的构建号。
+第一条构建命令使用 `c_fixture` 生成的 10 个测试词典。第二条用完整词典构建模拟器包和真机架构链接检查包。脚本使用 `swiftc` 和目标 SDK，把 `FusionKit`、`KeyboardKit` 和 Rust 静态库链接到 App 与扩展。输出为 `$output/FusionIME.app`。添加 `--device` 时，`$output/device/FusionIME.app` 是无签名的真机架构产物。主工作区的 `$output` 为 `$FUSION_IME_HOME/ios`，任务副本使用 `$FUSION_IME_HOME/ios-<名字>`。App 与扩展的版本取自根 `Cargo.toml`。`FUSION_IME_BUILD_NUMBER` 接受从 1 开始、不带前导零的整数，默认 1，并写入两个包的 `CFBundleVersion`。上传新构建前使用高于已上传版本的构建号。
+
+编译时把用户目录、cargo 目录和仓库目录换成固定的名字，签名前去掉 App 和扩展里的调试符号，归档的 dSYM 不受影响。程序里还有当前用户的目录时，脚本会停下。
 
 词典放在 `PlugIns/FusionKeyboard.appex/dict/`，复制前后均做完整 CRC 校验。完整词典还会按内嵌来源核对 `data/sources.json` 和许可。构建会检查两个包根目录下的 `PrivacyInfo.xcprivacy`、版本和 App 的 1024 × 1024 图标。模拟器版用同一 App Group 权限依次签名扩展和 App，再验证签名。容器 App 自检从扩展包内读取同一份词典，扩展在运行时按需内存映射。原型包含 arm64 模拟器和 arm64 真机架构。若沙盒限制 CoreSimulatorService，导致 `actool` 无法编译 Icon Composer 图标，请在沙盒外运行构建命令。
 
@@ -43,7 +45,7 @@ codesign --verify --deep --strict "$app"
 python -B platforms/ios/scripts/check_bundle.py "$app"
 ```
 
-归档包含 `Products/Applications/FusionIME.app`、`dSYMs/`（App 和扩展的符号）及归档 `Info.plist`。App 的 `licenses/` 包含按实际词典生成的第三方声明和归因附件。脚本保留现有的同号归档。重新上传新构建时，先增大 `FUSION_IME_BUILD_NUMBER`。
+归档包含 `Products/Applications/FusionIME.app`、`dSYMs/`（App 和扩展的符号）及归档 `Info.plist`。App 的 `licenses/` 包含按实际词典生成的第三方声明和归因附件。脚本保留现有的同号归档。重新上传新构建时，先增大 `FUSION_IME_BUILD_NUMBER`。版本号三个平台共用，只在根 `Cargo.toml` 的 `[workspace.package] version` 里改，`build.sh` 打包时写进 App 和键盘；`info.plist` 里的 `0.0.0` 是占位。
 
 已登录且有发布权限的用户可以选以下一条路径。
 
@@ -98,11 +100,11 @@ xcrun devicectl device process launch --console --terminate-existing --device "$
 ## 真机日志与内存
 
 1. 在 Mac 的「控制台」中选择连接的 iPhone，点击「开始」。按子系统 `io.github.timqian1998.fusionime.ios` 和类别 `keyboard` 筛选，在「操作」菜单勾选 Include Info Messages。完成试打后复制筛选结果。[查看连接设备日志](https://support.apple.com/guide/console/cnsl1012/mac) · [筛选日志](https://support.apple.com/zh-hans/guide/console/cnslbf30b61a/mac)
-2. 自检结束后，从 iPhone 主屏幕正常打开「融合输入法」，由 App 在共享容器的 `fusion-ime/` 下写入版本和时间。按启用说明添加键盘，保持「允许完全访问」关闭。切到融合输入法后，记录 `app_group container=1/0 read=1/0 write=1/0`。三项分别表示能取得共享容器 URL、读到 App 的探针文件、写入键盘自己的临时探针文件。键盘会尝试删除临时文件。设置由容器 App 写到 App Group。键盘读取设置和清除请求，学习记录仍保存在键盘自己的容器中。[Apple 键盘访问权限说明](https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard)
+2. 自检结束后，从 iPhone 主屏幕正常打开「融合输入法」，由 App 在共享容器的 `fusion-ime/` 下写入版本号。按启用说明添加键盘，保持「允许完全访问」关闭。切到融合输入法后，记录 `app_group container=1/0 read=1/0 write=1/0`。三项分别表示能取得共享容器 URL、读到 App 的探针文件、写入键盘自己的临时探针文件。键盘会尝试删除临时文件。设置由容器 App 写到 App Group。键盘读取设置和清除请求，学习记录仍保存在键盘自己的容器中。[Apple 键盘访问权限说明](https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard)
 3. 用完整词典在刚启动的键盘扩展中输入 `zhongguo`，停一秒记录 `typing-idle`。收起再弹出五次后复测，并记录展开候选、关闭面板与收起的采样。用 `Keyboard memory` 的 `phys_footprint_bytes` 记当前值、`ledger_phys_footprint_peak_bytes` 记同一进程的峰值。按 `instance` 对照 `Keyboard load`、`Keyboard ready frame`、`Keyboard slow key` 及各阶段的内存日志。容器 App 自检的内存是容器进程的值。
 4. 在备忘录快速交替用空格、点候选、数字键、标点和回车上屏，分别在上屏后停顿和马上接下一个字母。看 `Keyboard commit` 和 `Keyboard slow commit`，同时核对宿主文字、联想和 `touches` 汇总。慢速选字时检查输入框内已有拼音的替换，快速选字时检查合并窗口内尚未显示的拼音是否直接转成候选文字。
 
-收起键盘后，键盘扩展在自己的 Application Support 目录中保存最近 20 次显示的数字汇总，关闭完全访问时也使用这个目录。每项记录样本数、P50、P95、最大值和最先取得的五个样本。按下反馈量到图层事务提交，键到绘制沿用 `Keyboard slow key` 的口径和 16 ms 门槛。写入耗时量到宿主的 `setMarkedText` 返回，合并写入时的触摸到写入耗时对应实际写入的最后一个键。地球键的反馈由 UIKit 管理。若写入失败，控制台的 `Keyboard performance report could not be saved, appearance=` 后面会带本次显示的数字汇总。
+收起键盘后，键盘扩展在自己的 Application Support 目录中保存最近 20 次显示的数字汇总，关闭完全访问时也使用这个目录。每项记录样本数、P50、P95、最大值和最先取得的五个样本。按下反馈量到图层事务提交，键到绘制沿用 `Keyboard slow key` 的口径和 16 ms 门槛。写入耗时量到宿主的 `setMarkedText` 返回，合并写入时的触摸到写入耗时对应实际写入的最后一个键。地球键的反馈由 UIKit 管理。`build` 是构建号，`peak_footprint_bytes` 是键盘进程启动以来的内存峰值，收起时读一次。同一个进程里峰值只升不降，比上一项小说明键盘重新启动过。1.0.3 (8) 和更早的构建没有这两项。若写入失败，控制台的 `Keyboard performance report could not be saved, appearance=` 后面会带本次显示的数字汇总。
 
 **只复制 `keyboard-perf.json` 这一个文件。整个目录还包含用户的私密学习记录 `memory.log`。**
 
@@ -163,6 +165,8 @@ xcrun simctl io "$sim" screenshot "$FUSION_IME_HOME/screenshots/m14e/simulator.p
 - `Keyboard memory` 记录当前 `phys_footprint_bytes`、进程峰值 `ledger_phys_footprint_peak_bytes`，以及分配器在用和保留的字节数。`layer_count` 是当前实例键盘视图的图层总数。`drawing_pixels` 按图层尺寸和缩放统计有位图内容的像素，含隐藏按键、滚动候选、面板和弹出的气泡。对照第 5 次弹出的打字峰值 ≤ 48 MB 和 `typing-idle` 当前值 ≤ 45 MB。
 - 查看 `expanded`、`numbers`、`symbols` 和对应的关闭阶段。面板操作一秒后有对应的 `-idle` 样本。打开面板的目标为 ≤ 50 MB。旋转和深浅色更新分别看 `rotated`、`appearance`。要量单项操作的峰值，可从新进程单独测该项，与稳定值相差应 ≤ 2 MB。
 - 按 `instance` 对照 `before-hidden`、`hidden-cleared` 和 `hidden`。`hidden-cleared` 在清理图层并请求提交后记录，`drawing_pixels` 应为 0。对照 `typing-idle` 和 `hidden` 的物理内存，并用 `footprint` 的 CoreAnimation 分项核对系统侧的保留量。
+- 收到系统的内存警告时输出 `memory-warning` 和 `memory-warning-cleared`。键盘会放掉看不见的图（123 页后面的字母页、滚动的预取部分）和字体缓存，屏幕上的内容不变。模拟器里可用 `xcrun lldb -p <键盘进程号> -b -o 'expr -l objc -- (void)[[UIApplication sharedApplication] _performMemoryWarning]' -o detach` 触发。挂过调试器的进程占用偏大，它的数不要和平时的比。
+- 比较两个版本的内存时，在刚启动的进程里做同一串操作，每种至少测三次，报中位数和范围。分配器会留着一部分已经释放的页，系统有时把它们计入 `phys_footprint_bytes`、有时不计，同一个版本会差 4–5 MB。`malloc_in_use_bytes` 只算在用的，判断有没有多占时看它。模拟器先处于外接键盘模式、再调出软键盘时，起步会多约 5 MB，不要和直接弹出的比。
 - `Learning storage` 的 `writable=1 attached=1 full_access=0` 对应已通过写入探测并挂载学习记录。学习存储出错时，空闲候选栏显示「学习记录没能保存」。`settings source=group|local|default` 标明这次弹出的设置来源。`clear-memory handled request=…` 标明已清除学习并在扩展容器记录请求。
 
 ## macOS 测试和截图
@@ -187,7 +191,7 @@ sh scripts/check.sh
 ## 按键说明
 
 - 键帽高亮和气泡在按下时先提交。空闲时立即将新的组字串标记在宿主输入框中，触摸在一帧内密集到达或赶上前一次宿主写入时，合并为一次最新写入。候选栏支持横滑。点右侧箭头后可纵向滚动继续查询，右侧「全 / 中 / 日 / 英」切换筛选。日语读音等注释仅在展开时展示。
-- 空格选当前页第一项。组字时回车按共享会话上屏原字母及已分步选中的前缀。数字键先执行空格选字，如有余键则完成当前组字，再插入数字。空闲数字直接输入。
+- 空格选当前页第一项。未在组字时，按住空格左右滑动可以移动光标。组字时回车按共享会话上屏原字母及已分步选中的前缀。数字键先执行空格选字，如有余键则完成当前组字，再插入数字。空闲数字直接输入。
 - 退格、`⇧` 和翻页键在按下时生效。退格长按连删。`⇧` 单击只影响下一个字母，双击锁定大写，锁定后单击解除，按住时可连点大写字母。`123`、`#+=` 或「拼音」可按住滑到字符键，松手输入并回到原来那页。底行「中 / 英」切换纯英文直输。
-- 底行标点键显示单次点击会出的逗号。标点默认「总是全角」：中文、日语和英文语境都出「，」，只有数字里的分隔符（如 3,000）和纯英文直输是半角；改成「跟着语言」后英文语境出「,」。两种模式下连按逗号都依次换成「，」→「、」→「,」，纯英文直输时不连按。长按可拖到选项或松开后点选。显式选择的中文标点会先处理当前组字，再按所选字符上屏。
-- 在容器 App 里修改方案、标点和候选选项，或确认清除学习。「输入 → 标点」可选「总是全角」（默认）或「跟着语言」。「输入 → 模糊音」可逐对开关，也可按节全开或全关。键盘下次弹出时读取 App Group 中的设置。共享设置不可读时用扩展容器里的旧设置，缺少旧设置时用手机默认值。
+- 底行标点键和 `123`、`#+=` 两页的标点键帽显示单次点击会出的字。默认「跟着语言」按整句话判断，中文、日语句子用全角中文标点，英文句子用半角。数字沿用句子的标点样式。选择「总是全角」后，英文句子也用全角。组字时按标点先上屏首选，再把它计入当前句子，`<`、`>`、`=` 也一样。iOS 上没有翻页键。`123` 页的「.」和「。」是两个固定的键（M35）：键帽和上屏不看前文、标点设置和纯英文直输，连按也不互换，组字时同样先上屏首选；正在打网址或邮箱时，「.」接到输入串里。连按逗号可在「，」「、」「,」之间切换，纯英文直输使用半角。长按可拖到选项或松开后点选。显式选择的中文标点会先处理当前组字，再按所选字符上屏。
+- 在容器 App 里修改方案、标点和候选选项，或确认清除学习。「输入 → 标点」可选「跟着语言」（默认）或「总是全角」。「输入 → 模糊音」可逐对开关，也可按节全开或全关。键盘下次弹出时读取 App Group 中的设置。共享设置不可读时用扩展容器里的旧设置，缺少旧设置时用手机默认值。

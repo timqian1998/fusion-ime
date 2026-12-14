@@ -32,20 +32,6 @@ enum CandidateKeyAction {
     case ignore
 }
 
-extension Key {
-    var angleBracketPagingKey: Key {
-        let direction: Kind
-        switch scalar {
-        case "<": direction = .left
-        case ">": direction = .right
-        default: return self
-        }
-        guard modifiers.intersection([.control, .option, .command]).isEmpty else { return self }
-        // Shift produces the character on common keyboard layouts.
-        return Key(direction, modifiers: modifiers.subtracting(.shift))
-    }
-}
-
 enum ModeHint: String {
     case english = "英"
     case fusion = "中"
@@ -101,8 +87,21 @@ struct CandidateLayout {
         (0..<range.count).contains(slot) ? range.lowerBound + slot : nil
     }
 
-    func action(for input: Key) -> CandidateKeyAction {
-        let key = isComposing ? input.angleBracketPagingKey : input
+    /// The shared session decides which keys page (T76). This layout only adds
+    /// its subpages: they turn first, then the session's pages (M12). The
+    /// session gets PageUp or PageDown, so a paging `<` or `=` cannot be taken
+    /// for punctuation.
+    func action(for key: Key, session: Session) throws -> CandidateKeyAction {
+        switch try session.pagingDirection(for: key, hostHasPrevious: subpage > 0) {
+        case .previous:
+            if subpage > 0 { return .showSubpage(subpage - 1) }
+            return .session(Key(.pageUp), subpage: page.hasPrevious ? .max : 0)
+        case .next:
+            if subpage + 1 < subpageCount { return .showSubpage(subpage + 1) }
+            return .session(Key(.pageDown), subpage: page.hasNext ? 0 : subpage)
+        case nil:
+            break
+        }
         if let slot = key.deleteLearningSlot, !isPredicting {
             guard let index = candidateIndex(forSlot: slot), let digit = Unicode.Scalar(49 + index) else {
                 return .ignore
@@ -113,14 +112,6 @@ struct CandidateLayout {
             return .session(key, subpage: subpage)
         }
         switch key.kind {
-        case .right, .pageDown:
-            guard !key.modifiers.contains(.shift) else { return .session(key, subpage: subpage) }
-            if subpage + 1 < subpageCount { return .showSubpage(subpage + 1) }
-            return .session(key, subpage: page.hasNext ? 0 : subpage)
-        case .left, .pageUp:
-            guard !key.modifiers.contains(.shift) else { return .session(key, subpage: subpage) }
-            if subpage > 0 { return .showSubpage(subpage - 1) }
-            return .session(key, subpage: page.hasPrevious ? .max : 0)
         case .character:
             // Address composition has only one verbatim candidate, so its
             // digits always reach the session unchanged.
@@ -133,7 +124,7 @@ struct CandidateLayout {
                     return .session(Key(character: digit, modifiers: key.modifiers), subpage: 0)
                 }
             }
-        case .up, .down:
+        case .up, .down, .left, .right, .pageUp, .pageDown:
             return .session(key, subpage: subpage)
         default:
             break

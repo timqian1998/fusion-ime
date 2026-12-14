@@ -87,6 +87,16 @@ fn settings_window_keyboard_saves_and_reloads_on_activation() {
     key(VK_TAB);
     key(VK_SPACE);
     assert!(!form.settings.borrow().current().0.keys.japanese);
+    for (check, field) in [
+        (Check::PagingArrows, "paging_arrows"),
+        (Check::PagingMinusEqual, "paging_minus_equal"),
+        (Check::PagingBrackets, "paging_brackets"),
+    ] {
+        form.ui.borrow_mut().focus(Target::Toggle(check), true);
+        key(VK_SPACE);
+        let fields: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        assert_eq!(fields[field], false);
+    }
 
     // Ctrl+Tab changes page; Shift+Tab reaches the last control in reverse order.
     assert!(form.keyboard(hwnd, VK_TAB, true, false, false));
@@ -355,6 +365,84 @@ fn render_settings_window_screenshots() {
 #[ignore = "renders the settings pages to FUSION_IME_HOME/screenshots/t53/after"]
 fn render_t53_settings_screenshots() {
     render_settings_screenshots("screenshots/t53/after", false);
+}
+
+#[test]
+#[ignore = "renders paging settings and guide to FUSION_IME_HOME/screenshots/t76"]
+fn render_t76_paging_screenshots() {
+    render_settings_section_screenshots("screenshots/t76", "翻页", crate::guide::PAGING.title);
+}
+
+#[test]
+#[ignore = "renders punctuation settings and guide to FUSION_IME_HOME/screenshots/t78"]
+fn render_t78_punctuation_screenshots() {
+    render_settings_section_screenshots(
+        "screenshots/t78",
+        "切换和标点",
+        crate::guide::PUNCTUATION.title,
+    );
+}
+
+fn render_settings_section_screenshots(folder: &str, heading: &str, guide_title: &str) {
+    use super::layout::Item;
+    use crate::settings_form::Row;
+
+    let root = PathBuf::from(std::env::var_os("FUSION_IME_HOME").expect("load scripts/env.ps1"));
+    let dir = root.join(folder);
+    fs::create_dir_all(&dir).unwrap();
+    let _apartment = Apartment::new().unwrap();
+    let factory: IWICImagingFactory =
+        unsafe { CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER) }.unwrap();
+    let graphics = Graphics::new().unwrap();
+    let config = Config::default();
+    for (size, width, height) in [("normal", 920.0, 600.0), ("min", 704.0, 452.0)] {
+        for (name, page) in [("input", Page::Input), ("guide", Page::Guide)] {
+            let layout = Layout::new(page, width, height, &graphics, &config);
+            let top = match page {
+                Page::Input => layout.items.iter().find_map(|item| match item {
+                    Item::Heading(title, bounds) if *title == heading => Some(bounds.y),
+                    _ => None,
+                }),
+                Page::Guide => layout
+                    .items
+                    .iter()
+                    .zip(page.rows())
+                    .find_map(|(item, row)| match (item, row) {
+                        (Item::Guide(card), Row::Guide(group)) if group.title == guide_title => {
+                            Some(card.bounds.y)
+                        }
+                        _ => None,
+                    }),
+                _ => unreachable!(),
+            }
+            .unwrap();
+            let scroll = (top - 32.0).clamp(0.0, layout.max_scroll());
+            for (color, dark) in [("light", false), ("dark", true)] {
+                let view = View {
+                    dpi: 96,
+                    mica: false,
+                    theme: &Theme::standard(dark),
+                    page,
+                    layout: &layout,
+                    config: &config,
+                    scroll,
+                    hot: Hot::default(),
+                    focus: None,
+                    list: None,
+                    slide: None,
+                    auxiliary_loaded: false,
+                    dictionary: "",
+                };
+                render_view(
+                    &factory,
+                    &graphics,
+                    &view,
+                    &dir.join(format!("{name}-{color}-{size}.png")),
+                );
+            }
+        }
+    }
+    println!("{}", dir.display());
 }
 
 fn render_settings_screenshots(folder: &str, interactions: bool) {

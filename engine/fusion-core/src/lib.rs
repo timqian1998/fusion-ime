@@ -83,6 +83,23 @@ impl LanguageOptions {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PagingKeys {
+    pub arrows: bool,
+    pub minus_equal: bool,
+    pub brackets: bool,
+}
+
+impl Default for PagingKeys {
+    fn default() -> Self {
+        Self {
+            arrows: true,
+            minus_equal: false,
+            brackets: true,
+        }
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct Settings {
     pub input_mode: InputMode,
@@ -94,6 +111,7 @@ pub struct Settings {
     pub punctuation_mode: PunctuationMode,
     pub prediction: prediction::PredictionSettings,
     pub autocorrect: bool,
+    pub paging_keys: PagingKeys,
 }
 
 impl Default for Settings {
@@ -108,6 +126,7 @@ impl Default for Settings {
             punctuation_mode: PunctuationMode::default(),
             prediction: prediction::PredictionSettings::default(),
             autocorrect: true,
+            paging_keys: PagingKeys::default(),
         }
     }
 }
@@ -367,6 +386,7 @@ impl<'dict> Engine<'dict> {
         if punctuation::is_verbatim_composition(query.keys) {
             return CandidateLanes::default();
         }
+        let abbreviation = candidates::abbreviations::Abbreviation::lookup(&self.settings, query);
         let mut lookup = candidates::query(
             &self.settings,
             self.dictionaries,
@@ -377,6 +397,9 @@ impl<'dict> Engine<'dict> {
                 selected_prefix: "",
                 paged: query.limit == usize::MAX,
                 memory: None,
+                check_abbreviation_competitor: abbreviation
+                    .as_ref()
+                    .is_some_and(|entry| entry.can_follow_dictionary_word(&self.settings)),
             },
             candidates::LookupCaches {
                 query: None,
@@ -387,11 +410,10 @@ impl<'dict> Engine<'dict> {
         lookup.place_chinese_long_word(self.settings.ranking.page_size, query.limit);
         lookup.place_next_initial_words(query.limit);
         lookup.place_corrections(query.limit);
-        if let Some(abbreviation) =
-            candidates::abbreviations::Abbreviation::lookup(&self.settings, query)
-        {
+        if let Some(abbreviation) = abbreviation {
             abbreviation.place_in_lanes(
                 &mut lookup.lanes,
+                lookup.chinese.abbreviation_competitor.as_ref(),
                 self.settings.ranking.page_size,
                 query.limit,
             );
@@ -470,7 +492,11 @@ impl<'dict> Engine<'dict> {
         if let Some(cache) = &mut sentence {
             cache.validate((self.decoder_revision, self.memory.content_revision()));
         }
-        let lookup = candidates::query(
+        let abbreviation = selected_prefix
+            .is_empty()
+            .then(|| candidates::abbreviations::Abbreviation::lookup(&self.settings, query))
+            .flatten();
+        let mut lookup = candidates::query(
             &self.settings,
             self.dictionaries,
             query,
@@ -483,6 +509,9 @@ impl<'dict> Engine<'dict> {
                     .forced_language
                     .is_none_or(|language| language == Language::Chinese)
                     .then_some(&self.memory),
+                check_abbreviation_competitor: abbreviation
+                    .as_ref()
+                    .is_some_and(|entry| entry.can_follow_dictionary_word(&self.settings)),
             },
             candidates::LookupCaches {
                 query: cache,
@@ -492,6 +521,7 @@ impl<'dict> Engine<'dict> {
         );
         drop(sentence);
         let strong_pinyin = lookup.pinyin.complete && lookup.chinese.strong(&self.settings.ranking);
+        let competitor = lookup.chinese.abbreviation_competitor.take();
         let mut ranked = ranking::rank(
             &self.settings,
             lookup,
@@ -504,14 +534,12 @@ impl<'dict> Engine<'dict> {
             let words = self.memory.user_words(&self.settings, query.keys);
             ranked.place_user_words(words, query.limit, options.forced_language);
         }
-        if selected_prefix.is_empty()
-            && let Some(abbreviation) =
-                candidates::abbreviations::Abbreviation::lookup(&self.settings, query)
-        {
+        if let Some(abbreviation) = abbreviation {
             abbreviation.place_ranked(
                 &mut ranked,
                 options.forced_language,
                 strong_pinyin,
+                competitor.as_ref(),
                 self.settings.ranking.page_size,
                 query.limit,
             );
@@ -623,9 +651,13 @@ impl<'dict> Engine<'dict> {
         } else if !list.candidates.is_empty() {
             let page_size = self.settings.ranking.page_size.max(1);
             if cache.needs_full_tail && limit > page_size.saturating_add(1) && limit < usize::MAX {
+                // Japanese tail entries can come from below that lane's shortlist.
+                // A spare page covers the candidates moved by keep_first_page.
+                drop(list);
+                cache.full_japanese_tail = true;
                 list = self.ranked_query(
                     Query {
-                        limit: usize::MAX,
+                        limit: limit.saturating_add(page_size),
                         ..query
                     },
                     options,
@@ -634,6 +666,7 @@ impl<'dict> Engine<'dict> {
                     true,
                     Some(&mut cache),
                 );
+                cache.full_japanese_tail = false;
             }
             let first = self.ranked_query(
                 Query {

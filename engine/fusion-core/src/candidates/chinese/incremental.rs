@@ -63,6 +63,7 @@ struct Mode {
     beam: usize,
     alternatives: bool,
     openings: bool,
+    model: super::sentence::Scoring,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -174,6 +175,8 @@ impl<'d> Checkpoints<'d> {
 pub(crate) struct Cache<'d> {
     recent: Checkpoints<'d>,
     branches: Option<Checkpoints<'d>>,
+    #[cfg(test)]
+    pub(super) word_model_replays: usize,
 }
 
 impl<'d> Cache<'d> {
@@ -181,6 +184,8 @@ impl<'d> Cache<'d> {
         Self {
             recent: Checkpoints::default(),
             branches: None,
+            #[cfg(test)]
+            word_model_replays: 0,
         }
     }
 
@@ -218,6 +223,7 @@ impl<'d> Cache<'d> {
         beam: usize,
         alternatives: bool,
         openings: bool,
+        model: super::sentence::Scoring,
         positions: &mut [Position<'d>],
         prefixes: &mut Vec<Opening<'d>>,
     ) -> Replay<'a, 'k, 'd> {
@@ -227,6 +233,7 @@ impl<'d> Cache<'d> {
             beam,
             alternatives,
             openings,
+            model,
         };
         let end = graph.lattice.keys().len();
         let mut best = None;
@@ -253,6 +260,10 @@ impl<'d> Cache<'d> {
         let mut dependencies = Dependencies::default();
         let mut supersede_recent = false;
         if let Some((recent, index)) = best {
+            #[cfg(test)]
+            if mode.model == super::sentence::Scoring::WittenBell {
+                self.word_model_replays += 1;
+            }
             let (group, budget) = self.group(recent);
             let checkpoint = group.remove(index);
             dependencies = checkpoint.dependencies;

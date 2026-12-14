@@ -189,6 +189,10 @@ impl Scheme {
         };
         Settings {
             input_mode,
+            paging_keys: fusion_core::PagingKeys {
+                minus_equal: true,
+                ..Default::default()
+            },
             ..Settings::default()
         }
     }
@@ -220,7 +224,7 @@ impl<'dict> Trial<'dict> {
             Action::Init { .. } => unreachable!("initialization is handled by Bridge"),
             Action::Key { key } => self.session.key(
                 &mut self.engine,
-                parse_key(&key, self.session.is_composing())?,
+                parse_key(&key)?,
                 Modifiers::default(),
                 context,
             ),
@@ -259,7 +263,7 @@ impl<'dict> Trial<'dict> {
     }
 }
 
-fn parse_key(key: &str, composing: bool) -> Result<Key, String> {
+fn parse_key(key: &str) -> Result<Key, String> {
     Ok(match key {
         "Backspace" => Key::Backspace,
         "Esc" | "Escape" => Key::Escape,
@@ -267,8 +271,6 @@ fn parse_key(key: &str, composing: bool) -> Result<Key, String> {
         "Tab" => Key::Tab,
         "PageUp" => Key::PageUp,
         "PageDown" => Key::PageDown,
-        "-" if composing => Key::PageUp,
-        "=" if composing => Key::PageDown,
         "ArrowLeft" => Key::Left,
         "ArrowRight" => Key::Right,
         "ArrowUp" => Key::Up,

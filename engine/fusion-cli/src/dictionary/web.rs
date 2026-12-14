@@ -32,6 +32,8 @@ const MAX_ZH_LEXICON_BYTES: usize = 12_000_000;
 const ZH_WORDS: usize = 185_000;
 const ZH_PEOPLE: usize = 25_000;
 const ZH_WORD_MIN_COUNT: u32 = 2;
+const WEB_ZH_MODEL_BYTES: usize = 5_150_000;
+const WEB_ZH_MODEL_HEADER_RESERVE: usize = 32_000;
 // The full pack uses the 王 + 菲 count (7) to rank 王菲 ahead of 王妃.
 const ZH_LEGACY_MIN_COUNT: u32 = 7;
 const ZH_COMMON: &str = include_str!("../../../../data/zh_common_words.tsv");
@@ -595,12 +597,11 @@ impl<'a> Sections<'a> {
             )
             .map_err(|err| err.to_string());
         }
+        let mut retained = Vec::new();
         for (context, range) in Self::groups(self.keys, 12, self.rows.len() / 8) {
             let Some(previous) = remap(ids, word(context, 0))? else {
                 continue;
             };
-            let start = pairs.len();
-            let mut total = 0u32;
             for index in range {
                 let row = self
                     .rows
@@ -610,12 +611,8 @@ impl<'a> Sections<'a> {
                 if count >= ZH_WORD_MIN_COUNT
                     && let Some(next) = remap(ids, word(row, 0))?
                 {
-                    append(&mut pairs, [next, count]);
-                    total = total.checked_add(count).ok_or("bigram total exceeds u32")?;
+                    retained.push([previous, next, count]);
                 }
-            }
-            if total != 0 {
-                append(&mut contexts, [previous, size(start / 8)?, total]);
             }
         }
         let mut unigrams = vec![0; 4];
@@ -634,6 +631,29 @@ impl<'a> Sections<'a> {
             return Err("pruned Chinese word model has no unigram counts".into());
         }
         unigrams[..4].copy_from_slice(&tokens.to_le_bytes());
+        let context_bytes = retained.chunk_by(|a, b| a[0] == b[0]).count() * 12;
+        let pair_limit = WEB_ZH_MODEL_BYTES
+            .checked_sub(
+                WEB_ZH_MODEL_HEADER_RESERVE + legacy.len() + unigrams.len() + context_bytes,
+            )
+            .ok_or("Chinese web model exceeds its budget before adding word pairs")?
+            / 8;
+        if retained.len() > pair_limit {
+            retained.select_nth_unstable_by_key(pair_limit, |&[from, to, count]| {
+                (Reverse(count), from, to)
+            });
+            retained.truncate(pair_limit);
+            retained.sort_unstable_by_key(|&[from, to, _]| (from, to));
+        }
+        for group in retained.chunk_by(|a, b| a[0] == b[0]) {
+            let start = pairs.len() / 8;
+            let mut total = 0u32;
+            for &[_, next, count] in group {
+                append(&mut pairs, [next, count]);
+                total = total.checked_add(count).ok_or("bigram total exceeds u32")?;
+            }
+            append(&mut contexts, [group[0][0], size(start)?, total]);
+        }
         let metadata = self.metadata(json!({
             "word_min_count": ZH_WORD_MIN_COUNT, "legacy_min_count": ZH_LEGACY_MIN_COUNT,
             "word_bigrams": pairs.len() / 8, "unigram_tokens": tokens,

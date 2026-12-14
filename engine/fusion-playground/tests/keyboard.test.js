@@ -526,20 +526,21 @@ test("punctuation follows the committed Chinese, Japanese and English text", asy
 test("decimals, paired quotes, verbatim URLs and Ctrl+period use the session", async (t) => {
   const page = await playground(t);
   await page.type("3.14");
-  assert.equal(page.committed, "3.14");
+  assert.equal(page.committed, "3。14");
   await page.type([..."women", " ", '"', "!", '"']);
-  assert.equal(page.committed, "3.14我们“！”");
+  assert.equal(page.committed, "3。14我们“！”");
   await page.type("www.");
   assert.equal(page.composing, "www.");
   assert.equal(page.candidateRows[0].textContent, "1www.");
   await page.type(["Enter"]);
-  assert.equal(page.committed, "3.14我们“！”www.");
+  assert.equal(page.committed, "3。14我们“！”www.");
   await page.type([..."thank", " "]);
   assert.equal(page.key(".", { ctrlKey: true }), true);
   assert.equal(page.key(".", { ctrlKey: true, repeat: true }), true);
   await page.type(",3.14");
   assert.equal(page.get("punctuation-mode").textContent, "总是全角");
-  assert.match(page.committed, /thank，3\.14$/u);
+  assert.match(page.committed, /thank，3。14$/u);
+  await page.type("?");
   assert.equal(page.key(".", { ctrlKey: true }), true);
   await page.type([..."thank", " "]);
   await page.type(",");

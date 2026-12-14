@@ -29,8 +29,9 @@ final class TouchTrackerTests: XCTestCase {
             return tracker.handle(phase, id: id, point: location, time: time, layout: layout)
         }
 
-        mutating func fire(_ id: Int, _ time: TimeInterval, english: Bool = false) -> [Tracker.Effect] {
-            tracker.fireTimer(for: id, at: time, layout: layout, englishPunctuation: english)
+        mutating func fire(_ id: Int, _ time: TimeInterval, english: Bool = false,
+                           cursor: Bool = false) -> [Tracker.Effect] {
+            tracker.fireTimer(for: id, at: time, layout: layout, englishPunctuation: english, canStartCursor: cursor)
         }
     }
 
@@ -141,6 +142,7 @@ final class TouchTrackerTests: XCTestCase {
         output += surface.send(.ended, 5, .letter("n"), 0.11)
         XCTAssertEqual(output, [
             .key(.letter("w"), at: 0.01, repeating: false), .key(.letter("o"), at: 0.03, repeating: false),
+            .scheduleTimer(2, after: 0.35), .cancelTimer(2),
             .key(.space, at: 0.05, repeating: false), .key(.letter("m"), at: 0.06, repeating: false),
             .key(.letter("e"), at: 0.09, repeating: false), .key(.letter("n"), at: 0.11, repeating: false),
         ])
@@ -148,8 +150,8 @@ final class TouchTrackerTests: XCTestCase {
 
     func testOverlappingSpaceTapsBothTypeOnce() {
         var surface = Surface()
-        XCTAssertEqual(surface.send(.began, 0, .space, 0), [])
-        XCTAssertEqual(surface.send(.began, 1, .space, 0.01), [.key(.space, at: 0.01, repeating: false)])
+        XCTAssertEqual(surface.send(.began, 0, .space, 0), [.scheduleTimer(0, after: 0.35)])
+        XCTAssertEqual(surface.send(.began, 1, .space, 0.01), [.cancelTimer(0), .key(.space, at: 0.01, repeating: false)])
         XCTAssertEqual(surface.send(.ended, 1, .space, 0.02), [.key(.space, at: 0.02, repeating: false)])
         XCTAssertEqual(surface.send(.moved, 0, .space, 0.03), [])
         XCTAssertNil(surface.tracker.pressed)
@@ -197,8 +199,7 @@ final class TouchTrackerTests: XCTestCase {
                     var surface = Surface(panel: panel)
                     _ = surface.send(.began, 0, first, 0)
                     let effects = surface.send(.began, 1, key, 0.01)
-                    var expected: [Tracker.Effect] = (first == .comma ? [.cancelTimer(0)] : [])
-                        + [.key(first, at: 0.01, repeating: false)]
+                    var expected: [Tracker.Effect] = [.cancelTimer(0), .key(first, at: 0.01, repeating: false)]
                     if key == .comma { expected.append(.scheduleTimer(1, after: 0.38)) }
                     if key == .backspace { expected.append(.scheduleTimer(1, after: DeleteRepeat.delay)) }
                     if [KeyboardKey.backspace, .shift, .numbers, .more, .alphabet].contains(key) {
@@ -213,8 +214,8 @@ final class TouchTrackerTests: XCTestCase {
 
     func testNativeGlobeDownCommitsSpaceAndShortComma() {
         var surface = Surface()
-        XCTAssertEqual(surface.send(.began, 0, .space, 0), [])
-        XCTAssertEqual(surface.tracker.globeBegan(at: 0.01), [.key(.space, at: 0.01, repeating: false)])
+        XCTAssertEqual(surface.send(.began, 0, .space, 0), [.scheduleTimer(0, after: 0.35)])
+        XCTAssertEqual(surface.tracker.globeBegan(at: 0.01), [.cancelTimer(0), .key(.space, at: 0.01, repeating: false)])
         XCTAssertEqual(surface.send(.ended, 0, .space, 0.02), [])
 
         _ = surface.send(.began, 1, .comma, 0.03)
@@ -226,7 +227,7 @@ final class TouchTrackerTests: XCTestCase {
         for key in [KeyboardKey.space, .comma] {
             var surface = Surface()
             _ = surface.send(.began, 0, key, 0)
-            XCTAssertEqual(surface.send(.moved, 0, .letter("a"), 0.01), key == .comma ? [.cancelTimer(0)] : [])
+            XCTAssertEqual(surface.send(.moved, 0, .letter("a"), 0.01), [.cancelTimer(0)])
             XCTAssertEqual(surface.send(.began, 1, .letter("b"), 0.02), [])
             XCTAssertEqual(surface.send(.ended, 1, .letter("b"), 0.03), [.key(.letter("b"), at: 0.03, repeating: false)])
             XCTAssertEqual(surface.send(.moved, 0, key, 0.04), [])
@@ -412,9 +413,9 @@ final class TouchTrackerTests: XCTestCase {
             XCTAssertEqual(surface.send(.ended, 0, first, start + 0.03), [])
         }
         _ = surface.send(.began, 0, .space, 3)
-        XCTAssertEqual(surface.send(.ended, 0, .letter("a"), 3.01), [])
+        XCTAssertEqual(surface.send(.ended, 0, .letter("a"), 3.01), [.cancelTimer(0)])
         _ = surface.send(.began, 0, .space, 4)
-        XCTAssertEqual(surface.send(.cancelled, 0, .space, 4.01), [])
+        XCTAssertEqual(surface.send(.cancelled, 0, .space, 4.01), [.cancelTimer(0)])
         _ = surface.send(.began, 0, .comma, 5)
         _ = surface.fire(0, 5.38)
         _ = surface.send(.began, 1, .letter("m"), 5.39)
@@ -428,6 +429,58 @@ final class TouchTrackerTests: XCTestCase {
         XCTAssertEqual(report.droppedOutside, 1)
         XCTAssertEqual(report.cancelled, 1)
         XCTAssertEqual(report.duringMenu, 2)
+    }
+
+    func testShortSpaceAndLongSpaceWhileComposingStillSendSpace() {
+        var surface = Surface()
+        XCTAssertEqual(surface.send(.began, 0, .space, 0), [.scheduleTimer(0, after: 0.35)])
+        XCTAssertEqual(surface.send(.ended, 0, .space, 0.30), [.cancelTimer(0), .key(.space, at: 0.30, repeating: false)])
+        XCTAssertEqual(surface.fire(0, 0.35, cursor: true), [])
+        XCTAssertEqual(surface.send(.began, 1, .space, 1), [.scheduleTimer(1, after: 0.35)])
+        XCTAssertEqual(surface.fire(1, 1.35), [])
+        XCTAssertFalse(surface.tracker.cursorActive)
+        XCTAssertEqual(surface.send(.ended, 1, .space, 1.4), [.key(.space, at: 1.4, repeating: false)])
+    }
+
+    func testCursorStartsAtLatestSpacePositionAndTracksOutsideTheKeys() {
+        var surface = Surface()
+        let space = surface.point(.space)
+        let within = CGPoint(x: space.x + 10, y: space.y)
+        _ = surface.send(.began, 0, .space, 0)
+        _ = surface.tracker.handle(.moved, id: 0, point: within, time: 0.2, layout: surface.layout)
+        XCTAssertEqual(surface.fire(0, 0.35, cursor: true), [.cursorBegan(x: within.x, at: 0.35)])
+        XCTAssertTrue(surface.tracker.cursorActive)
+        XCTAssertNil(surface.tracker.pressed)
+        XCTAssertEqual(surface.send(.began, 1, .backspace, 0.36), [])
+        XCTAssertEqual(surface.send(.ended, 1, .backspace, 0.37), [])
+        XCTAssertEqual(surface.tracker.globeBegan(at: 0.38), [])
+        let outside = CGPoint(x: 28, y: 0)
+        XCTAssertEqual(surface.tracker.handle(.moved, id: 0, point: outside, time: 0.4, layout: nil),
+                       [.cursorMoved(x: outside.x, at: 0.4)])
+        XCTAssertEqual(surface.tracker.handle(.ended, id: 0, point: outside, time: 0.41, layout: nil),
+                       [.cursorMoved(x: outside.x, at: 0.41), .cursorEnded(cancelled: false)])
+        XCTAssertFalse(surface.tracker.cursorActive)
+    }
+
+    func testSpaceOverlapCancelsCursorTimerAndCursorCancellationAndResetExit() {
+        var surface = Surface()
+        _ = surface.send(.began, 0, .space, 0)
+        XCTAssertEqual(surface.send(.began, 1, .letter("m"), 0.34),
+                       [.cancelTimer(0), .key(.space, at: 0.34, repeating: false)])
+        XCTAssertEqual(surface.fire(0, 0.35, cursor: true), [])
+        XCTAssertEqual(surface.send(.ended, 1, .letter("m"), 0.36), [.key(.letter("m"), at: 0.36, repeating: false)])
+        XCTAssertEqual(surface.send(.ended, 0, .space, 0.37), [])
+
+        _ = surface.send(.began, 0, .space, 1)
+        _ = surface.fire(0, 1.35, cursor: true)
+        XCTAssertEqual(surface.send(.cancelled, 0, .space, 1.36), [.cursorEnded(cancelled: true)])
+        XCTAssertFalse(surface.tracker.cursorActive)
+        _ = surface.send(.began, 0, .space, 2)
+        _ = surface.fire(0, 2.35, cursor: true)
+        _ = surface.send(.began, 1, .letter("a"), 2.36)
+        XCTAssertEqual(surface.tracker.reset(), [.cursorEnded(cancelled: true)])
+        XCTAssertEqual(surface.send(.ended, 0, .space, 2.37), [])
+        XCTAssertEqual(surface.send(.ended, 1, .letter("a"), 2.38), [])
     }
 
     func testTwentyQueuedTapsKeepEveryKeyAfterASlowCallback() {

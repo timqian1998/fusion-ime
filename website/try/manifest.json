@@ -2,17 +2,19 @@
   "version": 2,
   "dictionaries": [
     {
-      "bytes": 9378585,
-      "entries": 218147,
+      "bytes": 9986887,
+      "entries": 216076,
       "file": "zh_lexicon.dict",
       "kind": 1,
-      "sha256": "4239fb3f96f5db34d28e02d0cf7612b4fb6f49224edfb505d485710cb0f8f53e",
-      "gzip_bytes": 4181282,
-      "gzip_sha256": "d2d1d3e23475a793ed21f57264e6687997dbe7a3b1727ac61f5a24dff3fbdf5e",
+      "sha256": "0b71996d0d80bcef3e45ccd2c8fba3345eefdf477e6069dbb57e9366e61c208b",
+      "gzip_bytes": 4737131,
+      "gzip_sha256": "aad6c979cf33a4baf886e7988171b0a467f4c27a40f40b7b50fa7a2dabc1318b",
       "sources": [
         "aishell-1-transcript",
         "aosp-pinyinime",
+        "fineweb-2-cmn-hani",
         "fusion-ime-zh-common-words",
+        "fusion-ime-zh-daily-words",
         "fusion-ime-zh-internet-words",
         "fusion-ime-zh-japan-life-words",
         "fusion-ime-zh-japan-places",
@@ -31,21 +33,24 @@
         "thuocl",
         "unihan-mandarin",
         "wikidata-famous-people",
+        "wikidata-zh-daily",
         "zhwikinews-articles"
       ]
     },
     {
-      "bytes": 4442195,
-      "entries": 308874,
+      "bytes": 3964703,
+      "entries": 248690,
       "file": "zh_bigram.dict",
       "kind": 2,
-      "sha256": "517a53857f82e857dfe9c98d94a37cf0f710030fe8da50144f7b248329c37783",
-      "gzip_bytes": 1492967,
-      "gzip_sha256": "d2aa0f69156b39b3115979520ccbef491d086d5d0322a4ff73a689bf14525460",
+      "sha256": "46cbf704ff9a3b05e88c482ff58b2bdd849869aa87df1401d6ee858da4b17d3d",
+      "gzip_bytes": 1938623,
+      "gzip_sha256": "b120001e0f30d30d1cb944a0d85b36e67fe78afd8a9a802c43c130b858989e92",
       "sources": [
         "aishell-1-transcript",
         "aosp-pinyinime",
+        "fineweb-2-cmn-hani",
         "fusion-ime-zh-common-words",
+        "fusion-ime-zh-daily-words",
         "fusion-ime-zh-internet-words",
         "fusion-ime-zh-japan-life-words",
         "fusion-ime-zh-japan-places",
@@ -64,6 +69,7 @@
         "thuocl",
         "unihan-mandarin",
         "wikidata-famous-people",
+        "wikidata-zh-daily",
         "zhwikinews-articles"
       ]
     },
@@ -157,13 +163,13 @@
       ]
     }
   ],
-  "dictionary_bytes": 20701839,
+  "dictionary_bytes": 20832649,
   "wasm": {
     "file": "fusion_web.wasm",
-    "bytes": 2338785,
-    "sha256": "59f343c31311722c02d7072433d8f0b8677a2931a5301d12acdfb7c1f524c994",
-    "gzip_bytes": 817576,
-    "gzip_sha256": "ccbfeb3f86a609c67d0533d0964c391336b17d7256d8d65c388168a8ce8ce468"
+    "bytes": 2374881,
+    "sha256": "f4828161749e8f2c71bf2c01fb4710df8d378593b19e0938543f2d1584cbe64a",
+    "gzip_bytes": 830467,
+    "gzip_sha256": "4713eb68fe6eb90c4ce668e522ea57c5ed2027e816b8531491da2ff7261a65fc"
   },
   "sources": {
     "aishell-1-transcript": {
@@ -176,6 +182,11 @@
       "url": "https://android.googlesource.com/platform/packages/inputmethods/PinyinIME/+/256dc3edea464afb7696d807791cd12ac2be3c2b/jni/data/rawdict_utf16_65105_freq.txt?format=TEXT",
       "license": "Apache-2.0"
     },
+    "fineweb-2-cmn-hani": {
+      "version": "v2.1.1 · af9c13333eb981300149d5ca60a8e9d659b276b9",
+      "url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/tree/af9c13333eb981300149d5ca60a8e9d659b276b9/data/cmn_Hani",
+      "license": "ODC-BY-1.0"
+    },
     "fusion-ime-ja-kanji-extra-readings": {
       "version": "T44",
       "url": "data/ja_kanji_extra_readings.tsv",
@@ -184,6 +195,11 @@
     "fusion-ime-zh-common-words": {
       "version": "T72",
       "url": "data/zh_common_words.tsv",
+      "license": "项目自有数据"
+    },
+    "fusion-ime-zh-daily-words": {
+      "version": "2026-12-13",
+      "url": "data/zh_daily_words.tsv",
       "license": "项目自有数据"
     },
     "fusion-ime-zh-internet-words": {
@@ -296,6 +312,11 @@
       "url": "https://query-next.wikidata.org/sparql",
       "license": "CC0-1.0"
     },
+    "wikidata-zh-daily": {
+      "version": "2026-12-13",
+      "url": "https://www.wikidata.org/",
+      "license": "CC0-1.0"
+    },
     "wold-japanese": {
       "version": "WOLD 2009，CLDF v4.0",
       "url": "https://codeload.github.com/lexibank/wold/zip/refs/tags/v4.0",
@@ -312,13 +333,13 @@
   "attachments": [
     {
       "file": "third-party-notices.txt",
-      "bytes": 176418,
-      "sha256": "c4a0a1a41853da5305b0c0e583d1b49c77429568fb79b7928c0b22fe6dbdcbe7"
+      "bytes": 178205,
+      "sha256": "1d1112826304a90f6765dd7130a78521412ac682971bcd52e846c5c880945398"
     },
     {
       "file": "third-party-notices.md",
-      "bytes": 176418,
-      "sha256": "c4a0a1a41853da5305b0c0e583d1b49c77429568fb79b7928c0b22fe6dbdcbe7"
+      "bytes": 178205,
+      "sha256": "1d1112826304a90f6765dd7130a78521412ac682971bcd52e846c5c880945398"
     },
     {
       "file": "third-party-attribution.zip",

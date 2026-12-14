@@ -929,6 +929,12 @@ impl<'a> ZhWordModel<'a> {
         self.unigrams.len() - 1
     }
 
+    pub(crate) fn has_sparse_pairs(self) -> bool {
+        // Small fixtures use the same normalized probabilities as the desktop
+        // model. A pruned pack has a large vocabulary with few pairs per word.
+        self.vocabulary_size() >= 16_384 && self.pairs.len() / self.vocabulary_size() < 4
+    }
+
     pub(crate) fn unigram_denominator(self, alpha: f32) -> f32 {
         u32::from_le_bytes(self.unigrams[0]) as f32 + alpha * self.vocabulary_size().max(1) as f32
     }
@@ -962,7 +968,7 @@ pub(crate) struct ZhWordContext<'a> {
 }
 
 impl ZhWordContext<'_> {
-    pub(crate) fn counts(self, next: WordId) -> (u32, u32, usize) {
+    pub(crate) fn count(self, next: WordId) -> u32 {
         let id = |row: &[u8; 8]| read_u32(row, 0).unwrap();
         let index = self.pairs.partition_point(|row| id(row) < next);
         let count = self
@@ -970,8 +976,11 @@ impl ZhWordContext<'_> {
             .get(index)
             .filter(|row| id(row) == next)
             .map_or(0, |row| read_u32(row, 4).unwrap());
-        let count = if count <= self.total { count } else { 0 };
-        (count, self.total, self.pairs.len())
+        if count <= self.total { count } else { 0 }
+    }
+
+    pub(crate) fn totals(self) -> (u32, usize) {
+        (self.total, self.pairs.len())
     }
 }
 

@@ -2,7 +2,8 @@ use std::sync::{Arc, LazyLock, Mutex};
 
 use fusion_core::{Engine, punctuation::PunctuationMode};
 use fusion_session::{
-    Context, Key, Modifiers, PunctuationRepeat, Session, View, candidate_note, needs_kana_note,
+    Context, Key, Modifiers, PagingDirection, PunctuationRepeat, Session, View, candidate_note,
+    needs_kana_note,
 };
 
 use super::{
@@ -229,6 +230,34 @@ pub extern "C" fn fusion_ime_session_destroy(session: u64) -> Status {
         SESSIONS.release(session)?;
         engine.sessions -= 1;
         Ok(())
+    })
+}
+
+/// # Safety
+/// The caller supplies a writable output slot.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fusion_ime_session_paging_direction(
+    session: u64,
+    event: KeyEvent,
+    host_has_previous: u8,
+    out: *mut u32,
+) -> Status {
+    guard(|| unsafe {
+        output(out, || {
+            let (key, modifiers) = event.decode()?;
+            if host_has_previous > 1 {
+                return Err(Status::InvalidArgument);
+            }
+            with_session(session, |session, engine| {
+                Ok(
+                    match session.paging_direction(engine, key, modifiers, host_has_previous != 0) {
+                        None => 0,
+                        Some(PagingDirection::Previous) => 1,
+                        Some(PagingDirection::Next) => 2,
+                    },
+                )
+            })
+        })
     })
 }
 

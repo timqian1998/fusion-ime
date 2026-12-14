@@ -413,6 +413,7 @@ pub(crate) fn long_word(
         };
         for (key, word) in words.filter_map(Result::ok) {
             if !word.low_evidence()
+                && (!word.is_person_name || reading.len() * 2 >= key.len() / 2)
                 && word.frequency > threshold
                 && existing.iter().all(|entry| entry.text != word.word)
                 && (*script != ChineseScript::Simplified

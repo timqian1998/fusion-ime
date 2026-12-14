@@ -38,10 +38,14 @@ public struct KeyboardPerformance {
         let keyToDrawMs: Timing?
         let setMarkedTextMs: Timing?
         let keyToMarkedTextMs: Timing?
+        // Reports saved by 1.0.3 (8) and earlier do not have these.
+        let build: Int?
+        let peakFootprintBytes: Int64?
     }
 
     public private(set) var keyCount = 0
     public var edgeTouchesRecognizersChanged = 0
+    public var build = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String).flatMap { Int($0) }
     private var slowKeys = 0
     private var presses: [Double] = []
     private var draws: [Double] = []
@@ -85,7 +89,8 @@ public struct KeyboardPerformance {
     private var summary: Summary {
         Summary(keyCount: keyCount, slowKeys: slowKeys, edgeTouchesRecognizersChanged: edgeTouchesRecognizersChanged,
                 pressToPopupMs: Timing(presses), keyToDrawMs: Timing(draws),
-                setMarkedTextMs: Timing(marks), keyToMarkedTextMs: Timing(markLatencies))
+                setMarkedTextMs: Timing(marks), keyToMarkedTextMs: Timing(markLatencies),
+                build: build, peakFootprintBytes: KeyboardDiagnostics.footprint()?.peakBytes)
     }
 
     private static func load(from file: URL) throws -> [Summary] {

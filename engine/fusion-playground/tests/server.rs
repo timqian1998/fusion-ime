@@ -914,7 +914,7 @@ fn session_punctuates_with_context_and_reports_native_passthrough() {
         assert_eq!(view["handled"], !expected.is_empty());
     }
     page.context = "3";
-    assert_eq!(page.key(".")["handled"], false);
+    assert_eq!(page.key(".")["commit"], "。");
     page.context = "你好";
     assert_eq!(page.key("\"")["commit"], "“");
     page.context = "你好“";

@@ -99,13 +99,13 @@ final class GestureTests: XCTestCase {
     func testSessionCyclesOnlyTheInsertedPunctuation() throws {
         // T63: following the language, the cycle after English starts at ","
         // and goes "，" then "、".
-        var followLanguage = Settings()
-        followLanguage.punctuation = .followLanguage
-        try cycleCommas(after: "like", settings: followLanguage, expected: [",", "，", "、", ","])
-        // T64: always fullwidth, the default since 2026-12-10, starts at "，" even after English.
-        try cycleCommas(after: "like", settings: Settings(), expected: ["，", "、", ",", "，"])
+        try cycleCommas(after: "like", settings: Settings(), expected: [",", "，", "、", ","])
+        // T64: always fullwidth starts at "，" even after English.
+        var fullwidth = Settings()
+        fullwidth.punctuation = .alwaysFullwidth
+        try cycleCommas(after: "like", settings: fullwidth, expected: ["，", "、", ",", "，"])
 
-        let session = try Engine(settings: followLanguage).makeSession()
+        let session = try Engine(settings: Settings()).makeSession()
         let repeated = try session.punctuation(Key(character: ",", modifiers: .repeating),
                                                 context: InputContext(before: "like,"), repeatMode: .continued)
         XCTAssertEqual(repeated.deleteBefore, 0)

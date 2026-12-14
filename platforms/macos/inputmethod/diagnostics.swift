@@ -293,7 +293,7 @@ enum Diagnostics {
         }
         let layout = CandidateRenderer.layout(learned, size: .medium, maxWidth: 64, subpage: learnedIndex)
         guard layout.range.lowerBound == learnedIndex,
-              case let .session(delete, _) = layout.action(for: Key(character: "1", modifiers: [.control, .shift])) else {
+              case let .session(delete, _) = try layout.action(for: Key(character: "1", modifiers: [.control, .shift]), session: session) else {
             throw Failure("「小和」未显示在删除快捷键对应的编号")
         }
         let deletion = try session.key(delete, context: context)
@@ -461,8 +461,8 @@ enum Diagnostics {
               narrow.pageLabel == nil, narrow.range == prediction.candidates.indices,
               (narrow.cells.last?.frame.maxX ?? 0) <= narrow.size.width,
               (0..<narrow.cells.count).allSatisfy({ narrow.candidateIndex(forSlot: $0) == $0 }),
-              case .session(Key(.right), _) = narrow.action(for: Key(.right)),
-              case .session(Key(character: " "), _) = narrow.action(for: Key(character: " ")),
+              case .session(Key(.right), _) = try narrow.action(for: Key(.right), session: session),
+              case .session(Key(character: " "), _) = try narrow.action(for: Key(character: " "), session: session),
               try session.key(Key(character: "1"), context: InputContext(before: "我们", allowLearning: true))
                   .commit == first.text else {
             throw Failure("上屏后联想、单页布局或数字键选择失败")
@@ -506,8 +506,10 @@ enum Diagnostics {
         let result = try replay("nihongo", session: session)
         let first = layout(result)
         guard first.subpageCount > 1, first.pageLabel == "1·1",
-              case .showSubpage(1) = first.action(for: Key(.right)),
-              case .session(let hidden, _) = first.action(for: Key(character: "9")),
+              case .showSubpage(1) = try first.action(for: Key(.right), session: session),
+              case .showSubpage(1) = try first.action(for: Key(character: "="), session: session),
+              case .session(Key(character: "-"), _) = try first.action(for: Key(character: "-"), session: session),
+              case .session(let hidden, _) = try first.action(for: Key(character: "9"), session: session),
               try session.key(hidden).commit.isEmpty else { throw Failure("候选窗未按宽度拆页") }
         let pages = (0..<first.subpageCount).map { layout(result, subpage: $0, retainedWidth: first.size.width) }
         guard pages.flatMap({ $0.range }) == Array(result.candidates.indices),
@@ -526,13 +528,14 @@ enum Diagnostics {
         }
         let second = pages[1]
         guard let last = pages.last,
-              case .showSubpage(0) = second.action(for: Key(.pageUp)),
-              case .session(let nextKey, 0) = last.action(for: Key(.pageDown)) else {
+              case .showSubpage(0) = try second.action(for: Key(.pageUp), session: session),
+              case .showSubpage(0) = try second.action(for: Key(character: "-"), session: session),
+              case .session(let nextKey, 0) = try last.action(for: Key(.pageDown), session: session) else {
             throw Failure("候选窗未正确切到会话下一页")
         }
         let coreSecond = try session.key(nextKey)
         guard coreSecond.page.index == 1,
-              case .session(let previousKey, let target) = layout(coreSecond).action(for: Key(.left)),
+              case .session(let previousKey, let target) = try layout(coreSecond).action(for: Key(.left), session: session),
               target == Int.max,
               layout(try session.key(previousKey), subpage: target).range == last.range else {
             throw Failure("候选窗返回上一页时未定位到末尾")
@@ -540,7 +543,7 @@ enum Diagnostics {
         let index = second.range.lowerBound
         let candidate = result.candidates[index]
         for key in [Key(character: "1"), Key(character: " ")] {
-            guard case .session(let translated, _) = second.action(for: key) else {
+            guard case .session(let translated, _) = try second.action(for: key, session: session) else {
                 throw Failure("候选窗未映射数字键或空格")
             }
             try session.clear()

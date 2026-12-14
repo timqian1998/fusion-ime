@@ -8,12 +8,15 @@ public enum AppGroupProbe {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
     }
 
-    public static func writeAppMarker(in container: URL?, version: String, date: Date = Date()) throws {
+    public static func writeAppMarker(in container: URL?, version: String) throws {
         guard let container else { return }
         let directory = container.appendingPathComponent("fusion-ime", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let data = Data("\(version)\n\(date.ISO8601Format())\n".utf8)
-        try data.write(to: directory.appendingPathComponent(marker), options: .atomic)
+        let file = directory.appendingPathComponent(marker)
+        let data = Data("\(version)\n".utf8)
+        // 1.0.3 (8) and earlier also wrote the launch time, so their files are replaced here.
+        if (try? Data(contentsOf: file)) == data { return }
+        try data.write(to: file, options: .atomic)
     }
 
     public static func check(in container: URL?) -> (container: Bool, read: Bool, write: Bool) {

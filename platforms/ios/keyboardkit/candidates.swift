@@ -31,6 +31,12 @@ struct TextLayout {
         return cache
     }()
 
+    /// The next text loads its font again. Fonts hold their shaping tables until then.
+    static func releaseCaches() {
+        fonts.removeAllObjects()
+        coverage.removeAllObjects()
+    }
+
     let lines: [CTLine]
     let widths: [CGFloat]
     let lineHeight: CGFloat
@@ -68,8 +74,8 @@ struct TextLayout {
     /// no font on iOS or macOS, so CoreText falls back to LastResort, which draws a box.
     /// Measured on iOS 26 and macOS 26: every BMP character in the dictionaries (Extension A
     /// included) has a real font, so only text outside the BMP is checked, once per text.
-    static func canDraw(_ text: String, japanese: Bool) -> Bool {
-        guard text.unicodeScalars.contains(where: { $0.value > 0xFFFF }) else { return true }
+    static func canDraw(_ text: String, japanese: Bool, checkBMP: Bool = false) -> Bool {
+        guard checkBMP || text.unicodeScalars.contains(where: { $0.value > 0xFFFF }) else { return true }
         let key = "\(japanese ? "ja" : "zh")\t\(text)" as NSString
         if let known = coverage.object(forKey: key) { return known.boolValue }
         let line = CTLineCreateWithAttributedString(attributed(text, size: CandidateLayout.pointSize,
@@ -158,6 +164,10 @@ public struct CandidateCell {
 
 public struct CandidateLayout {
     public static let pointSize: CGFloat = 20
+
+    /// Call when the keyboard hides or memory is short. Text that is still on screen keeps its own fonts.
+    public static func releaseCaches() { TextLayout.releaseCaches() }
+
     public let cells: [CandidateCell]
     public let size: CGSize
     public let highlightFirst: Bool

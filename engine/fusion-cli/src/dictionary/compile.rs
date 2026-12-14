@@ -155,7 +155,7 @@ pub(super) fn chinese_with_model(
         bigram.finish_chinese_word_model(
             &[bigrams, lexicon, model],
             json!({
-                "model": "witten-bell", "minimum_count": 1,
+                "model": "witten-bell", "minimum_count": stats.minimum_count,
                 "bigram_rows": stats.pairs, "predecessors": stats.contexts,
                 "unigram_tokens": stats.tokens, "legacy_bigram_rows": bigram_rows,
             }),
@@ -182,6 +182,7 @@ struct ChineseModelStats {
     pairs: usize,
     contexts: usize,
     tokens: u32,
+    minimum_count: u32,
 }
 
 fn compile_chinese_word_model(
@@ -224,6 +225,7 @@ fn compile_chinese_word_model(
     append(&mut tables.auxiliary, [stats.tokens]);
     append(&mut tables.auxiliary, unigrams.iter().copied());
     stats.pairs = pairs.len();
+    stats.minimum_count = pairs.iter().map(|row| row[2]).min().unwrap_or(0);
     let mut offset = 0;
     for group in pairs.chunk_by(|a, b| a[0] == b[0]) {
         let previous = group[0][0];

@@ -161,7 +161,6 @@ public final class Typing {
     private var memoryPathFailed = false
     private var lastPunctuation: (scalar: Unicode.Scalar, time: TimeInterval, before: String, suffix: String)?
     private var lastCommitLanguage: Language?
-    private lazy var punctuationPreview = try? engine?.makeSession()
 
     public init(
         dictionary: URL, directory: URL? = nil, settings initial: Settings? = nil,
@@ -175,7 +174,7 @@ public final class Typing {
         loadedSettings = settings
 
         do {
-            let loaded = try Engine(settings: settings)
+            let loaded = try Engine(settings: Self.engineSettings(settings))
             try loaded.attachDictionaries(at: dictionary)
             let created = try loaded.makeStagedCommitSession()
             _ = try created.setEnglishMode(settings.englishMode)
@@ -240,11 +239,21 @@ public final class Typing {
         }
     }
 
+    /// The candidate bar scrolls, so no character key turns a page here and `<` can commit 《
+    /// while composing (T76). The stored settings keep the values shared with the Mac.
+    private static func engineSettings(_ settings: Settings) -> Settings {
+        var settings = settings
+        settings.pagingArrows = false
+        settings.pagingMinusEqual = false
+        settings.pagingBrackets = false
+        return settings
+    }
+
     // Settings are applied between presentations, before replaying queued keys.
     @discardableResult
     func replaceSettings(_ next: Settings) -> Bool {
         do {
-            try engine?.update(next)
+            try engine?.update(Self.engineSettings(next))
             if next.englishMode != settings.englishMode { _ = try session?.setEnglishMode(next.englishMode) }
             settings = next
             return true
@@ -254,35 +263,36 @@ public final class Typing {
         }
     }
 
-    /// Preview the ordinary comma press on an idle session sharing the engine.
+    /// Preview an ordinary press on an idle session sharing the engine.
     /// The live session keeps its composition, prediction and punctuation cycle.
     public func commaTitle(before: String?) -> String {
-        guard !settings.englishMode, let punctuationPreview else { return "," }
-        let prefix: String?
-        if composition?.isActive == true, let candidate = composition?.candidates.first {
-            prefix = punctuationAnchor(for: candidate.language)
-        } else if lastCommitLanguage == .japanese,
-                  let last = before?.trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars.last,
-                  last.properties.isIdeographic {
-            // An idle preview session has no last-language state for bare Han.
-            prefix = settings.japanese ? "あ" : "，"
-        } else if before?.isEmpty != false, let lastCommitLanguage {
-            prefix = punctuationAnchor(for: lastCommitLanguage)
-        } else {
-            prefix = before
-        }
-        let edit = try? punctuationPreview.punctuation(Key(character: ","), context: InputContext(before: prefix),
-                                                       repeatMode: .disabled)
-        let commit = edit?.composition.commit ?? ""
-        return commit.isEmpty ? "," : commit
+        punctuationTitle(",", before: before)
     }
 
-    private func punctuationAnchor(for language: Language) -> String {
-        switch language {
-        case .japanese: return settings.japanese ? "あ" : "，"
-        case .chinese: return "，"
-        default: return settings.english ? "a" : "，"
+    /// What a single press of each punctuation key commits now, when it differs from the key itself.
+    public func punctuationTitles(on panel: KeyboardPanel, before: String?) -> [Unicode.Scalar: String] {
+        guard panel != .letters, !settings.englishMode, !dictionaryFailed else { return [:] }
+        var titles: [Unicode.Scalar: String] = [:]
+        for scalar in KeyboardLayout.punctuationKeys(on: panel) {
+            let title = punctuationTitle(scalar, before: before)
+            if title != String(scalar) { titles[scalar] = title }
         }
+        return titles
+    }
+
+    private func punctuationTitle(_ scalar: Unicode.Scalar, before: String?) -> String {
+        let literal = String(scalar)
+        guard !settings.englishMode, let engine else { return literal }
+        if joinsReading(scalar) { return literal }
+        let candidate = composition?.isActive == true ? composition?.candidates.first : nil
+        return (try? engine.punctuation(scalar, before: before, last: lastCommitLanguage ?? .auto,
+                                        candidate: candidate?.language ?? .auto)) ?? literal
+    }
+
+    /// Some keys join the reading, such as an apostrophe or the dots of an address.
+    private func joinsReading(_ scalar: Unicode.Scalar) -> Bool {
+        guard let engine, let composition, composition.isActive else { return false }
+        return (try? engine.commitsPunctuation(scalar, keys: composition.remaining)) == false
     }
 
     @discardableResult
@@ -294,8 +304,8 @@ public final class Typing {
                 // An explicit, confirmed reset has to reach the disk even in incognito mode.
                 var writable = settings
                 writable.incognito = false
-                try engine.update(writable)
-                defer { try? engine.update(settings) }
+                try engine.update(Self.engineSettings(writable))
+                defer { try? engine.update(Self.engineSettings(settings)) }
                 try engine.clearMemory()
             } else {
                 try engine.clearMemory()
@@ -337,9 +347,10 @@ public final class Typing {
             switch action {
             case let .key(key, time):
                 try send(key, at: time, session: session, to: host, deferReading: deferReading)
+            case let .digit(period) where period == "." && joinsReading(period):
+                try send(Key(character: period), at: 0, session: session, to: host, deferReading: deferReading)
             case let .digit(digit):
-                try flushForLiteral(session, to: host)
-                host.insertText(String(digit))
+                try writeLiteral(digit, session: session, to: host)
             case let .select(index):
                 guard composition?.candidates.indices.contains(index) == true else { return }
                 lastPunctuation = nil
@@ -487,7 +498,8 @@ public final class Typing {
     private func send(_ key: Key, at time: TimeInterval, session: Session, to host: InputHost,
                       deferReading: Bool = false) throws {
         if let scalar = key.scalar, scalar.value > 127 {
-            try flushForLiteral(session, to: host)
+            try writeLiteral(scalar, session: session, to: host)
+            return
         }
         let context = context(host)
         let candidate = composition?.isActive == true ? composition?.candidates.first : nil
@@ -521,24 +533,40 @@ public final class Typing {
         }
     }
 
-    private func flushForLiteral(_ session: Session, to host: InputHost) throws {
+    /// The host receives the candidate and the literal in one write. The proxy can reorder
+    /// separate writes of the same turn, which turned as299 into 2as99.
+    private func writeLiteral(_ scalar: Unicode.Scalar, session: Session, to host: InputHost) throws {
+        var text = ""
+        defer { if !text.isEmpty { writeCommit(text, to: host) } }
+        let context = context(host)
+        func commit(_ key: Key, candidate: Candidate? = nil) throws {
+            let result = try measureEngine { try session.key(key, context: context) }
+            advance(to: result, candidate: candidate)
+            text += result.commit
+            if !result.commit.isEmpty { learn(session) }
+        }
         if composition?.isActive == true {
-            let candidate = composition?.candidates.first
-            let before = context(host)
-            apply(try measureEngine { try session.key(Key(character: " "), context: before) }, to: host,
-                  candidate: candidate)
-            if composition?.isActive == true {
-                // A partial first candidate leaves keys. Finish them before inserting the literal.
-                let before = context(host)
-                apply(try measureEngine { try session.key(Key(.enter), context: before) }, to: host)
-            }
+            try commit(Key(character: " "), candidate: composition?.candidates.first)
+            // A partial first candidate leaves keys.
+            if composition?.isActive == true { try commit(Key(.enter)) }
             discardPendingPrediction()
         }
-        if composition?.isPredicting == true {
-            // Dismiss the prediction before inserting a literal.
-            composition = try session.key(Key(.escape), context: context(host))
-        }
         lastPunctuation = nil
+        // Dismiss the prediction. A fullwidth choice also ends the session's English context.
+        if scalar.value > 127 { composition = try session.key(Key(character: scalar), context: context) }
+        else if composition?.isPredicting == true { composition = try session.key(Key(.escape), context: context) }
+        text.unicodeScalars.append(scalar)
+    }
+
+    private func writeCommit(_ text: String, to host: InputHost) {
+        if markedText != nil {
+            // The proxy explicitly guarantees that marking replaces the old marked range.
+            host.setMarkedText(text, selectedRange: NSRange(location: text.utf16.count, length: 0))
+            host.unmarkText()
+        } else {
+            host.insertText(text)
+        }
+        markedText = nil
     }
 
     func resetSession() {
@@ -574,36 +602,10 @@ public final class Typing {
     private func apply(_ result: Composition, to host: InputHost, candidate: Candidate? = nil,
                        deferReading: Bool = false) {
         let previous = composition
-        composition = result
-        if !result.isActive {
-            partialChoices.removeAll()
-        } else if let previous, result.selected != previous.selected {
-            if let candidate {
-                partialChoices.append(PartialChoice(candidate: candidate, page: previous.page.index,
-                                                    filter: previous.forcedLanguage))
-            } else {
-                _ = partialChoices.popLast()
-            }
-        }
+        advance(to: result, candidate: candidate)
         if !result.commit.isEmpty {
-            // A queued reading that has never reached the host needs no replacement.
-            pendingReading = nil
-            if let candidate { lastCommitLanguage = candidate.language }
-            if markedText != nil {
-                // The proxy explicitly guarantees that marking replaces the old marked range.
-                host.setMarkedText(result.commit, selectedRange: NSRange(location: result.commit.utf16.count, length: 0))
-                host.unmarkText()
-            } else {
-                host.insertText(result.commit)
-            }
-            markedText = nil
-            didCommit = true
-            if let session {
-                let started = ProcessInfo.processInfo.systemUptime
-                do { hasPendingPrediction = try session.acceptCommit() }
-                catch { diagnostic(.session) }
-                lastLearningTime += ProcessInfo.processInfo.systemUptime - started
-            }
+            writeCommit(result.commit, to: host)
+            if let session { learn(session) }
         }
         if result.isActive {
             // Paging and filtering candidates should not move the host caret or rewrite the reading.
@@ -623,6 +625,34 @@ public final class Typing {
                 markedText = nil
             }
         }
+    }
+
+    private func advance(to result: Composition, candidate: Candidate?) {
+        let previous = composition
+        composition = result
+        if !result.isActive {
+            partialChoices.removeAll()
+        } else if let previous, result.selected != previous.selected {
+            if let candidate {
+                partialChoices.append(PartialChoice(candidate: candidate, page: previous.page.index,
+                                                    filter: previous.forcedLanguage))
+            } else {
+                _ = partialChoices.popLast()
+            }
+        }
+        if !result.commit.isEmpty {
+            // A queued reading that has never reached the host needs no replacement.
+            pendingReading = nil
+            if let candidate { lastCommitLanguage = candidate.language }
+            didCommit = true
+        }
+    }
+
+    private func learn(_ session: Session) {
+        let started = ProcessInfo.processInfo.systemUptime
+        do { hasPendingPrediction = try session.acceptCommit() }
+        catch { diagnostic(.session) }
+        lastLearningTime += ProcessInfo.processInfo.systemUptime - started
     }
 
     private func inlineReading(_ result: Composition) -> String {

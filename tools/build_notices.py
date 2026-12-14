@@ -37,6 +37,9 @@ PROJECT_LICENSES = {
     "项目自有数据", "项目自有数据（自编部分）", "GPL-3.0-only（项目自编，随项目授权）",
 }
 DATA_LICENSES = {
+    # The attribution and license link are sufficient for the aggregate
+    # statistics derived from FineWeb-2. The database and its contents are not shipped.
+    "ODC-BY-1.0": set(),
     "CC-BY-3.0": {"CC-BY-3.0"},
     "CC-BY-2.0-FR OR CC0-1.0，按句": {"CC-BY-2.0-FR", "CC0-1.0"},
     "CC-BY-2.0-FR OR CC0-1.0，按句；含公有领域 Tanaka Corpus": {"CC-BY-2.0-FR", "CC0-1.0"},

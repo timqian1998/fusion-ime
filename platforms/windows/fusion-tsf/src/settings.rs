@@ -7,7 +7,7 @@ use std::time::SystemTime;
 use fusion_core::auxiliary::Scheme as AuxiliaryScheme;
 use fusion_core::pinyin::{ParseError, validate_settings};
 use fusion_core::punctuation::PunctuationMode;
-use fusion_core::{FuzzyPair, InputMode, LanguageOptions, Settings};
+use fusion_core::{FuzzyPair, InputMode, LanguageOptions, PagingKeys, Settings};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
@@ -71,10 +71,10 @@ impl CandidateSize {
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum PunctuationSetting {
+    // The user switched the default back to following the language on 2026-12-13.
+    #[default]
     #[serde(alias = "always_halfwidth")]
     FollowLanguage,
-    // The user chose full width as the default on 2026-12-10.
-    #[default]
     AlwaysFullwidth,
 }
 
@@ -121,6 +121,9 @@ pub struct KeySettings {
     pub punctuation_repeat_ms: u64,
     pub japanese: bool,
     pub english: bool,
+    pub paging_arrows: bool,
+    pub paging_minus_equal: bool,
+    pub paging_brackets: bool,
 }
 
 impl Default for KeySettings {
@@ -133,6 +136,9 @@ impl Default for KeySettings {
             punctuation_repeat_ms: 600,
             japanese: true,
             english: true,
+            paging_arrows: true,
+            paging_minus_equal: true,
+            paging_brackets: true,
         }
     }
 }
@@ -142,6 +148,14 @@ impl KeySettings {
         LanguageOptions {
             japanese: self.japanese,
             english: self.english,
+        }
+    }
+
+    pub fn paging_keys(self) -> PagingKeys {
+        PagingKeys {
+            arrows: self.paging_arrows,
+            minus_equal: self.paging_minus_equal,
+            brackets: self.paging_brackets,
         }
     }
 }
@@ -198,6 +212,7 @@ impl Config {
         settings.autocorrect = self.autocorrect();
         settings.prediction.after_commit = false;
         settings.languages = self.keys.languages();
+        settings.paging_keys = self.keys.paging_keys();
         settings.punctuation_mode = match self.punctuation {
             PunctuationSetting::FollowLanguage => PunctuationMode::FollowLanguage,
             PunctuationSetting::AlwaysFullwidth => PunctuationMode::AlwaysFullwidth,
@@ -240,6 +255,9 @@ pub enum Edit {
     ShiftToggle(ShiftToggle),
     ToggleEnglishMode,
     TogglePunctuationRepeat,
+    TogglePagingArrows,
+    TogglePagingMinusEqual,
+    TogglePagingBrackets,
 }
 
 impl Edit {
@@ -305,6 +323,21 @@ impl Edit {
                 fields.insert(
                     "punctuation_repeat".into(),
                     json!(!config.keys.punctuation_repeat),
+                );
+            }
+            Self::TogglePagingArrows => {
+                fields.insert("paging_arrows".into(), json!(!config.keys.paging_arrows));
+            }
+            Self::TogglePagingMinusEqual => {
+                fields.insert(
+                    "paging_minus_equal".into(),
+                    json!(!config.keys.paging_minus_equal),
+                );
+            }
+            Self::TogglePagingBrackets => {
+                fields.insert(
+                    "paging_brackets".into(),
+                    json!(!config.keys.paging_brackets),
                 );
             }
         }
@@ -377,10 +410,15 @@ impl SettingsStore {
     }
 
     fn accept(&mut self, config: Config) {
+        // Paging bindings are read on the next key. Keep the current candidate
+        // page and any partial selection when only the bindings change.
+        self.config.keys.paging_arrows = config.keys.paging_arrows;
+        self.config.keys.paging_minus_equal = config.keys.paging_minus_equal;
+        self.config.keys.paging_brackets = config.keys.paging_brackets;
         if self.config != config {
-            self.config = config;
             self.revision = self.revision.wrapping_add(1);
         }
+        self.config = config;
     }
 
     pub fn refresh(&mut self) -> Result<()> {
@@ -545,15 +583,17 @@ pub mod tests {
         store.refresh().unwrap();
         assert_eq!(store.current().0.candidate_size, CandidateSize::Medium);
         assert_eq!(store.current().0.keys, KeySettings::default());
-        // A file without the field uses the default, always full width.
+        assert_eq!(
+            Config::default().punctuation,
+            PunctuationSetting::FollowLanguage
+        );
         assert_eq!(
             store.current().0.punctuation,
-            PunctuationSetting::AlwaysFullwidth
+            PunctuationSetting::FollowLanguage
         );
         store
             .save(Edit::CandidateSize(CandidateSize::ExtraLarge))
             .unwrap();
-        store.save(Edit::TogglePunctuation).unwrap();
         store.save(Edit::TogglePunctuation).unwrap();
 
         let mut second = scratch.store();
@@ -584,6 +624,22 @@ pub mod tests {
         );
         let fields = read_fields(&second.path, stamp(&second.path).unwrap()).unwrap();
         assert_eq!(fields["punctuation"], json!("follow_language"));
+    }
+
+    #[test]
+    fn explicitly_saved_fullwidth_mode_survives_unrelated_edits() {
+        let scratch = Scratch::new();
+        scratch.external_save(r#"{"punctuation":"always_fullwidth"}"#, 1);
+        let mut store = scratch.store();
+        store.refresh().unwrap();
+        assert_eq!(
+            store.current().0.punctuation,
+            PunctuationSetting::AlwaysFullwidth
+        );
+
+        store.save(Edit::ToggleIncognito).unwrap();
+        let fields = read_fields(&store.path, stamp(&store.path).unwrap()).unwrap();
+        assert_eq!(fields["punctuation"], json!("always_fullwidth"));
     }
 
     #[test]
@@ -645,6 +701,59 @@ pub mod tests {
         );
         let fields = read_fields(&second.path, stamp(&second.path).unwrap()).unwrap();
         assert_eq!(fields["future"], json!(true));
+    }
+
+    #[test]
+    fn paging_keys_default_on_and_round_trip_independently() {
+        let scratch = Scratch::new();
+        scratch.external_save(r#"{"future":{"enabled":true}}"#, 1);
+        let mut writer = scratch.store();
+        let mut reader = scratch.store();
+        reader.refresh().unwrap();
+        let revision = reader.current().1;
+        let all = PagingKeys {
+            arrows: true,
+            minus_equal: true,
+            brackets: true,
+        };
+        assert_eq!(reader.current().0.engine_settings().paging_keys, all);
+
+        for (edit, field, expected) in [
+            (
+                Edit::TogglePagingArrows,
+                "paging_arrows",
+                PagingKeys {
+                    arrows: false,
+                    ..all
+                },
+            ),
+            (
+                Edit::TogglePagingMinusEqual,
+                "paging_minus_equal",
+                PagingKeys {
+                    minus_equal: false,
+                    ..all
+                },
+            ),
+            (
+                Edit::TogglePagingBrackets,
+                "paging_brackets",
+                PagingKeys {
+                    brackets: false,
+                    ..all
+                },
+            ),
+        ] {
+            for (enabled, settings) in [(false, expected), (true, all)] {
+                writer.save(edit).unwrap();
+                reader.refresh().unwrap();
+                assert_eq!(reader.current().0.engine_settings().paging_keys, settings);
+                assert_eq!(reader.current().1, revision);
+                let fields = read_fields(&writer.path, stamp(&writer.path).unwrap()).unwrap();
+                assert_eq!(fields[field], json!(enabled));
+                assert_eq!(fields["future"], json!({"enabled":true}));
+            }
+        }
     }
 
     pub struct Scratch(PathBuf);
@@ -821,10 +930,12 @@ pub mod tests {
         assert_eq!(parsed["future"], json!({"标签":"中日英","items":[null,42]}));
     }
 
-    // The engine default follows the language; this IME defaults to full width.
     fn default_engine_settings() -> Settings {
         Settings {
-            punctuation_mode: PunctuationMode::AlwaysFullwidth,
+            paging_keys: PagingKeys {
+                minus_equal: true,
+                ..PagingKeys::default()
+            },
             ..Settings::default()
         }
     }

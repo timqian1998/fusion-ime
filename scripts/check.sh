@@ -53,6 +53,8 @@ if [ -f tools/test_export_public.py ]; then
     python -B -m unittest tools.test_export_public tools.test_pages_workflow
 fi
 python tools/build_icons.py --check
+# These compare real words and names, so they need the full dictionaries.
+cargo test --quiet --release -p fusion-cli --test candidates --test session -- --ignored
 cargo run --quiet --release -p fusion-cli -- latency
 cargo run --quiet --release -p fusion-cli -- latency --long-guard
 cargo run --quiet --release -p fusion-cli -- memory

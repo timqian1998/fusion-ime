@@ -168,7 +168,7 @@ struct ContainerView: View {
         List {
             Section {
                 Text(dictionaryStatus)
-                Text("App 版本 \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0")")
+                Text("App 版本 \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")")
                 Text("引擎版本 \(Engine.version)")
                 Text("融合输入法采用 GPL-3.0-only 许可证。随包词典使用各数据源的许可证。")
                     .foregroundStyle(.secondary)

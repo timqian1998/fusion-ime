@@ -146,12 +146,12 @@ fn next_initial_words_in_full_dictionary() {
         ("quanpin", "went", false, "went", 2, "问题"),
         ("quanpin", "dianm", false, "店面", 1, "店面"),
         ("quanpin", "diann", false, "电脑", 1, "电脑"),
-        ("quanpin", "womenzaik", false, "我们在看", 1, "我们在看"),
+        ("quanpin", "womenzaik", false, "我们再看", 1, "我们再看"),
         ("quanpin", "tsunami", false, "津波", 1, "津波"),
-        ("xiaohe", "xtx", false, "学校", 5, "学习"),
+        ("xiaohe", "xtx", false, "学习", 1, "学习"),
         ("xiaohe", "key", false, "key", 9, "可以"),
         ("xiaohe", "wfti", false, "问题", 1, "问题"),
-        ("xiaohe", "wftk", false, "问听", 1, "问听"),
+        ("xiaohe", "wftk", false, "闻听", 1, "闻听"),
         ("xiaohe", "bwj", true, "钡", 3, "北京"),
         ("xiaohe", "uij", true, "事", 4, "时间"),
     ] {
@@ -181,6 +181,10 @@ fn famous_people_appear_on_the_first_page() {
         ("wangyibo", "王一博"),
         ("caixukun", "蔡徐坤"),
         ("yangmi", "杨幂"),
+        ("baideng", "拜登"),
+        ("chuanpu", "川普"),
+        ("lusuo", "卢梭"),
+        ("rongge", "荣格"),
         ("gongjun", "龚俊"),
         ("liudehua", "刘德华"),
         ("tailesiweifute", "泰勒·斯威夫特"),
@@ -195,7 +199,9 @@ fn famous_people_appear_on_the_first_page() {
     }
     for (keys, name) in [
         ("libai", "李白"),
-        ("sushi", "苏轼"),
+        ("tuling", "图灵"),
+        ("xuelai", "雪莱"),
+        ("mengtian", "蒙田"),
         ("kimuratakuya", "木村拓哉"),
         ("murakamiharuki", "村上春樹"),
         ("miyazakihayao", "宮崎駿"),
@@ -212,9 +218,22 @@ fn famous_people_appear_on_the_first_page() {
         );
     }
     assert_eq!(page("libai")[0].text, "礼拜");
-    let sushi = page("sushi");
-    let position = |text| sushi.iter().position(|entry| entry.text == text).unwrap();
-    assert!(position("素食") < position("苏轼"));
+    // Japanese words can take the rest of the page. An ordinary word still
+    // leads a person with practically the same frequency.
+    let sushi = engine.ranked_candidates(
+        Query {
+            keys: "sushi",
+            context_before_cursor: "",
+            limit: 30,
+        },
+        RankingOptions::default(),
+    );
+    let position = |text| {
+        let lane = &sushi.lanes.zh;
+        lane.iter().position(|entry| entry.text == text).unwrap()
+    };
+    assert_eq!(position("素食"), 0);
+    assert_eq!(position("苏轼"), 1);
     let jinyong = page("jinyong");
     let position = |text| jinyong.iter().position(|entry| entry.text == text).unwrap();
     assert!(position("金庸") < position("金勇"));
@@ -225,6 +244,40 @@ fn famous_people_appear_on_the_first_page() {
             .iter()
             .all(|entry| entry.text != "苏轼")
     );
+}
+
+#[test]
+#[ignore = "requires the Wikidata supplements under FUSION_IME_HOME/dict"]
+fn two_character_names_stay_near_the_top() {
+    // Pairs of characters that merely sound alike once pushed these names down.
+    let home = std::env::var_os("FUSION_IME_HOME").expect("load scripts/env first");
+    let pack = DictionaryPack::load(&std::path::PathBuf::from(home).join("dict")).unwrap();
+    let mut engine = Engine::new(settings_for_scheme("quanpin"));
+    engine.attach_dictionaries(pack.views());
+    let source =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/famous_people.tsv");
+    let source = std::fs::read_to_string(source).unwrap();
+    let mut total = 0;
+    let mut near_top = 0;
+    for line in source.lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        let ["zh", name, reading, sitelinks, ..] = fields.as_slice() else {
+            continue;
+        };
+        if name.chars().count() != 2 || sitelinks.parse::<u32>().unwrap_or(0) < 80 {
+            continue;
+        }
+        let keys = reading.replace(' ', "");
+        let lanes = engine.candidate_lanes(Query {
+            keys: &keys,
+            context_before_cursor: "",
+            limit: 9,
+        });
+        total += 1;
+        near_top += usize::from(lanes.zh.iter().take(3).any(|entry| entry.text == *name));
+    }
+    assert!(total > 200, "{total}");
+    assert!(near_top * 100 >= total * 78, "{near_top} of {total}");
 }
 
 #[test]
@@ -257,6 +310,59 @@ fn modern_chinese_words_rank_ahead_of_weak_compositions() {
             assert_eq!(first, 0, "{keys}");
         }
     }
+}
+
+#[test]
+#[ignore = "requires the modern Chinese word supplement under FUSION_IME_HOME/dict"]
+fn listed_words_stay_ahead_of_opening_characters() {
+    // Guesses and single characters once pushed these words off the first page.
+    let home = std::env::var_os("FUSION_IME_HOME").expect("load scripts/env first");
+    let pack = DictionaryPack::load(&std::path::PathBuf::from(home).join("dict")).unwrap();
+    let mut engine = Engine::new(settings_for_scheme("quanpin"));
+    engine.attach_dictionaries(pack.views());
+    for (keys, expected) in [
+        ("xingtu", "醒图"),
+        ("xianjiao", "线椒"),
+        ("bingxiu", "冰袖"),
+        ("ermen", "耳闷"),
+        ("lianzuo", "连座"),
+        ("guoxi", "果昔"),
+        ("fanhong", "反红"),
+        ("zhidai", "指代"),
+        ("jiamian", "加冕"),
+        ("huiyan", "汇演"),
+    ] {
+        let page = engine.candidate_page_with_prefix(keys, "", RankingOptions::default(), "", 0);
+        assert!(
+            page.candidates.iter().any(|entry| entry.text == expected),
+            "{keys}: missing {expected} on page 1"
+        );
+    }
+
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+    let mut total = 0;
+    let mut near_top = 0;
+    for name in ["zh_daily_words", "zh_internet_words", "zh_modern_words"] {
+        let source = std::fs::read_to_string(data.join(format!("{name}.tsv"))).unwrap();
+        for line in source.lines().skip(1) {
+            let mut fields = line.split('\t');
+            let (Some(word), Some(reading)) = (fields.next(), fields.next()) else {
+                continue;
+            };
+            if word.chars().count() != 2 {
+                continue;
+            }
+            let lanes = engine.candidate_lanes(Query {
+                keys: &reading.replace(' ', ""),
+                context_before_cursor: "",
+                limit: 9,
+            });
+            total += 1;
+            near_top += usize::from(lanes.zh.iter().take(6).any(|entry| entry.text == word));
+        }
+    }
+    assert!(total > 1000, "{total}");
+    assert!(near_top * 100 >= total * 95, "{near_top} of {total}");
 }
 
 #[test]

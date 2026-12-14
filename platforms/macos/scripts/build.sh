@@ -9,6 +9,10 @@ if [ "$(uname -s)" != Darwin ] || [ "$(uname -m)" != arm64 ]; then
     exit 1
 fi
 
+# All platforms share the workspace version in the root Cargo.toml.
+package=$(cargo pkgid -p fusion-ffi)
+version=${package##*[#@]}
+
 output=$(sh platforms/macos/scripts/output-dir.sh)
 mkdir -p "$output"
 stage=$(mktemp -d "$output/build.XXXXXXXX")
@@ -16,6 +20,15 @@ trap 'rm -rf "$stage"' EXIT
 trap 'exit 1' HUP INT TERM
 
 export MACOSX_DEPLOYMENT_TARGET=13.0
+
+# Panic locations in dependencies embed source paths. Same mapping as
+# tools/build_environment.py; the last matching prefix wins.
+encoded=${CARGO_ENCODED_RUSTFLAGS:-$(printf '%s' "${RUSTFLAGS:-}" | tr -s ' ' '\037')}
+for map in "$HOME=/build-home" "$(cd "${CARGO_HOME:-$HOME/.cargo}" && pwd -P)=/cargo" "$PWD=/workspace"; do
+    encoded="${encoded:+$encoded$(printf '\037')}--remap-path-prefix=$map"
+done
+export CARGO_ENCODED_RUSTFLAGS="$encoded"
+
 dictionary=${FUSION_IME_BUNDLE_DICT:-}
 if [ -n "$dictionary" ]; then
     # The release pack requires both prediction tables, which verify-dict
@@ -48,7 +61,11 @@ swift build --disable-sandbox --package-path platforms/macos --scratch-path "$ou
 app="$stage/FusionIME.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/fusion-imk" "$app/Contents/MacOS/"
+# The debug symbol table lists source and object file paths. Function names
+# stay, so crash reports remain readable.
+/usr/bin/strip -S "$app/Contents/MacOS/fusion-imk"
 cp platforms/macos/bundle/Info.plist "$app/Contents/"
+/usr/bin/plutil -replace CFBundleShortVersionString -string "$version" "$app/Contents/Info.plist"
 cp -R platforms/macos/bundle/*.lproj "$app/Contents/Resources/"
 cp data/shuangpin_schemes.json "$app/Contents/Resources/"
 # Distribution needs the project license and third-party notices (T47);
@@ -81,6 +98,14 @@ fi
 /usr/bin/plutil -lint "$app/Contents/Info.plist" "$app/Contents/Resources/"*.lproj/*.strings
 /usr/bin/codesign --force --sign - "$app"
 /usr/bin/codesign --verify --strict --verbose=2 "$app"
+
+# Nothing in the app may name the home folder of the machine that built it.
+# grep exits with 1 when it finds nothing and 2 when it cannot search.
+leaks=$(LC_ALL=C /usr/bin/grep -rlaiF -- "$HOME" "$app") || [ $? -eq 1 ]
+if [ -n "$leaks" ]; then
+    printf 'These files contain a path from this machine:\n%s\n' "$leaks" >&2
+    exit 1
+fi
 
 if [ -n "$dictionary" ]; then
     env -u FUSION_IME_HOME "$app/Contents/MacOS/fusion-imk" --self-test-bundled

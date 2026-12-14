@@ -327,12 +327,16 @@ struct Path<'a> {
     strongest_bigram: u32,
 }
 
+/// How many rare two-syllable words may precede the characters that open the input.
+const RARE_WORDS_IN_HEAD: usize = 2;
+
 #[derive(Clone)]
 struct Decoded<'a> {
     full: Vec<Path<'a>>,
     prefixes: Vec<Opening<'a>>,
     compatible_first_page: bool,
     sentence_alternatives: bool,
+    modern_short: bool,
 }
 
 // Opening words are never extended by the decoder. Keep their borrowed
@@ -584,6 +588,27 @@ impl<'a> Path<'a> {
             && !self.auxiliary
     }
 
+    fn common_whole_word(&self, min_frequency_ppb: u32) -> bool {
+        self.words == 1
+            && self.syllables() > 1
+            && self.phonetics.quality == 0
+            && self.phonetics.fuzzy_count == 0
+            && !self.auxiliary
+            && !self.whole_input_only
+            && self.word_frequency >= min_frequency_ppb as f32 / 1_000_000_000.0
+    }
+
+    /// An ordinary dictionary word that spells the whole input exactly.
+    fn exact_listed_word(&self, syllables: usize) -> bool {
+        self.words == 1
+            && self.syllables() == syllables
+            && self.phonetics.quality == 0
+            && self.phonetics.fuzzy_count == 0
+            && !self.auxiliary
+            && !self.whole_input_only
+            && !self.is_person_name
+    }
+
     fn common_exact_reading(&self, config: &RankingConfig) -> bool {
         // Single-character input has its own language and kana reserves.
         if self.syllables() < 2
@@ -663,6 +688,7 @@ pub(super) fn query<'d>(
     settings: &Settings,
     for_correction: bool,
     reserve_after_foreign_context: bool,
+    check_abbreviation_competitor: bool,
     mut exact_text: Option<&mut HashSet<String>>,
     mut cache: Option<&mut WordCache<'d>>,
     mut incremental: Option<&mut incremental::Cache<'d>>,
@@ -723,6 +749,7 @@ pub(super) fn query<'d>(
             mut full,
             mut prefixes,
             sentence_alternatives,
+            modern_short,
             ..
         } = if let Some(decoded) = cached {
             decoded.clone()
@@ -762,7 +789,8 @@ pub(super) fn query<'d>(
                 full.iter().position(|path| {
                     path.syllables() == 1 && path.phonetics.fuzzy_count == 0 && !path.auxiliary
                 })
-            } else if lattice.keys() != "made"
+            } else if !modern_short
+                && lattice.keys() != "made"
                 && let Some(first) = first.filter(|path| !path.auxiliary && path.words > 1)
             {
                 let exact_word = |path: &Path<'_>| {
@@ -780,6 +808,16 @@ pub(super) fn query<'d>(
                         // A longer established name can lead a composed guess on
                         // exact input if no ordinary complete word competes.
                         !first.supported_composition(config)
+                            || previous_word.is_none()
+                                && word.syllables() == 2
+                                && !word.is_person_name
+                                && word.common_whole_word(10_000)
+                            // A full hit disables the sentence model, so the
+                            // composition here only carries the older counts.
+                            || previous_word.is_none()
+                                && word.syllables() >= 4
+                                && !word.is_person_name
+                                && word.common_whole_word(100)
                             || word.is_person_name
                                 && !word.whole_input_only
                                 && word.syllables() >= 3
@@ -794,10 +832,21 @@ pub(super) fn query<'d>(
             if let Some(position) = promote {
                 full[..=position].rotate_right(1);
             }
+            if !for_correction && full.first().is_some_and(|path| path.syllables() == 2) {
+                order_whole_input_pair(&mut full, lexicon, bigram, config);
+            }
             if settings.languages.japanese && !for_correction {
                 evidence.common_exact = full
                     .iter()
-                    .find(|path| path.common_exact_reading(config))
+                    .find(|path| {
+                        (!modern_short || path.words == 1) && path.common_exact_reading(config)
+                    })
+                    .map(Path::candidate);
+            }
+            if check_abbreviation_competitor {
+                evidence.abbreviation_competitor = full
+                    .iter()
+                    .find(|path| path.common_whole_word(10_000))
                     .map(Path::candidate);
             }
             // Names late in the lane may sit behind many opening characters.
@@ -862,7 +911,11 @@ pub(super) fn query<'d>(
                     Some(best)
                 };
                 if let Some(best) = best {
-                    evidence.protectable_reading = best.protectable_reading(config);
+                    // Corpus counts put new short alternatives on the page.
+                    // They alone do not identify the input language.
+                    let display_composition = modern_short && best.words > 1;
+                    evidence.protectable_reading =
+                        !display_composition && best.protectable_reading(config);
                     evidence.low_evidence_composition =
                         best.words > 1 && best.contains_low_evidence;
                     evidence.partial_completion = quality == 2 && best.syllables() == 1;
@@ -870,7 +923,7 @@ pub(super) fn query<'d>(
                         evidence.observe_word(best.word_frequency, best.phonetics.fuzzy_count != 0);
                     } else if best.words > 1 && !best.auxiliary {
                         evidence.observe_composition(
-                            best.supported_composition(config),
+                            !display_composition && best.supported_composition(config),
                             best.isolated_singles == best.syllables(),
                         );
                     }
@@ -936,14 +989,45 @@ pub(super) fn query<'d>(
             let words = prefixes.partition_point(|path| category(path) == 0);
             let first_common = prefixes.partition_point(|path| category(path) <= 1);
             let opening_words = words.min(2);
+            let dynamic = quality == 0 && !best.auxiliary && !for_correction;
+            let mut rest = Vec::new();
             ordered_paths.extend(full.by_ref().take(3).map(DisplayPath::Full));
+            if dynamic {
+                evidence.name_only_alternatives_in_head = ordered_paths.len() > 1
+                    && ordered_paths[1..].iter().all(|path| {
+                        matches!(path, DisplayPath::Full(path) if path.whole_input_only && path.is_person_name)
+                    });
+                // Listed words stay ahead of the characters that only open the input.
+                let mut rare_words = if best.syllables() == 2 {
+                    RARE_WORDS_IN_HEAD
+                } else {
+                    0
+                };
+                for path in full.by_ref() {
+                    let common =
+                        path.words > 1 || path.common_whole_word(config.chinese_common_word_ppb);
+                    let rare = !common && rare_words > 0 && path.exact_listed_word(2);
+                    rare_words -= usize::from(rare);
+                    if common || rare {
+                        ordered_paths.push(DisplayPath::Full(path));
+                    } else {
+                        rest.push(path);
+                    }
+                }
+            }
+            let common_end = if dynamic {
+                words.saturating_add(config.page_size).min(first_common)
+            } else {
+                first_common
+            };
             ordered_paths.extend(prefixes[..opening_words].iter().map(DisplayPath::Opening));
+            ordered_paths.extend(prefixes[words..common_end].iter().map(DisplayPath::Opening));
+            ordered_paths.extend(rest.into_iter().chain(full).map(DisplayPath::Full));
             ordered_paths.extend(
-                prefixes[words..first_common]
+                prefixes[common_end..first_common]
                     .iter()
                     .map(DisplayPath::Opening),
             );
-            ordered_paths.extend(full.map(DisplayPath::Full));
             ordered_paths.extend(
                 prefixes[opening_words..words]
                     .iter()
@@ -967,6 +1051,17 @@ pub(super) fn query<'d>(
             );
             ordered_paths.extend(full.map(DisplayPath::Full));
             ordered_paths.extend(prefixes.iter().map(DisplayPath::Opening));
+        }
+        if modern_short
+            && best.is_some_and(|path| {
+                path.syllables() == 2 && path.common_whole_word(config.chinese_common_word_ppb)
+            })
+            && ordered_paths.len() > 3
+            && let Some(index) = ordered_paths[..3]
+                .iter()
+                .position(|path| matches!(path, DisplayPath::Full(path) if path.words > 1))
+        {
+            ordered_paths[index..=3].rotate_left(1);
         }
         for path in ordered_paths {
             let opening;
@@ -1013,6 +1108,15 @@ pub(super) fn query<'d>(
                     evidence.weak_compositions.insert(path.text.to_string());
                 }
                 let entry = path.candidate();
+                if settings.languages.japanese
+                    && !for_correction
+                    && covers_input
+                    && (1..3).contains(&ordered.len())
+                    && path.is_person_name
+                    && path.common_whole_word(config.chinese_common_word_ppb)
+                {
+                    evidence.established_name_word.get_or_insert(ordered.len());
+                }
                 // Keep room for a completion when all displayed exact hits are
                 // opening words and a weaker parse can consume the remaining keys.
                 if !all_direct
@@ -1211,18 +1315,28 @@ fn decode<'d>(
     } else {
         0
     };
-    let mut sentence_alternatives = sentence_syllables >= 4;
+    let word_model = bigram.and_then(Dictionary::zh_word_model);
+    let modern_short = word_model.is_some()
+        && graph.previous_word.is_none()
+        && (2..=3).contains(&sentence_syllables);
+    let sparse = word_model.is_some_and(|model| model.has_sparse_pairs())
+        && (modern_short || sentence_syllables >= 8);
+    let mut sentence_alternatives = sentence_syllables >= 4 || modern_short;
     // Fill the gap between two-syllable word lookup and the sentence model.
     // Score only complete two-word paths, after preserving exact word hits.
-    let mut short_phrase = sentence_syllables == 3 && graph.previous_word.is_none();
-    let short_word_model = short_phrase
-        .then(|| bigram.and_then(Dictionary::zh_word_model))
-        .flatten();
-    // Longer compositions use the existing model and its cheaper beam bounds.
-    let mut sentence = (4..=7).contains(&sentence_syllables).then(|| {
-        // Preserve the established context score after a partial selection.
-        sentence::Model::new(graph.lexicon, bigram, graph.previous_word.is_none())
-    });
+    let mut short_phrase =
+        (!modern_short || sparse) && sentence_syllables == 3 && graph.previous_word.is_none();
+    let scoring = if sparse {
+        sentence::Scoring::SparseWittenBell
+    } else if modern_short || word_model.is_some() && sentence_syllables >= 4 {
+        sentence::Scoring::WittenBell
+    } else if (4..=7).contains(&sentence_syllables) {
+        sentence::Scoring::Legacy
+    } else {
+        sentence::Scoring::Outgoing
+    };
+    let mut sentence = (scoring != sentence::Scoring::Outgoing)
+        .then(|| sentence::Model::new(graph.lexicon, bigram, scoring, modern_short));
     let mut positions: Vec<Position<'d>> = (0..=end).map(|_| Position::default()).collect();
     positions[0].paths.push(Path {
         text: Cow::Borrowed(""),
@@ -1251,7 +1365,12 @@ fn decode<'d>(
     let mut has_rare_form = false;
     let mut prefixes = Vec::new();
     let incremental = incremental.filter(|_| {
-        !all_direct && sentence.is_none() && !single_syllable && cheapest[0] != usize::MAX
+        // For these lengths a complete dictionary hit may switch the scoring
+        // mode at offset zero. A saved prefix cannot make that decision.
+        !all_direct
+            && (sentence_syllables == 0 || sentence_syllables >= 8)
+            && !single_syllable
+            && cheapest[0] != usize::MAX
     });
     let gates = incremental::Gates {
         cheapest: &cheapest,
@@ -1264,6 +1383,7 @@ fn decode<'d>(
             beam,
             sentence_alternatives,
             show_openings,
+            scoring,
             &mut positions,
             &mut prefixes,
         )
@@ -1369,6 +1489,8 @@ fn decode<'d>(
             continue;
         }
         if start == 0
+            && (3..=7).contains(&sentence_syllables)
+            && !modern_short
             && (sentence_alternatives || short_phrase)
             && matches
                 .iter()
@@ -1379,7 +1501,7 @@ fn decode<'d>(
             sentence_alternatives = false;
             short_phrase = false;
         }
-        if sentence.is_some() {
+        if sentence.is_some() && !modern_short && !sparse {
             active_beam = beam.min(12);
         }
         // Broad initials matches probe the same follower lists for every word
@@ -1417,35 +1539,36 @@ fn decode<'d>(
             paths
                 .iter()
                 .zip(&outgoing)
-                .map(|(path, outgoing)| {
+                .enumerate()
+                .map(|(index, (path, outgoing))| {
                     if path.words == 1
                         && path.syllables() <= 2
                         && path.phonetics.cost == 0
                         && !path.is_person_name
                         && path.word_frequency > 0.0
                     {
-                        let context = short_word_model
-                            .zip(path.last)
-                            .and_then(|(model, id)| model.context(id));
-                        let bonus = if sentence::is_verb(&path.text) {
+                        if sentence::is_verb(&path.text) {
                             let objects = matches
                                 .iter()
                                 .filter(phrase_objects)
                                 .filter(|word| path.syllables() + word.reading.len() / 2 == 3);
                             sentence::object_slot_bonus(objects.map(|word| {
-                                let (count, bonus) =
-                                    outgoing.map_or((0, 0.0), |scores| scores.score(word.entry.id));
-                                let score = word.log_frequency
-                                    + bonus
-                                    + sentence::short_pair_lift(context, &word.entry, count);
+                                let (_, bonus) = if let Some(contexts) = &sentence_contexts {
+                                    let inverse_count = sentence.as_ref().map_or(0.0, |model| {
+                                        model.inverse_unigram_count(word.entry.id)
+                                    });
+                                    contexts[index].score(&word.entry, None, inverse_count)
+                                } else {
+                                    outgoing.map_or((0, 0.0), |scores| scores.score(word.entry.id))
+                                };
+                                let score = word.log_frequency + bonus;
                                 (word.entry.word, score)
                             }))
                         } else {
                             0.0
-                        };
-                        (bonus, context)
+                        }
                     } else {
-                        (0.0, None)
+                        0.0
                     }
                 })
                 .collect::<Vec<_>>()
@@ -1473,7 +1596,7 @@ fn decode<'d>(
                 }
             }
         }
-        let allows_sentence_words = sentence.is_some();
+        let allows_sentence_words = sentence.is_some() && !sparse;
         let matches = || {
             matches.iter().filter(|word| {
                 // 鱻 is available by its exact single-character reading in the paged list.
@@ -1496,13 +1619,14 @@ fn decode<'d>(
                 continue;
             }
             let mut unigram = word.score(fuzzy_penalty);
-            if sentence.is_some() {
+            if sentence.is_some() && !sparse {
                 unigram -= sentence::WORD_COST;
                 if word.entry.low_evidence() && (start > 0 || word.end < end) {
                     unigram -= sentence::LOW_EVIDENCE_COST;
                 }
             }
-            if start == 0
+            if config.chinese_word_bigram_weight != 0
+                && start == 0
                 && word.end == end
                 && (!word.entry.whole_input_only || word.entry.low_evidence())
                 && let Some(bigram) = bigram
@@ -1573,6 +1697,9 @@ fn decode<'d>(
             let boundary = sentence
                 .as_mut()
                 .and_then(|model| model.first_character(word.entry.word));
+            let inverse_count = sentence
+                .as_ref()
+                .map_or(0.0, |model| model.inverse_unigram_count(word.entry.id));
             for (index, (previous, outgoing)) in paths.iter().zip(&outgoing).enumerate() {
                 // An exact but sparsely attested segment needs an adjacent
                 // ordinary word. Two weak segments cannot support each other.
@@ -1591,24 +1718,24 @@ fn decode<'d>(
                 if cutoff.is_some_and(|(old, _)| cost > old) && !word.auxiliary {
                     continue;
                 }
-                let (bigram_count, bonus, observed) = if let Some(contexts) = &sentence_contexts {
-                    contexts[index].score(&word.entry, boundary)
+                let (count, bonus) = if let Some(contexts) = &sentence_contexts {
+                    contexts[index].score(&word.entry, boundary, inverse_count)
                 } else if without_bigram {
-                    (0, 0.0, 0)
+                    (0, 0.0)
                 } else {
-                    let (count, bonus) =
-                        outgoing.map_or((0, 0.0), |scores| scores.score(word.entry.id));
-                    (count, bonus, count)
+                    outgoing.map_or((0, 0.0), |scores| scores.score(word.entry.id))
                 };
                 let mut score = unigram + bonus;
-                if let Some(heads) = phrase_heads {
-                    let (verb_bonus, context) = heads[index];
-                    if previous.syllables() + word.reading.len() / 2 == 3 {
-                        // These features refine the path score only. Retain
-                        // the actual legacy counts for composition evidence.
-                        score += sentence::short_pair_lift(context, &word.entry, bigram_count);
-                        score += verb_bonus;
-                    }
+                if modern_short && sentence_syllables == 2 && word.end == end {
+                    // With a single possible transition, the absolute count
+                    // helps distinguish a common pair from a strong ratio
+                    // caused by a very rare predecessor.
+                    score += 0.35 * (count as f32).ln_1p();
+                }
+                if let Some(heads) = phrase_heads
+                    && previous.syllables() + word.reading.len() / 2 == 3
+                {
+                    score += heads[index];
                 }
                 if cutoff
                     .is_some_and(|(old, minimum)| cost == old && previous.score + score < minimum)
@@ -1616,6 +1743,14 @@ fn decode<'d>(
                 {
                     continue;
                 }
+                let bigram_count = sentence_contexts.as_ref().map_or(count, |contexts| {
+                    contexts[index].evidence(word.entry.id, count)
+                });
+                let observed = if modern_short {
+                    count
+                } else {
+                    count.max(bigram_count)
+                };
                 next.paths.push(previous.extend(
                     word,
                     score,
@@ -1640,27 +1775,39 @@ fn decode<'d>(
                 dependencies.end = dependencies.end.max(phrase.end);
                 let word = phrase.dictionary_word(graph.lexicon);
                 let mut unigram = phrase.score(word.as_ref());
-                if sentence.is_some() {
+                if sentence.is_some() && !sparse {
                     unigram -= sentence::WORD_COST;
                 }
                 let boundary = sentence
                     .as_mut()
                     .and_then(|model| model.first_character(&phrase.text));
+                let inverse_count = sentence
+                    .as_ref()
+                    .zip(word.as_ref())
+                    .map_or(0.0, |(model, word)| model.inverse_unigram_count(word.id));
                 let next = &mut positions[phrase.end];
                 for (index, previous) in paths.iter().enumerate().filter(|(_, path)| {
                     path.phonetics.cost == 0
                         && path.phonetics.fuzzy_count == 0
                         && !path.needs_sentence_anchor
                 }) {
-                    let (count, bonus, observed) = word.as_ref().map_or((0, 0.0, 0), |word| {
-                        if let Some(contexts) = &sentence_contexts {
-                            contexts[index].score(word, boundary)
-                        } else {
+                    let (count, bonus, observed) = match (&sentence_contexts, word.as_ref()) {
+                        (Some(contexts), Some(word)) => {
+                            let context = contexts[index];
+                            let (count, bonus) = context.score(word, boundary, inverse_count);
+                            let evidence = context.evidence(word.id, count);
+                            (evidence, bonus, count.max(evidence))
+                        }
+                        // An out-of-vocabulary learned phrase is an unseen
+                        // successor and receives the same backoff as any other.
+                        (Some(contexts), None) => (0, contexts[index].unobserved_lift(), 0),
+                        (None, Some(word)) => {
                             let (count, bonus) =
                                 outgoing[index].map_or((0, 0.0), |scores| scores.score(word.id));
                             (count, bonus, count)
                         }
-                    });
+                        (None, None) => (0, 0.0, 0),
+                    };
                     next.paths.push(previous.extend_phrase(
                         phrase,
                         word.as_ref().map(|word| word.id),
@@ -1726,18 +1873,216 @@ fn decode<'d>(
     let compatible_first_page = !has_rare_form;
     if !direct.is_empty() {
         cap_added_names(&mut direct);
+        if graph.max_quality == 0 && graph.previous_word.is_none() {
+            // Score a complete two-syllable dictionary word by its
+            // lexical entry. A second path from its component characters must
+            // not give the same spelling a different unigram rank.
+            full.retain(|path| {
+                if path.syllables() != 2 {
+                    return true;
+                }
+                let Some(word) = direct.iter_mut().find(|word| {
+                    word.phonetics.quality == 0
+                        && word.text_hash == path.text_hash
+                        && word.text == path.text
+                }) else {
+                    return true;
+                };
+                if word.is_person_name {
+                    // Training counts a name as its separate characters.
+                    word.strongest_bigram = word.strongest_bigram.max(path.strongest_bigram);
+                }
+                false
+            });
+        }
         // Reserve the tail up front so a broad initials match does not grow twice.
         full.reserve(direct.len() + nonstandard_direct.len());
         full.extend(direct);
         full.sort_unstable_by(|a, b| a.rank(b, end));
+        prefer_ordinary_word(&mut full);
     }
     nonstandard_direct.sort_unstable_by(|a, b| a.rank(b, end));
     full.extend(nonstandard_direct);
+    if modern_short {
+        order_short_compositions(&mut full, sentence_syllables, config);
+    }
     Decoded {
         full,
         prefixes,
         compatible_first_page,
         sentence_alternatives,
+        modern_short,
+    }
+}
+
+/// Put an ordinary word ahead of a person whose score is practically equal.
+fn prefer_ordinary_word(paths: &mut [Path<'_>]) {
+    const TIE: f32 = 0.15;
+    let exact_word = |path: &Path<'_>| {
+        path.words == 1
+            && path.phonetics.quality == 0
+            && path.phonetics.fuzzy_count == 0
+            && !path.auxiliary
+    };
+    let Some(name) = paths.iter().position(exact_word) else {
+        return;
+    };
+    if !paths[name].is_person_name {
+        return;
+    }
+    let word = paths[name..]
+        .iter()
+        .position(|path| exact_word(path) && !path.is_person_name && !path.whole_input_only)
+        .map(|offset| name + offset);
+    if let Some(word) = word
+        && paths[word].syllables() == paths[name].syllables()
+        && paths[name].score - paths[word].score < TIE
+    {
+        paths[name..=word].rotate_right(1);
+    }
+}
+
+fn order_short_compositions(paths: &mut Vec<Path<'_>>, syllables: usize, config: &RankingConfig) {
+    let whole_word = |path: &Path<'_>| {
+        path.words == 1 && !path.whole_input_only && path.syllables() == syllables
+    };
+    let best_word = paths
+        .iter()
+        .find(|path| whole_word(path))
+        .map(|path| path.score);
+    let common_pair = syllables == 2
+        && paths
+            .iter()
+            .any(|path| whole_word(path) && path.common_whole_word(config.chinese_common_word_ppb));
+    let min_count = config.chinese_composition_min_bigram.max(1);
+    if best_word.is_none()
+        && (syllables == 3
+            || !paths
+                .iter()
+                .any(|path| path.words > 1 && path.strongest_bigram >= min_count))
+    {
+        // With no word hit the normal beam supplies a fallback even when the
+        // model lacks enough evidence for a reserved two-character pair.
+        return;
+    }
+    let mut alternatives = Vec::new();
+    paths.retain(|path| {
+        if path.words <= 1 {
+            return true;
+        }
+        let limit = if common_pair { 1 } else { 3 };
+        let enough_evidence = path.strongest_bigram >= min_count;
+        let strong_alternative =
+            syllables == 2 || best_word.is_none_or(|best| path.score > best + 0.5);
+        if alternatives.len() < limit && enough_evidence && strong_alternative {
+            alternatives.push(path.clone());
+        }
+        false
+    });
+    let protected = if common_pair { 4 } else { 1 };
+    let insert = paths
+        .iter()
+        .enumerate()
+        .filter(|(_, path)| whole_word(path))
+        .take(protected)
+        .last()
+        .map_or(0, |(index, _)| index + 1);
+    // A name the corpus shows at least as often as every guess leads them.
+    // The best remaining one follows the first guess.
+    let count = alternatives
+        .iter()
+        .map(|path| path.strongest_bigram)
+        .max()
+        .map_or(min_count, |count| count.max(min_count));
+    let exact_name = |path: &Path<'_>| {
+        path.is_person_name
+            && path.syllables() == syllables
+            && path.phonetics.quality == 0
+            && path.phonetics.fuzzy_count == 0
+    };
+    let mut guesses = insert;
+    for index in insert..paths.len() {
+        if exact_name(&paths[index]) && paths[index].strongest_bigram >= count {
+            paths[guesses..=index].rotate_right(1);
+            guesses += 1;
+        }
+    }
+    // Without a common word, guesses alone must not hide the next listed word either.
+    let exact_word = |path: &Path<'_>| !common_pair && path.exact_listed_word(syllables);
+    if syllables == 2 && alternatives.len() > 1 {
+        let mut place = 1;
+        for wanted in [&exact_word as &dyn Fn(&Path<'_>) -> bool, &exact_name] {
+            if let Some(offset) = paths[guesses..].iter().position(wanted) {
+                let path = paths.remove(guesses + offset);
+                alternatives.insert(place, path);
+                place += 1;
+            }
+        }
+    }
+    paths.splice(guesses..guesses, alternatives);
+}
+
+fn order_whole_input_pair(
+    paths: &mut [Path<'_>],
+    lexicon: Dictionary<'_>,
+    bigram: Option<Dictionary<'_>>,
+    config: &RankingConfig,
+) {
+    let exact_pair = |path: &Path<'_>| {
+        path.syllables() == 2
+            && path.phonetics.quality == 0
+            && path.phonetics.fuzzy_count == 0
+            && !path.auxiliary
+    };
+    // Compositions are few. Only look for a competing whole-input word if a
+    // composition is already ahead of it, and keep ordinary dictionary order.
+    let Some(first_pair) = paths
+        .iter()
+        .position(|path| path.words == 2 && exact_pair(path))
+    else {
+        return;
+    };
+    let Some(mut word) = paths[first_pair + 1..]
+        .iter()
+        .position(|path| path.whole_input_only && !path.is_person_name && exact_pair(path))
+        .map(|offset| first_pair + 1 + offset)
+    else {
+        return;
+    };
+    let prior = bigram
+        .and_then(Dictionary::zh_word_model)
+        .map_or(0.0, |model| {
+            let word = &paths[word];
+            let expected = model.unigram_denominator(0.0) * word.word_frequency;
+            let split_count = word.text.char_indices().nth(1).and_then(|(at, _)| {
+                let (left, right) = word.text.split_at(at);
+                let previous = lexicon.zh_word_id(left).ok().flatten()?;
+                let next = lexicon.zh_word_id(right).ok().flatten()?;
+                model.context(previous).map(|context| context.count(next))
+            });
+            // The word may have been counted as two tokens in training.
+            // When that count is available, it limits the dictionary prior.
+            split_count
+                .filter(|&count| count > 0)
+                .map_or(expected, |count| expected.min(count as f32 * (4.0 / 3.0)))
+        });
+    // Require several times the usual composition count as direct evidence,
+    // and scale that floor up when the whole-input word has a higher prior.
+    let minimum = (config
+        .chinese_composition_min_bigram
+        .max(1)
+        .saturating_mul(4) as f32)
+        .max(prior);
+    for pair in (first_pair..word).rev() {
+        let path = &paths[pair];
+        if path.words == 2
+            && exact_pair(path)
+            && path.reading == paths[word].reading
+            && (path.strongest_bigram as f32) < minimum
+        {
+            paths[pair..=word].rotate_left(1);
+            word -= 1;
+        }
     }
 }
 

@@ -70,6 +70,9 @@ pub enum Check {
     Incognito,
     ShapeCodes,
     PunctuationRepeat,
+    PagingArrows,
+    PagingMinusEqual,
+    PagingBrackets,
     Fuzzy(usize),
 }
 
@@ -82,6 +85,9 @@ impl Check {
             Self::Incognito => config.keys.incognito,
             Self::ShapeCodes => config.show_shape_codes,
             Self::PunctuationRepeat => config.keys.punctuation_repeat,
+            Self::PagingArrows => config.keys.paging_arrows,
+            Self::PagingMinusEqual => config.keys.paging_minus_equal,
+            Self::PagingBrackets => config.keys.paging_brackets,
             Self::Fuzzy(index) => FUZZY_GROUPS
                 .get(index)
                 .is_some_and(|group| config.fuzzy_enabled(group)),
@@ -103,6 +109,9 @@ impl Check {
             Self::Incognito => Edit::ToggleIncognito,
             Self::ShapeCodes => Edit::ToggleShapeCodes,
             Self::PunctuationRepeat => Edit::TogglePunctuationRepeat,
+            Self::PagingArrows => Edit::TogglePagingArrows,
+            Self::PagingMinusEqual => Edit::TogglePagingMinusEqual,
+            Self::PagingBrackets => Edit::TogglePagingBrackets,
             Self::Fuzzy(index) => Edit::ToggleFuzzy(FUZZY_GROUPS.get(index)?),
         })
     }
@@ -287,7 +296,7 @@ const INPUT: &[Row] = &[
     card(
         Icon::Punctuation,
         "标点",
-        Text("全角模式也转换英文标点，数字分隔符和英文直输用半角"),
+        Text("跟着整句话的语言选标点"),
         Widget::Dropdown(Dropdown::Punctuation),
         Top,
     ),
@@ -295,6 +304,26 @@ const INPUT: &[Row] = &[
         "连按切换中英文标点",
         Text("连按逗号可在「，」「、」「,」之间切换"),
         Toggle(Check::PunctuationRepeat),
+        Bottom,
+    ),
+    Row::Heading("翻页"),
+    card(
+        Icon::Keyboard,
+        "方向键 ← →",
+        Text("PageUp、PageDown 始终可用"),
+        Toggle(Check::PagingArrows),
+        Top,
+    ),
+    sub(
+        "减号、等号 - =",
+        Text("第一页按减号，仍打日语长音"),
+        Toggle(Check::PagingMinusEqual),
+        Middle,
+    ),
+    sub(
+        "书名号键《 》",
+        Text("Shift + 逗号、Shift + 句号"),
+        Toggle(Check::PagingBrackets),
         Bottom,
     ),
     Row::Heading("辅助码"),
@@ -504,6 +533,9 @@ mod tests {
             Check::Incognito,
             Check::ShapeCodes,
             Check::PunctuationRepeat,
+            Check::PagingArrows,
+            Check::PagingMinusEqual,
+            Check::PagingBrackets,
         ]
         .into_iter()
         .chain((0..FUZZY_GROUPS.len()).map(Check::Fuzzy))
@@ -561,6 +593,9 @@ mod tests {
                 Widget::Dropdown(Dropdown::Shift),
                 Widget::Dropdown(Dropdown::Punctuation),
                 Toggle(Check::PunctuationRepeat),
+                Toggle(Check::PagingArrows),
+                Toggle(Check::PagingMinusEqual),
+                Toggle(Check::PagingBrackets),
                 Widget::Dropdown(Dropdown::Auxiliary),
                 Toggle(Check::ShapeCodes),
                 Button(Action::ImportAuxiliary, "导入…"),

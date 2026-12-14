@@ -36,6 +36,188 @@ fn lexicon(direct: bool, frequency_scale: f32) -> Vec<u8> {
 }
 
 fn encode_lexicon(words: &mut [(&str, &str, f32)], frequency_scale: f32) -> Vec<u8> {
+    encode_lexicon_with_flags(words, frequency_scale, &[])
+}
+
+fn word_model(word_count: usize, transitions: &[[u32; 3]]) -> Vec<u8> {
+    let mut contexts = Vec::new();
+    let mut pairs = Vec::new();
+    let mut offset = 0;
+    for group in transitions.chunk_by(|a, b| a[0] == b[0]) {
+        let total = group.iter().map(|row| row[2]).sum::<u32>();
+        contexts.extend(
+            [group[0][0], offset, total]
+                .into_iter()
+                .flat_map(u32::to_le_bytes),
+        );
+        for &[_, next, count] in group {
+            pairs.extend([next, count].into_iter().flat_map(u32::to_le_bytes));
+            offset += 1;
+        }
+    }
+    let unigrams: Vec<_> = std::iter::once(word_count as u32 * 1000)
+        .chain(std::iter::repeat_n(1000, word_count))
+        .flat_map(u32::to_le_bytes)
+        .collect();
+    format::encode_chinese_word_model(0, [b"{}", &[], &contexts, &pairs, &[], &[], &unigrams])
+        .unwrap()
+}
+
+#[test]
+fn modern_short_phrases_keep_whole_words_and_supply_composed_alternatives() {
+    let mut words = [
+        ("为", "wei", 0.03),
+        ("喂", "wei", 0.02),
+        ("毛", "mao", 0.01),
+        ("猫", "mao", 0.02),
+        ("为毛", "wei mao", 0.0004),
+        ("围帽", "wei mao", 0.0003),
+        ("微毛", "wei mao", 0.0002),
+        ("喂毛了", "wei mao le", 0.000_001),
+        ("了", "le", 0.02),
+    ];
+    let lexicon = encode_lexicon(&mut words, 1.0);
+    let id = |text| words.iter().position(|word| word.0 == text).unwrap() as u32;
+    let mut transitions = [
+        [id("喂"), id("猫"), 850],
+        [id("猫"), id("了"), 500],
+        [id("猫"), id("猫"), 400],
+    ];
+    transitions.sort_unstable();
+    let bigram = word_model(words.len(), &transitions);
+    let dictionary =
+        DictionarySet::new([&lexicon, &bigram].map(|bytes| Dictionary::from_bytes(bytes).unwrap()))
+            .unwrap();
+    let mut engine = Engine::new(Settings::default());
+    engine.attach_dictionaries(dictionary);
+    let query = |keys| {
+        engine
+            .candidate_lanes(Query {
+                keys,
+                context_before_cursor: "",
+                limit: 9,
+            })
+            .zh
+            .into_iter()
+            .map(|entry| entry.text)
+            .collect::<Vec<_>>()
+    };
+
+    let two = query("weimao");
+    assert_eq!(&two[..4], ["为毛", "围帽", "微毛", "喂猫"]);
+    let three = query("weimaole");
+    assert_eq!(&three[..2], ["喂毛了", "喂猫了"]);
+    assert_eq!(query("weimaomao")[0], "喂猫猫");
+}
+
+#[test]
+fn an_exact_whole_input_pair_beats_weak_compositions_but_yields_to_attested_ones() {
+    let mut words = [
+        ("随", "sui", 0.02),
+        ("岁", "sui", 0.04),
+        ("碎", "sui", 0.02),
+        ("礼", "li", 0.02),
+        ("李", "li", 0.04),
+        ("粒", "li", 0.02),
+        ("随礼", "sui li", 0.04),
+    ];
+    let lexicon = encode_lexicon_with_flags(
+        &mut words,
+        1.0,
+        &[("随礼", format::CHINESE_WHOLE_INPUT_FLAG)],
+    );
+    let id = |text| words.iter().position(|word| word.0 == text).unwrap() as u32;
+    for (count, expected) in [(40, "随礼"), (125, "随礼"), (200, "岁李")] {
+        let mut transitions = [
+            [id("岁"), id("李"), count],
+            [id("碎"), id("粒"), 32],
+            [id("随"), id("礼"), 130],
+        ];
+        transitions.sort_unstable();
+        let bigram = word_model(words.len(), &transitions);
+        let dictionary = DictionarySet::new(
+            [&lexicon, &bigram].map(|bytes| Dictionary::from_bytes(bytes).unwrap()),
+        )
+        .unwrap();
+        let mut engine = Engine::new(Settings::default());
+        engine.attach_dictionaries(dictionary);
+        let candidates = engine.candidate_lanes(Query {
+            keys: "suili",
+            context_before_cursor: "",
+            limit: 9,
+        });
+        assert_eq!(candidates.zh[0].text, expected);
+        let rank = |word| candidates.zh.iter().position(|entry| entry.text == word);
+        assert!(rank("随礼").unwrap() < rank("碎粒").unwrap());
+    }
+}
+
+#[test]
+fn a_common_four_syllable_word_leads_a_composition_of_frequent_pieces() {
+    let mut words = [
+        ("真的", "zhen de", 0.0003),
+        ("家的", "jia de", 0.02),
+        ("真的假的", "zhen de jia de", 0.0),
+    ];
+    for (frequency, expected) in [(0.000_000_7, "真的假的"), (0.000_000_05, "真的家的")] {
+        words
+            .iter_mut()
+            .find(|word| word.0 == "真的假的")
+            .unwrap()
+            .2 = frequency;
+        let lexicon = encode_lexicon(&mut words, 1.0);
+        let dictionary = DictionarySet::new([Dictionary::from_bytes(&lexicon).unwrap()]).unwrap();
+        let mut engine = Engine::new(Settings::default());
+        engine.attach_dictionaries(dictionary);
+        let candidates = engine.candidate_lanes(Query {
+            keys: "zhendejiade",
+            context_before_cursor: "",
+            limit: 9,
+        });
+        assert_eq!(candidates.zh[0].text, expected);
+    }
+}
+
+#[test]
+fn witten_bell_checkpoints_replay_across_edits_like_a_cold_decode() {
+    let lexicon_bytes = lexicon(false, 1.0);
+    let lexicon = Dictionary::from_bytes(&lexicon_bytes).unwrap();
+    let id = |word| lexicon.zh_word_id(word).unwrap().unwrap();
+    let mut transitions = [[id("好吃"), id("米饭"), 850], [id("米饭"), id("好吃"), 800]];
+    transitions.sort_unstable();
+    let bigram = word_model(14, &transitions);
+    let dictionary =
+        DictionarySet::new([lexicon, Dictionary::from_bytes(&bigram).unwrap()]).unwrap();
+    let settings = || Settings {
+        languages: LanguageOptions {
+            japanese: false,
+            english: false,
+        },
+        ..Settings::default()
+    };
+    let mut warm = Engine::new(settings());
+    warm.attach_dictionaries(dictionary);
+    let keys = "hao'chi'mi'fan'hao'chi'mi'fan'hao'chi'mi'fan'hao'chi'mi'fan";
+    for index in 24..=keys.len() {
+        let key = &keys[..index];
+        let mut cold = Engine::new(settings());
+        cold.attach_dictionaries(dictionary);
+        let query = Query {
+            keys: key,
+            context_before_cursor: "",
+            limit: 10,
+        };
+        assert_eq!(warm.candidates(query), cold.candidates(query), "{key}");
+    }
+    let cache = warm.sentence_cache.lock().unwrap();
+    assert!(cache.decoder.word_model_replays > 0);
+}
+
+fn encode_lexicon_with_flags(
+    words: &mut [(&str, &str, f32)],
+    frequency_scale: f32,
+    flags: &[(&str, u32)],
+) -> Vec<u8> {
     words.sort_unstable_by_key(|entry| entry.0);
 
     let mut pool = Vec::new();
@@ -53,10 +235,18 @@ fn encode_lexicon(words: &mut [(&str, &str, f32)], frequency_scale: f32) -> Vec<
             .split_ascii_whitespace()
             .flat_map(|part| SyllableId::from_spelling(part).unwrap().raw().to_le_bytes())
             .collect::<Vec<_>>();
+        let mut score = (frequency * frequency_scale).to_bits();
+        if !flags.is_empty() {
+            score &= !format::CHINESE_PERSON_FLAGS;
+            score |= flags
+                .iter()
+                .find(|flag| flag.0 == text)
+                .map_or(0, |flag| flag.1);
+        }
         readings
             .entry(reading)
             .or_default()
-            .push([id as u32, (frequency * frequency_scale).to_bits()]);
+            .push([id as u32, score]);
     }
     let mut index = Vec::new();
     let mut rows = Vec::new();
@@ -65,12 +255,227 @@ fn encode_lexicon(words: &mut [(&str, &str, f32)], frequency_scale: f32) -> Vec<
         index.extend(((rows.len() / 8) as u32).to_le_bytes());
         rows.extend(entries.into_iter().flatten().flat_map(u32::to_le_bytes));
     }
+    let metadata: &[u8] = if flags.is_empty() {
+        b"{}"
+    } else {
+        br#"{"packed_person_names":true}"#
+    };
     format::encode(
         Kind::Chinese,
         0,
-        [b"{}", &pool, &index, &rows, &[], &[], &vocabulary],
+        [metadata, &pool, &index, &rows, &[], &[], &vocabulary],
     )
     .unwrap()
+}
+
+#[test]
+fn complete_readings_put_common_words_before_a_page_of_opening_characters() {
+    let bytes = encode_lexicon_with_flags(
+        &mut [
+            ("好吃饭", "hao chi fan", 0.008),
+            ("郝吃饭", "hao chi fan", 0.006),
+            ("号吃饭", "hao chi fan", 0.004),
+            ("蒿吃饭", "hao chi fan", 0.002),
+            ("好吃范", "hao chi fan", 0.000_000_2),
+            ("郝吃范", "hao chi fan", 0.001),
+            ("号吃范", "hao chi fan", 0.001),
+            ("好吃", "hao chi", 0.01),
+            ("郝吃", "hao chi", 0.008),
+            ("号吃", "hao chi", 0.006),
+            ("好", "hao", 0.07),
+            ("号", "hao", 0.06),
+            ("郝", "hao", 0.05),
+            ("蒿", "hao", 0.04),
+            ("浩", "hao", 0.03),
+        ],
+        1.0,
+        &[
+            ("郝吃范", format::CHINESE_WHOLE_INPUT_FLAG),
+            ("号吃范", format::CHINESE_PERSON_FLAG),
+        ],
+    );
+    let mut settings = Settings::default();
+    settings.ranking.page_size = 3;
+    settings.ranking.chinese_composition_limit = 0;
+    let mut engine = Engine::new(settings);
+    engine.attach_dictionaries(
+        DictionarySet::new([Dictionary::from_bytes(&bytes).unwrap()]).unwrap(),
+    );
+    let query = Query {
+        keys: "haochifan",
+        context_before_cursor: "",
+        limit: usize::MAX,
+    };
+    let lane = engine.candidate_lanes(query).zh;
+    let texts = lane
+        .iter()
+        .map(|entry| entry.text.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        texts,
+        [
+            "好吃饭",
+            "郝吃饭",
+            "号吃饭",
+            "蒿吃饭",
+            "号吃范",
+            "好吃",
+            "郝吃",
+            "好",
+            "号",
+            "郝",
+            "郝吃范",
+            "好吃范",
+            "蒿",
+            "浩",
+            "号吃"
+        ]
+    );
+    let rare = lane.iter().find(|entry| entry.text == "好吃范").unwrap();
+    engine.record_selection(SelectionFeedback {
+        keys: query.keys,
+        candidate: rare,
+        allow_learning: true,
+    });
+    assert_eq!(engine.candidates(query)[0].text, "好吃范");
+}
+
+#[test]
+fn established_fuzzy_words_keep_their_ranks_before_ordinary_exact_words() {
+    let bytes = encode_lexicon(
+        &mut [
+            ("即使", "ji shi", 0.055),
+            ("即时", "ji shi", 0.0008),
+            ("祭祀", "ji si", 0.06),
+            ("祭司", "ji si", 0.05),
+            ("系思", "ji si", 0.04),
+            ("几", "ji", 0.03),
+            ("机", "ji", 0.02),
+            ("即", "ji", 0.01),
+        ],
+        1.0,
+    );
+    let mut settings = Settings {
+        fuzzy_pairs: vec![crate::FuzzyPair::SSh],
+        ..Settings::default()
+    };
+    settings.ranking.chinese_composition_limit = 0;
+    let mut engine = Engine::new(settings);
+    engine.attach_dictionaries(
+        DictionarySet::new([Dictionary::from_bytes(&bytes).unwrap()]).unwrap(),
+    );
+    let lane = engine
+        .candidate_lanes(Query {
+            keys: "jishi",
+            context_before_cursor: "",
+            limit: usize::MAX,
+        })
+        .zh;
+    let texts = lane
+        .iter()
+        .map(|entry| entry.text.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        texts,
+        ["祭祀", "即使", "祭司", "即时", "几", "机", "即", "系思"]
+    );
+}
+
+#[test]
+fn shuangpin_abbreviations_follow_common_exact_words_with_base_evidence() {
+    let bytes = encode_lexicon_with_flags(
+        &mut [
+            ("运动", "yun dong", 0.000_011),
+            ("云孙", "yun sun", 0.000_2),
+            ("呆呆", "dai dai", 0.000_006_1),
+        ],
+        1.0,
+        &[
+            ("运动", format::CHINESE_PERSON_FLAG),
+            (
+                "云孙",
+                format::CHINESE_PERSON_FLAG | format::CHINESE_WHOLE_INPUT_FLAG,
+            ),
+        ],
+    );
+    let mut engine = Engine::new(Settings {
+        input_mode: InputMode::Shuangpin {
+            scheme_id: "xiaohe".into(),
+        },
+        ..Settings::default()
+    });
+    engine.attach_dictionaries(
+        DictionarySet::new([Dictionary::from_bytes(&bytes).unwrap()]).unwrap(),
+    );
+    let query = |keys, limit| Query {
+        keys,
+        context_before_cursor: "",
+        limit,
+    };
+    for limit in [2, 9, usize::MAX] {
+        let input = query("yyds", limit);
+        for candidates in [engine.candidates(input), engine.candidate_lanes(input).zh] {
+            assert_eq!(candidates[0].text, "运动");
+            assert_eq!(candidates[0].source, CandidateSource::Dictionary);
+            assert_eq!(candidates[1].text, "永远的神");
+            assert_eq!(candidates[1].source, CandidateSource::Abbreviation);
+        }
+    }
+    assert_eq!(engine.candidates(query("yysy", 2))[0].text, "有一说一");
+    assert_eq!(
+        engine.candidates(query("dddd", 2))[0].source,
+        CandidateSource::Abbreviation
+    );
+}
+
+#[test]
+fn person_name_predictions_require_half_the_reading_and_an_available_tail() {
+    let bytes = encode_lexicon_with_flags(
+        &mut [
+            ("王一博", "wang yi bo", 0.02),
+            ("王一民国", "wang yi min guo", 0.03),
+            ("王一之中华", "wang yi zhi zhong hua", 0.04),
+            ("网易", "wang yi", 0.001),
+            ("亡佚", "wang yi", 0.0005),
+            ("王", "wang", 0.002),
+        ],
+        1.0,
+        &[
+            (
+                "王一博",
+                format::CHINESE_PERSON_FLAG | format::CHINESE_WHOLE_INPUT_FLAG,
+            ),
+            (
+                "王一民国",
+                format::CHINESE_PERSON_FLAG | format::CHINESE_WHOLE_INPUT_FLAG,
+            ),
+            (
+                "王一之中华",
+                format::CHINESE_PERSON_FLAG | format::CHINESE_WHOLE_INPUT_FLAG,
+            ),
+        ],
+    );
+    for (page_size, expected) in [(3, Some("王一民国")), (2, None)] {
+        let mut settings = Settings::default();
+        settings.ranking.page_size = page_size;
+        let mut engine = Engine::new(settings);
+        engine.attach_dictionaries(
+            DictionarySet::new([Dictionary::from_bytes(&bytes).unwrap()]).unwrap(),
+        );
+        let query = Query {
+            keys: "wangyi",
+            context_before_cursor: "",
+            limit: usize::MAX,
+        };
+        for list in [engine.candidate_lanes(query).zh, engine.candidates(query)] {
+            assert_eq!(
+                list.iter()
+                    .find(|entry| entry.source == CandidateSource::LongWordPrediction)
+                    .map(|entry| entry.text.as_str()),
+                expected
+            );
+        }
+    }
 }
 
 #[test]

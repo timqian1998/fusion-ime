@@ -80,7 +80,9 @@ struct KeyboardDrawing {
         switch frame.key {
         case .globe:
             label = symbol("globe", in: frame.cap, size: 18)
-        case .letter, .digit, .symbol, .comma:
+        case .symbol:
+            label = punctuationLabel(frame, in: frame.cap, size: 24)
+        case .letter, .digit, .comma:
             label = centered(frame.label, in: frame.cap, size: 24, color: theme.text)
         case .shift:
             let name: String
@@ -190,8 +192,11 @@ struct KeyboardDrawing {
                           control: CGPoint(x: top.minX, y: top.minY))
         path.closeSubpath()
         var shadow = CGAffineTransform(translationX: 0, y: 0.8)
+        let label: Artwork?
+        if case .symbol = key.key { label = punctuationLabel(key, in: top, size: 31) }
+        else { label = centered(key.label, in: top, size: 31, color: theme.text) }
         return [.shape(path.copy(using: &shadow) ?? path, theme.shadow), .shape(path, theme.key)]
-            + [centered(key.label, in: top, size: 31, color: theme.text)].compactMap { $0 }
+            + [label].compactMap { $0 }
     }
 
     func punctuation(_ keys: [KeyFrame], selected: KeyboardKey?) -> [Artwork] {
@@ -218,6 +223,24 @@ struct KeyboardDrawing {
     private func centered(_ value: String, in rect: CGRect, size: CGFloat, color: CGColor) -> Artwork? {
         let layout = TextLayout(value, size: size, color: color)
         return text(layout, at: CGPoint(x: rect.minX, y: rect.midY - layout.height / 2), centeredIn: rect.width)
+    }
+
+    private func punctuationLabel(_ key: KeyFrame, in rect: CGRect, size: CGFloat) -> Artwork? {
+        guard case .symbol(let scalar) = key.key else { return nil }
+        let literal = String(scalar)
+        let value = TextLayout.canDraw(key.label, japanese: false, checkBMP: true) ? key.label : literal
+        guard TextLayout.canDraw(value, japanese: false, checkBMP: true) else { return nil }
+        var fontSize = size
+        var layout = TextLayout(value, size: fontSize, color: theme.text)
+        var ink = layout.inkBounds(at: .zero, centeredIn: nil)
+        guard !ink.isNull else { return nil }
+        let width = max(1, rect.width - 4)
+        while ink.width > width && fontSize > 6 {
+            fontSize = max(6, min(fontSize - 1, floor(fontSize * width / ink.width)))
+            layout = TextLayout(value, size: fontSize, color: theme.text)
+            ink = layout.inkBounds(at: .zero, centeredIn: nil)
+        }
+        return text(layout, at: CGPoint(x: rect.midX - ink.midX, y: rect.midY - layout.height / 2))
     }
 
     private func symbol(_ name: String, in rect: CGRect, size: CGFloat) -> Artwork? {

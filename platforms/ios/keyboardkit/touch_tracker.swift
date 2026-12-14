@@ -2,6 +2,8 @@ import CoreGraphics
 import Foundation
 
 public struct TouchTracker<ID: Hashable> {
+    public static var cursorDelay: TimeInterval { 0.35 }
+
     public enum Phase {
         case began, moved, ended, cancelled
     }
@@ -13,6 +15,9 @@ public struct TouchTracker<ID: Hashable> {
         case bar(BarAction)
         case scheduleTimer(ID, after: TimeInterval)
         case cancelTimer(ID)
+        case cursorBegan(x: CGFloat, at: TimeInterval)
+        case cursorMoved(x: CGFloat, at: TimeInterval)
+        case cursorEnded(cancelled: Bool)
         case summary(Summary)
     }
 
@@ -36,6 +41,8 @@ public struct TouchTracker<ID: Hashable> {
         var heldShift = false
         var usedAsShift = false
         var pageStart: (panel: KeyboardPanel, hit: CGRect)?
+        var spaceX: CGFloat?
+        var ignored = false
 
         func slideTarget(at point: CGPoint, in layout: KeyboardLayout?) -> KeyboardKey? {
             guard let pageStart, let layout, pageStart.panel != layout.panel, !pageStart.hit.contains(point),
@@ -56,10 +63,12 @@ public struct TouchTracker<ID: Hashable> {
     private var pendingKey: ID?
     private var pageContact: ID?
     private var menuOwner: ID?
+    private var cursorContact: ID?
     private var summary = Summary()
 
     public private(set) var choices: [KeyFrame] = []
     public private(set) var selected: KeyboardKey?
+    public var cursorActive: Bool { cursorContact != nil }
 
     public var pressed: KeyboardKey? {
         contacts.values.lazy.filter { !$0.duringMenu && $0.current != nil }
@@ -78,7 +87,7 @@ public struct TouchTracker<ID: Hashable> {
                                 panel: CandidatePanelLayout? = nil) -> [Effect] {
         switch phase {
         case .began: return begin(id, point: point, time: time, layout: layout)
-        case .moved: return move(id, point: point, layout: layout)
+        case .moved: return move(id, point: point, time: time, layout: layout)
         case .ended: return end(id, point: point, time: time, layout: layout, bar: bar, panel: panel)
         case .cancelled: return cancel(id)
         }
@@ -88,6 +97,10 @@ public struct TouchTracker<ID: Hashable> {
                                 layout: KeyboardLayout?) -> [Effect] {
         guard contacts[id] == nil else { return [] }
         order += 1
+        if cursorActive {
+            contacts[id] = Contact(origin: nil, order: order, pressedAt: time, ignored: true)
+            return []
+        }
         if !choices.isEmpty {
             contacts[id] = Contact(origin: nil, order: order, pressedAt: time, duringMenu: true)
             if menuOwner == nil {
@@ -117,6 +130,11 @@ public struct TouchTracker<ID: Hashable> {
         if key == .backspace || key == .comma {
             contact.holding = true
             effects.append(.scheduleTimer(id, after: key == .backspace ? DeleteRepeat.delay : 0.38))
+        }
+        if key == .space, contacts.isEmpty {
+            contact.holding = true
+            contact.spaceX = point.x
+            effects.append(.scheduleTimer(id, after: Self.cursorDelay))
         }
         if let key, key.actsOnPress {
             contact.sentKey = true
@@ -153,14 +171,16 @@ public struct TouchTracker<ID: Hashable> {
         return effects
     }
 
-    private mutating func move(_ id: ID, point: CGPoint, layout: KeyboardLayout?) -> [Effect] {
-        guard var contact = contacts[id] else { return [] }
+    private mutating func move(_ id: ID, point: CGPoint, time: TimeInterval, layout: KeyboardLayout?) -> [Effect] {
+        if cursorContact == id { return [.cursorMoved(x: point.x, at: time)] }
+        guard var contact = contacts[id], !contact.ignored else { return [] }
         if menuOwner == id { selected = choice(at: point) }
         guard !contact.duringMenu,
               contact.origin?.isPrintable != true || pendingKey == id,
               !contact.sentKey || contact.origin == .backspace || contact.origin == .shift
                 || contact.pageStart != nil else { return [] }
         contact.current = contact.target(at: point, in: layout)
+        if contact.spaceX != nil { contact.spaceX = point.x }
         let cancelTimer = contact.holding && contact.current == nil
         if cancelTimer { contact.holding = false }
         contacts[id] = contact
@@ -170,6 +190,13 @@ public struct TouchTracker<ID: Hashable> {
     private mutating func end(_ id: ID, point: CGPoint, time: TimeInterval, layout: KeyboardLayout?,
                               bar: BarLayout?, panel: CandidatePanelLayout?) -> [Effect] {
         guard var contact = contacts.removeValue(forKey: id) else { return [] }
+        if contact.ignored { return [] }
+        if cursorContact == id {
+            cursorContact = nil
+            var effects: [Effect] = [.cursorMoved(x: point.x, at: time), .cursorEnded(cancelled: false)]
+            if let report = finish(contact) { effects.append(.summary(report)) }
+            return effects
+        }
         var effects: [Effect] = contact.holding ? [.cancelTimer(id)] : []
         let wasPending = pendingKey == id
         if wasPending { pendingKey = nil }
@@ -217,10 +244,15 @@ public struct TouchTracker<ID: Hashable> {
 
     private mutating func cancel(_ id: ID) -> [Effect] {
         guard let contact = contacts.removeValue(forKey: id) else { return [] }
+        if contact.ignored { return [] }
         if pendingKey == id { pendingKey = nil }
         if pageContact == id { pageContact = nil }
         if menuOwner == id { dismissMenu() }
         var effects: [Effect] = contact.holding ? [.cancelTimer(id)] : []
+        if cursorContact == id {
+            cursorContact = nil
+            effects.append(.cursorEnded(cancelled: true))
+        }
         if contact.usedAsShift { effects.append(.releaseHeldShift(pressedAt: contact.pressedAt)) }
         if let report = finish(contact, cancelled: true) { effects.append(.summary(report)) }
         return effects
@@ -229,7 +261,7 @@ public struct TouchTracker<ID: Hashable> {
     public func needsTimer(for id: ID) -> Bool { contacts[id]?.holding == true }
 
     public mutating func fireTimer(for id: ID, at time: TimeInterval, layout: KeyboardLayout?,
-                                  englishPunctuation: Bool) -> [Effect] {
+                                  englishPunctuation: Bool, canStartCursor: Bool = false) -> [Effect] {
         guard var contact = contacts[id], contact.holding, !contact.duringMenu, let layout else { return [] }
         if contact.current == .backspace {
             contact.sentKey = true
@@ -237,6 +269,18 @@ public struct TouchTracker<ID: Hashable> {
             contacts[id] = contact
             return [.key(.backspace, at: time, repeating: true),
                     .scheduleTimer(id, after: DeleteRepeat.interval(after: contact.repeats))]
+        }
+        if contact.current == .space {
+            contact.holding = false
+            guard canStartCursor, contacts.count == 1, let x = contact.spaceX else {
+                contacts[id] = contact
+                return []
+            }
+            contact.current = nil
+            contacts[id] = contact
+            cursorContact = id
+            pendingKey = nil
+            return [.cursorBegan(x: x, at: time)]
         }
         guard contact.current == .comma, let comma = layout.keys.first(where: { $0.key == .comma }) else { return [] }
         choices = layout.punctuationChoices(for: comma, english: englishPunctuation)
@@ -254,11 +298,14 @@ public struct TouchTracker<ID: Hashable> {
 
     public mutating func reset() -> [Effect] {
         var effects: [Effect] = []
+        if cursorActive { effects.append(.cursorEnded(cancelled: true)) }
         for contact in contacts.values.sorted(by: { $0.order < $1.order }) {
+            guard !contact.ignored else { continue }
             if let report = finish(contact, cancelled: true) { effects.append(.summary(report)) }
         }
         for (id, contact) in contacts where contact.holding { effects.append(.cancelTimer(id)) }
         contacts.removeAll()
+        cursorContact = nil
         pendingKey = nil
         pageContact = nil
         dismissMenu()

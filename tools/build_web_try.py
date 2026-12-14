@@ -17,9 +17,11 @@ from uuid import uuid4
 
 try:
     from tools import build_notices as notices_builder
+    from tools.build_environment import release_environment
     from tools.data.storage import ROOT, cache_home, write_json
 except ModuleNotFoundError:  # python tools/build_web_try.py
     import build_notices as notices_builder
+    from build_environment import release_environment
     from data.storage import ROOT, cache_home, write_json
 
 
@@ -44,18 +46,8 @@ def target_installed():
 
 
 def build_wasm():
-    # Panic locations in dependencies can embed absolute paths even in release Wasm.
-    env = os.environ.copy()
-    encoded = env.get("CARGO_ENCODED_RUSTFLAGS")
-    flags = encoded.split("\x1f") if encoded else []
-    if encoded is None:
-        flags = env.get("RUSTFLAGS", "").split()
-    cargo_home = Path(env.get("CARGO_HOME") or Path.home() / ".cargo").resolve()
-    for path, replacement in ((Path.home(), "/build-home"), (cargo_home, "/cargo"), (ROOT, "/workspace")):
-        for spelling in dict.fromkeys((str(path), path.as_posix())):
-            flags.append(f"--remap-path-prefix={spelling}={replacement}")
-    env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(flags)
-    run("cargo", "build", "--locked", "--release", "-p", "fusion-web", "--target", TARGET, env=env)
+    run("cargo", "build", "--locked", "--release", "-p", "fusion-web", "--target", TARGET,
+        env=release_environment(ROOT))
 
 
 def attribution_paths(home, references):

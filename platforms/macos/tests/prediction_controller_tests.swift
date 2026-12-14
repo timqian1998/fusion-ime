@@ -7,7 +7,7 @@ import XCTest
 @testable import FusionInputMethod
 
 final class PredictionControllerTests: XCTestCase {
-    func testAngleBracketPagingMatchesArrowsAcrossSubpagesAndBoundaries() throws {
+    func testCharacterPagingMatchesArrowsAcrossSubpagesAndBoundaries() throws {
         struct DisplayedPage: Equatable {
             let composition: Composition
             let subpage: Int
@@ -24,11 +24,11 @@ final class PredictionControllerTests: XCTestCase {
 
             func layout() throws -> CandidateLayout { try XCTUnwrap(controller.panel?.visibleLayout) }
 
-            func walk(previous: String, next: String, modifiers: NSEvent.ModifierFlags) throws -> [DisplayedPage] {
+            // A minus on the first page is a Japanese long vowel, not a page key.
+            func walk(previous: String, _ previousCode: Int, next: String, _ nextCode: Int,
+                      modifiers: NSEvent.ModifierFlags = [], keepsFirstPage: Bool = true) throws -> [DisplayedPage] {
                 try type("nihongo", controller, host)
                 let marks = host.markUpdates
-                let previousCode = modifiers.isEmpty ? kVK_LeftArrow : kVK_ANSI_Comma
-                let nextCode = modifiers.isEmpty ? kVK_RightArrow : kVK_ANSI_Period
                 func current() throws -> DisplayedPage {
                     let composition = try XCTUnwrap(controller.panel?.visibleComposition)
                     let layout = try layout()
@@ -45,7 +45,7 @@ final class PredictionControllerTests: XCTestCase {
 
                 let first = try current()
                 XCTAssertGreaterThan(try layout().subpageCount, 1)
-                XCTAssertEqual(try press(previous, keyCode: previousCode), first)
+                if keepsFirstPage { XCTAssertEqual(try press(previous, keyCode: previousCode), first) }
                 var pages = [first]
                 while try layout().hasNext {
                     let layout = try layout()
@@ -69,22 +69,30 @@ final class PredictionControllerTests: XCTestCase {
                 for page in pages.dropLast().reversed() {
                     XCTAssertEqual(try press(previous, keyCode: previousCode), page)
                 }
-                XCTAssertEqual(try press(previous, keyCode: previousCode), first)
+                if keepsFirstPage { XCTAssertEqual(try press(previous, keyCode: previousCode), first) }
                 XCTAssertTrue(try key("\u{1b}", controller, host))
                 return pages
             }
 
-            let arrowPages = try walk(previous: "\u{f702}", next: "\u{f703}", modifiers: [])
-            let bracketPages = try walk(previous: "<", next: ">", modifiers: .shift)
+            let arrowPages = try walk(previous: "\u{f702}", kVK_LeftArrow, next: "\u{f703}", kVK_RightArrow)
+            let keyPages = try walk(previous: "\u{f72c}", kVK_PageUp, next: "\u{f72d}", kVK_PageDown)
+            XCTAssertEqual(keyPages, arrowPages)
+            let bracketPages = try walk(previous: "<", kVK_ANSI_Comma, next: ">", kVK_ANSI_Period, modifiers: .shift)
             XCTAssertEqual(bracketPages, arrowPages)
+            let minusPages = try walk(previous: "-", kVK_ANSI_Minus, next: "=", kVK_ANSI_Equal, keepsFirstPage: false)
+            XCTAssertEqual(minusPages, arrowPages)
 
             try type("nihongo", controller, host)
+            let session = try runtime.makeSession()
+            for character in "nihongo".unicodeScalars { _ = try session.key(Key(character: character)) }
             for modifier: KeyModifiers in [.control, .option, .command] {
-                let shortcut = Key(character: ">", modifiers: [.shift, modifier])
-                guard case let .session(translated, 0) = try layout().action(for: shortcut) else {
-                    return XCTFail("带修饰键的尖括号被当成翻页键")
+                for character: Unicode.Scalar in [">", "="] {
+                    let shortcut = Key(character: character, modifiers: [.shift, modifier])
+                    guard case let .session(translated, 0) = try layout().action(for: shortcut, session: session) else {
+                        return XCTFail("带修饰键的 \(character) 被当成翻页键")
+                    }
+                    XCTAssertEqual(translated, shortcut)
                 }
-                XCTAssertEqual(translated, shortcut)
             }
             XCTAssertTrue(try key(">", controller, host, keyCode: UInt16(kVK_ANSI_Period)))
             XCTAssertEqual(try layout().subpage, 1)
@@ -112,10 +120,6 @@ final class PredictionControllerTests: XCTestCase {
             controller.secureInputEnabled = { false }
             controller.makePanel = { CandidatePanel(visibleFrame: { _ in CGRect(x: 0, y: 0, width: 1024, height: 768) }) }
             let runtime = try XCTUnwrap(InputMethodRuntime.shared)
-            // English passthrough of <> is the follow-language behaviour.
-            var followLanguage = runtime.settings
-            followLanguage.punctuation = .followLanguage
-            runtime.save(followLanguage)
             func bracket(_ characters: String, in host: RecordingClient) throws -> Bool {
                 try key(characters, controller, host, modifiers: .shift,
                         keyCode: UInt16(characters == "<" ? kVK_ANSI_Comma : kVK_ANSI_Period))
@@ -124,10 +128,15 @@ final class PredictionControllerTests: XCTestCase {
             XCTAssertTrue(try bracket("<", in: idleHost))
             XCTAssertTrue(try bracket(">", in: idleHost))
             XCTAssertEqual(idleHost.text, "《》")
+            // Marks follow the whole sentence (T82): 《》 makes the first line
+            // Chinese, and the second line has only English.
             idleHost.insertText("abc", replacementRange: NSRange(location: NSNotFound, length: 0))
             XCTAssertTrue(try bracket("<", in: idleHost))
             XCTAssertTrue(try bracket(">", in: idleHost))
-            XCTAssertEqual(idleHost.text, "《》abc<>")
+            idleHost.insertText("\nabc", replacementRange: NSRange(location: NSNotFound, length: 0))
+            XCTAssertTrue(try bracket("<", in: idleHost))
+            XCTAssertTrue(try bracket(">", in: idleHost))
+            XCTAssertEqual(idleHost.text, "《》abc《》\nabc<>")
 
             let host = RecordingClient()
             for (input, output) in [("<", "《"), (">", "》")] {
@@ -642,12 +651,12 @@ final class PredictionControllerTests: XCTestCase {
     func testControlPeriodTogglesAndSavesPunctuation() throws {
         try withController { controller, host in
             let runtime = try XCTUnwrap(InputMethodRuntime.shared)
-            XCTAssertEqual(runtime.settings.punctuation, .alwaysFullwidth)
-            _ = try key(".", controller, host, modifiers: .control, keyCode: UInt16(kVK_ANSI_Period))
             XCTAssertEqual(runtime.settings.punctuation, .followLanguage)
-            XCTAssertEqual(try runtime.file.load().punctuation, .followLanguage)
             _ = try key(".", controller, host, modifiers: .control, keyCode: UInt16(kVK_ANSI_Period))
+            XCTAssertEqual(runtime.settings.punctuation, .alwaysFullwidth)
             XCTAssertEqual(try runtime.file.load().punctuation, .alwaysFullwidth)
+            _ = try key(".", controller, host, modifiers: .control, keyCode: UInt16(kVK_ANSI_Period))
+            XCTAssertEqual(try runtime.file.load().punctuation, .followLanguage)
         }
     }
 

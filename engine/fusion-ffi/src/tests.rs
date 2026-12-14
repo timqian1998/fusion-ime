@@ -262,7 +262,7 @@ fn settings_are_versioned_validated_and_copied() {
         );
         let mut settings = settings.assume_init();
         assert_eq!(settings.struct_size, AbiSettings::SIZE);
-        assert_eq!(settings.abi_version, 14);
+        assert_eq!(settings.abi_version, 15);
         assert_eq!(
             AbiSettings::read(&settings).unwrap(),
             fusion_core::Settings::default()
@@ -384,6 +384,31 @@ fn settings_are_versioned_validated_and_copied() {
 }
 
 #[test]
+fn paging_settings_require_the_abi_15_layout_and_ignore_legacy_extension_bytes() {
+    let mut settings = AbiSettings::defaults();
+    settings.paging_flags = u32::MAX;
+    // SAFETY: All pointers refer to initialized settings and writable output.
+    unsafe {
+        let mut engine = 0;
+        assert_eq!(
+            fusion_ime_engine_create(&settings, &mut engine),
+            Status::InvalidArgument
+        );
+        settings.struct_size = AbiSettings::LEGACY_SIZE;
+        assert_eq!(
+            fusion_ime_engine_create(&settings, &mut engine),
+            Status::AbiMismatch
+        );
+        settings.struct_size = AbiSettings::SIZE;
+        settings.abi_version = 14;
+        assert_eq!(
+            AbiSettings::read(&settings).unwrap().paging_keys,
+            fusion_core::PagingKeys::default()
+        );
+    }
+}
+
+#[test]
 fn punctuation_abi_validates_arguments_and_uses_engine_settings() {
     let engine = create();
     let mut out = MaybeUninit::uninit();
@@ -392,12 +417,20 @@ fn punctuation_abi_validates_arguments_and_uses_engine_settings() {
     // SAFETY: Non-null inputs and outputs are live for each call.
     unsafe {
         assert_eq!(
-            fusion_ime_engine_punctuate(engine, comma, utf8("カナ"), 1, 0, 0, out.as_mut_ptr()),
+            fusion_ime_engine_punctuate(
+                engine,
+                u32::from('['),
+                utf8("カナ"),
+                1,
+                0,
+                0,
+                out.as_mut_ptr()
+            ),
             Status::Ok
         );
         let result = out.assume_init_read();
-        assert_eq!(result.language, 3);
-        assert_eq!(&result.text[..result.text_len as usize], "，".as_bytes());
+        assert_eq!(result.language, 1);
+        assert_eq!(&result.text[..result.text_len as usize], "【".as_bytes());
         assert_eq!(result.delete_before, 0);
         assert_eq!(
             fusion_ime_engine_punctuate(

@@ -487,6 +487,7 @@ impl<'d> ChineseSearch<'_, 'd> {
                 self.settings,
                 true,
                 false,
+                false,
                 None,
                 Some(&mut cache),
                 incremental.as_deref_mut(),

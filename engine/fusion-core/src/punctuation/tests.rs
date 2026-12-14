@@ -5,7 +5,7 @@ use CompositionAction::*;
 use Language::*;
 
 #[test]
-fn complete_mapping_table() {
+fn punctuation_maps_chinese_and_japanese_text_the_same_way() {
     let cases = [
         (',', "，", "，"),
         ('.', "。", "。"),
@@ -13,55 +13,59 @@ fn complete_mapping_table() {
         ('!', "！", "！"),
         (':', "：", "："),
         (';', "；", "；"),
-        ('\\', "、", "\\"),
+        ('\\', "、", "、"),
         ('(', "（", "（"),
         (')', "）", "）"),
-        ('<', "《", "<"),
-        ('>', "》", ">"),
-        ('[', "【", "「"),
-        (']', "】", "」"),
-        ('{', "{", "『"),
-        ('}', "}", "』"),
+        ('<', "《", "《"),
+        ('>', "》", "》"),
+        ('[', "【", "【"),
+        (']', "】", "】"),
+        ('{', "{", "｛"),
+        ('}', "}", "｝"),
         ('"', "“", "“"),
         ('\'', "‘", "‘"),
-        ('^', "……", "^"),
-        ('_', "——", "_"),
-        ('$', "￥", "$"),
-        ('~', "～", "〜"),
-        ('\u{60}', "·", "\u{60}"),
-        ('/', "/", "・"),
-        ('-', "-", "ー"),
-        ('@', "@", "@"),
-        ('#', "#", "#"),
-        ('%', "%", "%"),
-        ('&', "&", "&"),
-        ('*', "*", "*"),
-        ('+', "+", "+"),
-        ('=', "=", "="),
-        ('|', "|", "|"),
+        ('^', "……", "……"),
+        ('_', "——", "——"),
+        ('$', "￥", "￥"),
+        ('~', "～", "～"),
+        ('\u{60}', "·", "·"),
+        ('/', "/", "／"),
+        ('-', "-", "－"),
+        ('@', "@", "＠"),
+        ('#', "#", "＃"),
+        ('%', "%", "％"),
+        ('&', "&", "＆"),
+        ('*', "*", "＊"),
+        ('+', "+", "＋"),
+        ('=', "=", "＝"),
+        ('|', "|", "｜"),
     ];
-    let settings = Settings::default();
-    for (key, zh, ja) in cases {
-        let en = key.to_string();
-        for (before, language, expected) in [
-            ("我", Chinese, zh),
-            ("あ", Japanese, ja),
-            ("a", English, &en),
+    for (key, mapped, fullwidth) in cases {
+        let halfwidth = key.to_string();
+        for (before, last_language, follow, language) in [
+            ("我", Some(Chinese), mapped, Chinese),
+            ("です", Some(Japanese), mapped, Chinese),
+            ("hello", None, &halfwidth, English),
         ] {
-            let actual = punctuate(
-                key,
-                Context {
-                    before: Some(before),
-                    ..Context::default()
-                },
-                &settings,
-                State::default(),
-            );
-            assert_eq!(
-                (actual.language, actual.text.as_str()),
-                (language, expected),
-                "{key:?}"
-            );
+            for (punctuation_mode, text, language) in [
+                (PunctuationMode::FollowLanguage, follow, language),
+                (PunctuationMode::AlwaysFullwidth, fullwidth, Chinese),
+            ] {
+                let settings = Settings {
+                    punctuation_mode,
+                    ..Settings::default()
+                };
+                let context = Context {
+                    last_language,
+                    ..at(before)
+                };
+                let actual = punctuate(key, context, &settings, State::default());
+                assert_eq!(
+                    (actual.text.as_str(), actual.language),
+                    (text, language),
+                    "{punctuation_mode:?} {context:?} {key:?}"
+                );
+            }
         }
     }
 }
@@ -74,186 +78,282 @@ fn at(before: &str) -> Context<'_> {
 }
 
 #[test]
-fn context_rules_and_reasons() {
+fn context_rules_and_reasons_in_both_modes() {
     use Reason::*;
+
     let cases = [
-        (Some("ひらがな\t "), None, ',', "，", Japanese, Kana),
-        (Some("カナ"), None, '.', "。", Japanese, Kana),
-        (Some("ー"), None, '/', "・", Japanese, Kana),
-        (Some("ｶﾅ"), None, '-', "ー", Japanese, Kana),
+        (Some("ひらがな\t "), None, ',', "，", "，", CjkContext),
+        (Some("カナ"), Some(English), '.', "。", "。", CjkContext),
+        (Some("ｶﾅ"), None, '[', "【", "【", CjkContext),
+        (Some("東京"), Some(Japanese), '[', "【", "【", CjkContext),
+        (Some("你好,[ "), Some(English), ',', "，", "，", CjkContext),
+        (Some("です, "), None, ',', "，", "，", CjkContext),
+        (Some("りんご、"), None, '[', "【", "【", CjkContext),
+        (Some("ですか？"), Some(English), '[', "【", "【", CjkContext),
+        (Some("「本」"), Some(Other), '[', "【", "【", CjkContext),
         (
-            Some("「"),
-            Some(Chinese),
-            '[',
-            "「",
-            Japanese,
-            JapanesePunctuation,
-        ),
-        (
-            Some("」"),
-            Some(Chinese),
-            ',',
-            "，",
-            Japanese,
-            JapanesePunctuation,
-        ),
-        (
-            Some("『"),
-            Some(Chinese),
-            '[',
-            "「",
-            Japanese,
-            JapanesePunctuation,
-        ),
-        (
-            Some("』"),
-            Some(Chinese),
-            ',',
-            "，",
-            Japanese,
-            JapanesePunctuation,
-        ),
-        (
-            Some("、"),
-            Some(Chinese),
-            '[',
-            "「",
-            Japanese,
-            JapanesePunctuation,
-        ),
-        (
-            Some("，"),
-            Some(Japanese),
-            ',',
-            "，",
-            Chinese,
-            ChinesePunctuation,
-        ),
-        (
-            Some("；"),
-            Some(Japanese),
-            ':',
-            "：",
-            Chinese,
-            ChinesePunctuation,
-        ),
-        (
-            Some("："),
+            Some("iPhone、"),
             Some(Japanese),
             '[',
             "【",
-            Chinese,
-            ChinesePunctuation,
-        ),
-        (
-            Some("？"),
-            Some(Japanese),
-            '[',
             "【",
-            Chinese,
-            ChinesePunctuation,
+            CjkContext,
         ),
         (
-            Some("！"),
-            Some(Japanese),
+            Some("iPhone。"),
+            Some(English),
             '[',
+            "[",
             "【",
-            Chinese,
-            ChinesePunctuation,
+            LatinContext,
         ),
+        (Some("3。"), Some(English), '.', ".", "。", PreviousCommit),
+        (Some("café"), Some(Chinese), ',', ",", "，", LatinContext),
         (
-            Some("“"),
-            Some(Japanese),
-            '[',
-            "【",
-            Chinese,
-            ChinesePunctuation,
-        ),
-        (
-            Some("”"),
-            Some(Japanese),
-            '[',
-            "【",
-            Chinese,
-            ChinesePunctuation,
-        ),
-        (
-            Some("東京"),
-            Some(Japanese),
-            ',',
-            "，",
-            Japanese,
-            PreviousJapaneseCommit,
-        ),
-        (Some("東京"), Some(Chinese), ',', "，", Chinese, Han),
-        (Some("東京"), Some(English), ',', "，", Chinese, Han),
-        (
-            Some("の東京"),
+            Some("like, ! "),
             Some(Chinese),
             ',',
+            ",",
             "，",
-            Japanese,
-            NearbyKana,
+            LatinContext,
         ),
-        (
-            Some("東京。"),
-            Some(Japanese),
-            ',',
-            "，",
-            Japanese,
-            PreviousJapaneseCommit,
-        ),
-        (Some("我们。 。\n"), None, ',', "，", Chinese, Han),
-        (Some("です。"), None, ',', "，", Japanese, Kana),
-        (Some("café"), Some(Chinese), ',', ",", English, Latin),
-        (Some("like, ! "), Some(Chinese), ',', ",", English, Latin),
-        (Some("你好,[ "), Some(English), ',', "，", Chinese, Han),
-        (Some("です, "), Some(Chinese), ',', "，", Japanese, Kana),
-        (Some("Ｚ"), Some(Chinese), '[', "[", English, Latin),
-        (Some("共3"), None, '.', ".", English, NumericSeparator),
-        (Some("共3"), None, '？', "？", Chinese, Han),
-        (Some("共3"), None, ',', ",", English, NumericSeparator),
-        (Some("共３"), None, ':', ":", English, NumericSeparator),
-        (Some("共1,000"), None, '?', "？", Chinese, Han),
-        (Some("時刻は12:30"), None, '!', "！", Japanese, Kana),
+        (Some("hello,"), None, '.', ".", "。", LatinContext),
+        (Some("Ｚ"), Some(Chinese), '[', "[", "【", LatinContext),
+        (Some("共3"), None, '.', "。", "。", CjkContext),
+        (Some("共3"), None, '？', "？", "？", CjkContext),
+        (Some("共1,000"), None, '?', "？", "？", CjkContext),
+        (Some("時刻は12:30"), None, '!', "！", "！", CjkContext),
         (
             Some("chapter 3.14"),
             Some(Chinese),
             '?',
             "?",
-            English,
-            Latin,
+            "？",
+            LatinContext,
         ),
-        (Some("3"), Some(Japanese), '[', "「", Japanese, LastCommit),
-        (Some(""), None, ',', "，", Chinese, DefaultChinese),
-        (Some("\t "), Some(English), ',', ",", English, LastCommit),
-        (Some("。"), Some(Japanese), '[', "「", Japanese, LastCommit),
-        (None, Some(Japanese), ',', "，", Japanese, LastCommit),
-        (None, None, ',', "，", Chinese, DefaultChinese),
+        (Some("3"), Some(Japanese), '[', "【", "【", PreviousCommit),
+        (Some(""), None, '[', "【", "【", DefaultChinese),
+        (Some(""), Some(Chinese), '[', "【", "【", PreviousCommit),
+        (Some(""), Some(Japanese), '[', "【", "【", PreviousCommit),
+        (Some(""), Some(English), '[', "[", "【", PreviousCommit),
+        (Some("\t "), Some(Other), ',', ",", "，", PreviousCommit),
+        (None, Some(Japanese), '[', "【", "【", PreviousCommit),
     ];
-    for (before, last_language, key, text, language, reason) in cases {
-        let result = punctuate(
-            key,
-            Context {
-                before,
-                last_language,
-                candidate_language: None,
-            },
-            &Settings::default(),
-            State::default(),
-        );
+    for (before, last_language, key, follow, fullwidth, reason) in cases {
+        let context = Context {
+            before,
+            last_language,
+            ..Context::default()
+        };
+        for (punctuation_mode, expected) in [
+            (PunctuationMode::FollowLanguage, follow),
+            (PunctuationMode::AlwaysFullwidth, fullwidth),
+        ] {
+            let settings = Settings {
+                punctuation_mode,
+                ..Settings::default()
+            };
+            let result = punctuate(key, context, &settings, State::default());
+            assert_eq!(
+                (result.text.as_str(), result.reason),
+                (expected, reason),
+                "{punctuation_mode:?} {context:?} {key:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn required_sentence_examples() {
+    let settings = Settings::default();
+    type Example = (
+        &'static str,
+        Option<Language>,
+        &'static [(char, &'static str)],
+    );
+    let cases: &[Example] = &[
+        ("我用 iPhone", None, &[('.', "。"), (',', "，")]),
+        ("今天买了3", None, &[(',', "，"), ('.', "。"), (':', "：")]),
+        ("时间是12", None, &[(':', "：")]),
+        ("我的手机是 iPhone 17 Pro Max", None, &[('.', "。")]),
+        ("iPhone 很好用", None, &[('.', "。")]),
+        ("OK 我知道了", None, &[('.', "。")]),
+        ("他说“hello", None, &[('"', "”")]),
+        ("手机（iPhone", None, &[(')', "）")]),
+        ("我见了 Mr. Smith", None, &[(',', "，")]),
+        ("《Harry Potter》", None, &[(',', "，")]),
+        ("です3", None, &[('.', "。")]),
+        ("I bought 3", None, &[(',', ","), ('.', ".")]),
+        ("I love 寿司", None, &[('.', "."), ('!', "!")]),
+        ("The word 寿司 means sushi", None, &[('.', ".")]),
+        ("Chapter 3", None, &[(':', ":")]),
+        ("我同意。I agree", None, &[('.', ".")]),
+        ("I agree. 我也同意", None, &[('.', "。")]),
+        ("I agree.", None, &[('"', "\""), (')', ")")]),
+        ("你好。", None, &[('"', "“")]),
+        ("你好。3", None, &[('.', "。")]),
+        ("3", None, &[(',', "，")]),
+        ("3", Some(Chinese), &[(',', "，")]),
+        ("3", Some(English), &[(',', ",")]),
+        ("我们用的是 fusionime.com", None, &[(',', "，")]),
+    ];
+    for &(before, last_language, keys) in cases {
+        let context = Context {
+            last_language,
+            ..at(before)
+        };
+        for &(key, expected) in keys {
+            assert_eq!(
+                punctuate(key, context, &settings, State::default()).text,
+                expected,
+                "{context:?} {key:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn sentence_boundaries_fallbacks_and_word_counts() {
+    use Reason::*;
+
+    let settings = Settings::default();
+    for (before, expected, reason) in [
+        ("你好！3！？ \n😀", "。", CjkContext),
+        ("你好……I agree", ".", LatinContext),
+        ("I agree… 寿司", ".", LatinContext),
+        ("I agree? 3\n", ".", LatinContext),
+        ("I agree!」 3\r\n", ".", LatinContext),
+        ("I agree.） I love 寿司", ".", LatinContext),
+        ("I agree。”’）」\") 3", ".", LatinContext),
+        ("I agree.我同意", "。", CjkContext),
+        ("I agree.\u{a0}We like 茶", ".", LatinContext),
+        ("中文\nI agree", ".", LatinContext),
+        ("😀　３ ١٢ 3.14", ".", PreviousCommit),
+        ("I bought 3.14 寿司", ".", LatinContext),
+        ("I love 寿司，", "。", CjkContext),
+        ("I love 寿司弁当箱", "。", CjkContext),
+        ("I love 寿司弁当", ".", LatinContext),
+        ("I iPhone17Pro 寿司弁当箱", "。", CjkContext),
+        ("I RX-7900XT 寿司弁当箱", "。", CjkContext),
+        ("I fusionime.com 寿司弁当箱", "。", CjkContext),
+        ("I info@example.com 寿司弁当箱", "。", CjkContext),
+        ("I https://example.com/a?x=1 寿司弁当箱", "。", CjkContext),
+        ("the@example.com lunch 寿司", "。", CjkContext),
+        ("THE word 寿司", ".", LatinContext),
+        ("I’m taking 寿司", ".", LatinContext),
+        ("café 😀·—“‘…", ".", LatinContext),
+    ] {
+        let context = Context {
+            last_language: Some(English),
+            ..at(before)
+        };
+        let result = punctuate('.', context, &settings, State::default());
         assert_eq!(
-            (result.text.as_str(), result.language, result.reason),
-            (text, language, reason),
-            "{before:?} {key:?}"
+            (result.text.as_str(), result.reason),
+            (expected, reason),
+            "{before:?}"
         );
     }
-    for (count, expected) in [(20, NearbyKana), (21, Han)] {
-        let before = format!("の{}", "𠮷".repeat(count));
+    for mark in "，、；：（）《》【】「」『』￥".chars() {
+        let before = format!("I agree{mark}");
+        let result = punctuate('.', at(&before), &settings, State::default());
         assert_eq!(
-            punctuate(',', at(&before), &Settings::default(), State::default()).reason,
-            expected
+            (result.text.as_str(), result.reason),
+            ("。", CjkContext),
+            "{before:?}"
         );
+    }
+}
+
+#[test]
+fn mixed_sentence_corpus_exceeds_97_percent() {
+    let settings = Settings::default();
+    let mut total = 0;
+    let mut errors = Vec::new();
+    for line in include_str!("../../../../data/fixtures/punctuation_sentences.tsv").lines() {
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let (expected, before) = line.split_once('\t').unwrap();
+        assert!(matches!(expected, "." | "。"));
+        total += 1;
+        let result = punctuate('.', at(before), &settings, State::default());
+        if result.text != expected {
+            errors.push(format!(
+                "{before}: expected {expected}, got {}",
+                result.text
+            ));
+        }
+    }
+    assert!(total >= 150);
+    let correct = total - errors.len();
+    println!("{correct}/{total} mixed sentences correct");
+    for error in &errors {
+        println!("{error}");
+    }
+    assert!(correct * 100 > total * 97);
+}
+
+#[test]
+fn punctuation_keys_never_emit_japanese_marks() {
+    let languages = [
+        None,
+        Some(Chinese),
+        Some(Japanese),
+        Some(English),
+        Some(Other),
+    ];
+    let keys = ('!'..='~')
+        .filter(char::is_ascii_punctuation)
+        .flat_map(|key| [key, char::from_u32(u32::from(key) + 0xfee0).unwrap()]);
+    for punctuation_mode in [
+        PunctuationMode::FollowLanguage,
+        PunctuationMode::AlwaysFullwidth,
+        PunctuationMode::AlwaysHalfwidth,
+    ] {
+        let settings = Settings {
+            punctuation_mode,
+            ..Settings::default()
+        };
+        for before in [
+            None,
+            Some(""),
+            Some("中文"),
+            Some("です"),
+            Some("東京"),
+            Some("hello"),
+            Some("3"),
+            Some("iPhone､"),
+        ] {
+            for last_language in languages {
+                for candidate_language in languages {
+                    let context = Context {
+                        before,
+                        last_language,
+                        candidate_language,
+                    };
+                    for key in keys.clone() {
+                        let state = State::default();
+                        let mut result = punctuate(key, context, &settings, state);
+                        for _ in 0..3 {
+                            assert!(
+                                !result
+                                    .text
+                                    .contains(['「', '」', '『', '』', '・', '〜', 'ー']),
+                                "{context:?} {key:?}: {result:?}"
+                            );
+                            assert!(matches!(result.language, Chinese | English));
+                            let Some(alternate) =
+                                alternate_punctuation(key, context, &settings, state, &result)
+                            else {
+                                break;
+                            };
+                            result = alternate;
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -300,6 +400,10 @@ fn comma_cycles_through_fullwidth_ideographic_and_ascii_forms() {
             }
             assert_eq!(result.text, expected, "{context:?} press {press}");
             assert_eq!(
+                result.language,
+                if expected == "," { English } else { Chinese }
+            );
+            assert_eq!(
                 result.delete_before,
                 if press == 0 { first_delete } else { 1 }
             );
@@ -317,10 +421,12 @@ fn alternate_punctuation_replaces_only_the_inserted_form() {
         ("です", '.', "。", "."),
         ("hello", '?', "?", "？"),
         ("你好", '^', "……", "^"),
-        ("です", '[', "「", "["),
+        ("です", '[', "【", "["),
+        ("です？", '[', "【", "["),
+        ("苹果、", '[', "【", "["),
         ("你好", ')', "）", ")"),
         ("你好", '"', "“", "\""),
-        ("你好“话", '"', "”", "\""),
+        ("你好“like", '"', "”", "\""),
         ("你好‘话", '\'', "’", "'"),
     ] {
         let state = State::default();
@@ -376,15 +482,9 @@ fn alternate_punctuation_replaces_only_the_inserted_form() {
 }
 
 #[test]
-fn alternate_punctuation_keeps_numeric_separators_and_only_changes_distinct_forms() {
+fn alternate_punctuation_only_changes_distinct_forms() {
     let settings = Settings::default();
-    for (before, key) in [
-        ("3", '.'),
-        ("3.14", ':'),
-        ("1,000", ','),
-        ("你好", '/'),
-        ("like", '@'),
-    ] {
+    for (before, key) in [("你好", '/'), ("like", '@')] {
         let state = State::default();
         let initial = punctuate(key, at(before), &settings, state);
         assert_eq!(initial.text, key.to_string());
@@ -462,26 +562,43 @@ fn automatic_space_deletion_depends_on_provenance_and_english_output() {
 }
 
 #[test]
-fn committed_candidate_overrides_context_and_halfwidth_overrides_both() {
-    let context = Context {
-        candidate_language: Some(Japanese),
-        ..at("English 3")
-    };
+fn committed_candidate_joins_the_current_sentence() {
     let settings = Settings::default();
-    let result = punctuate(',', context, &settings, State::default());
-    assert_eq!(
-        (result.text.as_str(), result.reason),
-        ("，", Reason::Candidate)
-    );
+    for (candidate, before, expected, language, reason) in [
+        (Chinese, "English 3", "，", Chinese, Reason::CjkContext),
+        (Japanese, "I love ", ",", English, Reason::LatinContext),
+        (English, "我最近在用 ", "，", Chinese, Reason::CjkContext),
+        (Other, "です", "，", Chinese, Reason::CjkContext),
+        (English, "我说。123", ",", English, Reason::CandidateCommit),
+        (Chinese, "I agree.", "，", Chinese, Reason::CandidateCommit),
+        (Japanese, "，20", "，", Chinese, Reason::CandidateCommit),
+        (Other, "", ",", English, Reason::CandidateCommit),
+        (English, "I 寿司弁当", ",", English, Reason::LatinContext),
+        (Japanese, "I 寿司弁当", "，", Chinese, Reason::CjkContext),
+    ] {
+        let context = Context {
+            candidate_language: Some(candidate),
+            ..at(before)
+        };
+        let result = punctuate(',', context, &settings, State::default());
+        assert_eq!(
+            (result.text.as_str(), result.language, result.reason),
+            (expected, language, reason)
+        );
+    }
     let settings = Settings {
         punctuation_mode: PunctuationMode::AlwaysHalfwidth,
         ..settings
     };
     for (key, expected) in [('[', "["), ('^', "^"), ('"', "\""), ('？', "?")] {
+        let context = Context {
+            candidate_language: Some(Japanese),
+            ..at("です")
+        };
         let result = punctuate(key, context, &settings, State::default());
         assert_eq!(
             (result.text.as_str(), result.language, result.reason),
-            (expected, English, Reason::HalfwidthMode)
+            (expected, English, Reason::ForcedHalfwidth)
         );
         assert_eq!(result.next_state, State::default());
     }
@@ -494,20 +611,20 @@ fn fullwidth_mode_uses_chinese_marks_in_english_context() {
         ..Settings::default()
     };
     for (context, reason) in [
-        (at("hello"), Reason::Latin),
+        (at("hello"), Reason::LatinContext),
         (
             Context {
                 candidate_language: Some(English),
                 ..at("です")
             },
-            Reason::Candidate,
+            Reason::CjkContext,
         ),
         (
             Context {
                 last_language: Some(English),
                 ..Context::default()
             },
-            Reason::LastCommit,
+            Reason::PreviousCommit,
         ),
     ] {
         let result = punctuate(',', context, &settings, State::default());
@@ -519,14 +636,14 @@ fn fullwidth_mode_uses_chinese_marks_in_english_context() {
 }
 
 #[test]
-fn fullwidth_mode_preserves_japanese_mappings_and_numeric_separators() {
+fn punctuation_after_numbers_uses_the_same_repeat_cycle() {
     let settings = Settings {
         punctuation_mode: PunctuationMode::AlwaysFullwidth,
         ..Settings::default()
     };
     let state = State::default();
     for (key, before, expected) in [
-        ('[', "です", "「"),
+        ('[', "です", "【"),
         ('<', "です", "《"),
         ('@', "hello", "＠"),
         ('!', "3", "！"),
@@ -542,12 +659,26 @@ fn fullwidth_mode_preserves_japanese_mappings_and_numeric_separators() {
         assert_eq!(restored.text, expected);
         assert_eq!(restored.next_state, initial.next_state);
     }
-    for (key, before) in [('.', "3"), (',', "1"), (':', "12"), ('.', "３")] {
-        let context = at(before);
-        let result = punctuate(key, context, &settings, state);
-        assert_eq!(result.text, key.to_string());
-        assert_eq!(result.reason, Reason::NumericSeparator);
-        assert!(alternate_punctuation(key, context, &settings, state, &result).is_none());
+    for punctuation_mode in [
+        PunctuationMode::FollowLanguage,
+        PunctuationMode::AlwaysFullwidth,
+    ] {
+        let settings = Settings {
+            punctuation_mode,
+            ..Settings::default()
+        };
+        for before in ["3", "３ ", "价格是3"] {
+            for (key, expected, alternate) in
+                [('.', "。", "."), (',', "，", "、"), (':', "：", ":")]
+            {
+                let context = at(before);
+                let result = punctuate(key, context, &settings, state);
+                assert_eq!(result.text, expected);
+                let other = alternate_punctuation(key, context, &settings, state, &result).unwrap();
+                assert_eq!(other.text, alternate);
+                assert_eq!(other.delete_before, 1);
+            }
+        }
     }
 }
 
@@ -644,33 +775,45 @@ fn recognized_addresses_have_one_verbatim_candidate_even_with_english_disabled()
     }
 }
 #[test]
-fn language_switches_change_punctuation_detection_without_affecting_numeric_separators() {
+fn only_the_english_switch_affects_punctuation_detection() {
     let mut settings = Settings::default();
     settings.languages.japanese = false;
-    for (before, expected, language) in [
-        ("です", "，", Language::Chinese),
-        ("です、", "，", Language::Chinese),
-        ("これは漢字", "，", Language::Chinese),
-        ("computer", ",", Language::English),
-    ] {
-        let result = punctuate(
-            ',',
+    for (context, key) in [
+        (at("です"), ','),
+        (at("です、"), '['),
+        (at("これは漢字"), '['),
+        (at("computer"), ','),
+        (
             Context {
-                before: Some(before),
-                ..Context::default()
+                last_language: Some(Japanese),
+                ..at("")
             },
-            &settings,
-            State::default(),
+            '[',
+        ),
+        (
+            Context {
+                candidate_language: Some(Japanese),
+                ..at("hello")
+            },
+            '[',
+        ),
+    ] {
+        let state = State::default();
+        assert_eq!(
+            punctuate(key, context, &settings, state),
+            punctuate(key, context, &Settings::default(), state)
         );
-        assert_eq!(result.text, expected);
-        assert_eq!(result.language, language);
     }
     assert_eq!(
         composition_action('-', "ko", &settings),
         CompositionAction::Punctuation
     );
     settings.languages.english = false;
-    for (before, key, expected) in [("computer", ',', "，"), ("3", '.', ".")] {
+    for (before, key, expected) in [
+        ("computer", ',', "，"),
+        ("computer，", '[', "【"),
+        ("3", '.', "。"),
+    ] {
         let result = punctuate(
             key,
             Context {

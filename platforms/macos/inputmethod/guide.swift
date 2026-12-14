@@ -33,6 +33,7 @@ enum UsageGuide {
         case space = "空格", one = "1", nine = "9", returnKey = "Return", delete = "Delete", escape = "Esc"
         case tab = "Tab", shift = "Shift", capsLock = "Caps Lock", control = "Control"
         case left = "←", right = "→", pageUp = "PageUp", pageDown = "PageDown", less = "<", greater = ">"
+        case minus = "-", equal = "="
         case period = ".", leftBracket = "["
     }
 
@@ -137,14 +138,19 @@ enum UsageGuide {
                 Item([.key(.capsLock)], "打开时字母直接输入，不出候选。", .capsLockTypesLetters),
             ]),
             Section(title: "翻页", items: [
-                Item([.key(.left), .join("/"), .key(.pageUp), .join("/"), .key(.less)], "上一页", .previousPage),
-                Item([.key(.right), .join("/"), .key(.pageDown), .join("/"), .key(.greater)], "下一页", .nextPage),
+                Item([.key(.left), .join("/"), .key(.pageUp), .join("/"), .key(.less), .join("/"), .key(.minus)],
+                     "上一页", .previousPage),
+                Item([.key(.right), .join("/"), .key(.pageDown), .join("/"), .key(.greater), .join("/"), .key(.equal)],
+                     "下一页", .nextPage),
             ], footnotes: ["只在输入时翻页。< 和 > 就是 Shift + 逗号、句号，没在输入时照常打出《》。",
+                           "第一页按 -，仍打日语长音，例如 ko-hi-。",
+                           "设置里可以分别关掉方向键、- 和 =、< 和 >，PageUp、PageDown 始终可用。",
                            "笔记本键盘上的 PageUp、PageDown 是 fn + ↑、fn + ↓。"]),
             Section(title: "标点", items: [
-                Item([.text("打标点")], "默认出全角标点", .punctuationCommitsFirst, note: "输入时按标点，先上屏第一个候选，再打出标点。"),
-                Item([.key(.control), .join("+"), .key(.period)], "在「总是全角」和「跟着语言」之间切换", .controlPeriodToggles,
-                     note: "跟着语言时，英文后面出半角标点。"),
+                Item([.text("打标点")], "中文、日语句子用全角，英文句子用半角。", .punctuationCommitsFirst,
+                     note: "按整句话的语言决定。输入时按标点，先上屏第一个候选，再打出标点。"),
+                Item([.key(.control), .join("+"), .key(.period)], "在「跟着语言」和「总是全角」之间切换", .controlPeriodToggles,
+                     note: "总是全角时，英文句子也用全角。"),
                 Item([.text("连按逗号")], "依次换成「，」「、」「,」", .commaCycles),
                 Item([.text("连按其他标点")], "在全角和半角之间换，例如「。」和「.」。", .punctuationRepeatToggles,
                      note: "设置里可以关掉连按。"),
@@ -164,7 +170,7 @@ enum UsageGuide {
                 Item([.text("双拼直接打，全拼先按"), .key(.leftBracket), .text("再打")],
                      "辅助码：拼音后打一两码，同音字里对得上的排到前面。", .auxiliaryCodes, note: "在「设置…」里打开。"),
                 Item([.text("菜单「无痕模式」")], "之后不记新的学习记录", .incognito, note: "光标旁会显示「无痕」。"),
-                Item([.text("菜单「设置…」")], "拼音方案、候选字号、模糊音、标点、Shift 都在这里。", .settingsWindow),
+                Item([.text("菜单「设置…」")], "拼音方案、候选字号、模糊音、标点、Shift、翻页键都在这里。", .settingsWindow),
             ]),
         ]
     }

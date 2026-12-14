@@ -292,10 +292,11 @@ final class MemoryTests: XCTestCase {
                                                       charactersIgnoringModifiers: "!", isARepeat: false,
                                                       keyCode: UInt16(kVK_ANSI_1)))
             let key = try XCTUnwrap(Key(event: event))
-            if case .ignore = second.action(for: Key(character: "2", modifiers: [.control, .shift])) {} else {
+            if case .ignore = try second.action(for: Key(character: "2", modifiers: [.control, .shift]), session: session) {
+            } else {
                 XCTFail("空号不能用于删除")
             }
-            guard case let .session(translated, subpage) = second.action(for: key) else {
+            guard case let .session(translated, subpage) = try second.action(for: key, session: session) else {
                 return XCTFail("候选删除键没有传给会话")
             }
             XCTAssertEqual(translated, Key(character: "2", modifiers: [.control, .shift]))

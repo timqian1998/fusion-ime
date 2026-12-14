@@ -106,6 +106,17 @@ final class UsageGuideTests: XCTestCase {
             let first = try XCTUnwrap(keyboard.candidates.first?.text)
             keyboard.press(.space)
             XCTAssertEqual(keyboard.host.text, first)
+        case .moveCursor:
+            let keys = layout(keyboard)
+            let space = try XCTUnwrap(keys.keys.first { $0.key == .space })
+            let point = CGPoint(x: space.cap.midX, y: space.cap.midY)
+            var tracker = TouchTracker<Int>()
+            XCTAssertEqual(tracker.handle(.began, id: 0, point: point, time: 0, layout: keys),
+                           [.scheduleTimer(0, after: 0.35)])
+            XCTAssertEqual(tracker.fireTimer(for: 0, at: 0.35, layout: keys, englishPunctuation: false,
+                                             canStartCursor: true), [.cursorBegan(x: point.x, at: 0.35)])
+            XCTAssertEqual(tracker.handle(.moved, id: 0, point: CGPoint(x: point.x + 30, y: point.y),
+                                          time: 0.55, layout: keys), [.cursorMoved(x: point.x + 30, at: 0.55)])
         case .select:
             keyboard.type("nihongo")
             let index = try XCTUnwrap(keyboard.candidates.dropFirst().firstIndex {
@@ -215,7 +226,10 @@ final class UsageGuideTests: XCTestCase {
             XCTAssertEqual(typing.settings.scheme, settings.scheme)
             XCTAssertEqual(TrialGuide.Scheme(rawValue: typing.settings.scheme), .weiruan)
         case .punctuation:
-            XCTAssertEqual(keyboard.typing.settings.punctuation, .alwaysFullwidth)
+            XCTAssertEqual(keyboard.typing.settings.punctuation, .followLanguage)
+            for (before, comma) in [("中文", "，"), ("かな", "，"), ("English", ","), ("20", "，")] {
+                XCTAssertEqual(keyboard.typing.commaTitle(before: before), comma)
+            }
             keyboard.type("zhongguo")
             XCTAssertEqual(keyboard.typing.commaTitle(before: keyboard.host.beforeInput), "，")
             keyboard.press(.comma)
@@ -245,6 +259,12 @@ final class UsageGuideTests: XCTestCase {
             XCTAssertEqual(layout(keyboard).keys.first { $0.key == .numbers }?.label, "123")
             keyboard.press(.numbers)
             XCTAssertEqual(keyboard.keys.panel, .numbers)
+            for period in [".", "。"] {
+                let key = try XCTUnwrap(layout(keyboard).keys.first { $0.label == period }).key
+                keyboard.press(key)
+                XCTAssertEqual(keyboard.host.text, period)
+                keyboard.press(.backspace)
+            }
             let numbers = layout(keyboard)
             XCTAssertTrue(numbers.keys.contains { $0.key == .symbol("@") })
             keyboard.press(try XCTUnwrap(numbers.keys.first { $0.key == .digit("7") }).key)

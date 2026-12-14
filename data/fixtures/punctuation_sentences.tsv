@@ -1,0 +1,182 @@
+# 期望句点	光标前的文字
+# 聊天：中文、日文句子
+。	我昨天换了 iPhone，今天才有空装 LINE
+。	群里的照片已经传到 Google Photos
+。	今天电影改到晚上 8:30，你看一下 WhatsApp
+。	OK 我知道了，回头发你 link
+。	我在车站等你 10 分钟，你到了就 DM
+。	刚在 Discord 看到你说的消息
+。	周末一起玩 Minecraft
+。	妈问你什么时候能帮她更新 iPad
+。	你说的那家店在 Google Maps 上找不到
+。	天气预报说会下雨，我把 picnic 改到下周
+。	那只猫趴在我的 MacBook 上睡着了
+。	刚才有事没接到，我现在可以开 FaceTime
+。	昨日の写真を LINE で送ったよ
+。	今夜の映画は Netflix で見よう
+。	駅前に着いたら WhatsApp で教えて
+。	その話はもう Discord で聞いたよ
+。	明日も雨なら Zoom で話そう
+。	この動画は YouTube にも上がってる
+。	先輩に教えてもらった曲を聴いてる Spotify
+。	先に食べてて、あとで合流するね at Starbucks
+# 聊天：英文句子
+.	I love 寿司
+.	Can we meet at 渋谷駅
+.	I left my umbrella at 新宿
+.	Do you still want to watch 君の名は
+.	You can call me when you get to 東京
+.	I don't think we need to book the 居酒屋
+.	This is the ramen place called 一蘭
+.	It's too late to catch the last 電車
+.	I'm meeting a friend near 京都駅
+.	We can go to the river after 花見
+.	Can you lend me your copy of 海街日記
+.	I'd rather go to the 公園 first
+.	I'll pick up some 餃子 on the way home
+.	Just don't forget your 定期券 this time
+.	I told my brother that we are eating 焼肉
+.	My cousin is really into 麻将
+.	The word 寿司 means sushi
+.	Do you know anyone who lives in 大阪
+.	Can we have a quiet evening at the 温泉
+.	Thanks for inviting me to 桜祭
+# 工作：中文、日文句子
+。	我把最新的会议笔记放到 Notion
+。	这个项目的预算已经更新到 Excel
+。	请把有修改意见的部分标到 Google Docs
+。	下午三点的 review 延后到 16:30
+。	验收结果请发到 Slack
+。	请用新的 logo 重新导出 PDF
+。	合同附件我会另发到 legal@example.com
+。	今天先把 onboarding 的流程过一遍
+。	给合作方的报价记得换算成 USD
+。	客户只需要 read-only 权限
+。	我查了一下发货记录，订单号是 PO-302
+。	OK 我会从前一版导出 slides
+。	会議の議事録は Notion にまとめておいた
+。	今日の打ち合わせは Teams
+。	レビューのコメントはこの PR
+。	明日のシフトを確認できるのは Slack
+。	新しい申請フォームは Google Forms
+。	担当部署の連絡先は hr@example.jp
+。	見積もりは今日中に PDF
+。	取引先の確認が終わったらメールの件名に approved
+# 工作：英文句子
+.	Please add the slides for the 東京 office
+.	I sent the invoice to the 経理 team
+.	Let's move the interview with 田中 to Friday
+.	The draft for the 上海 launch is in Notion
+.	Can you check the shipping dates with 佐藤
+.	We have a meeting in the 新館 at noon
+.	Please label the export using the project name 青空
+.	The receipt is on the desk by the 入口
+.	Send the report to ops@example.com and copy 経理
+.	I have to renew my contract with 融合商事
+.	Can I get a signature from 山本 by today
+.	There are two visitors coming from 広島
+.	We're on the fifth floor of the 中央 building
+.	This is the budget for the 研究 team
+.	Do not make any changes to the template 原本
+.	My flight to 北京 lands an hour before the call
+.	The sign on the door says 営業中
+.	You can find the manager in the 会議室
+.	Please put the new employee's name under 研修
+.	She is going to run the workshop in 横浜
+# 技术：中文、日文句子
+。	改完以后记得跑 cargo test
+。	现在后端连接的是 PostgreSQL
+。	先确认内网可以访问 https://fusionime.com/docs?lang=en
+。	生产环境这两台机器都要升到 Windows 11
+。	安卓端复现不了，这次问题只在 iOS
+。	你可以用这台 Pixel9Pro
+。	这段 JSON 少了一层括号
+。	我先跑了一次 release build，结果是 0.61 ms
+。	报错只在打开 WebSocket 时出现，日志在 dev.example.com
+。	查一下监控板上 error rate 是否超过 3.14
+。	GitHub 上的 issue 不用每个都转过来
+。	如果 DNS 还没刷新，等一下再试 curl
+。	再現環境は Windows11
+。	設定ファイルの文字コードは UTF-8
+。	本番データベースの監視は Grafana
+。	この値は JavaScript だと undefined
+。	接続先のポート番号は 8080
+。	古い版では成功して、新しい版だけ出るのが timeout
+。	ログインしたあとで戻ると再現するのは Safari
+。	開発中の API の説明は docs.example.jp
+# 技术：英文句子
+.	The installer fails when the folder is named 設定
+.	We should keep the database name as 取引
+.	The cache is at https://fusionime.com/docs before the move to 東京
+.	You need to add a fallback for 未設定
+.	The crash only occurs on the 自動 route
+.	I can reproduce the bug by selecting 詳細
+.	We should test the import with the name 測試資料
+.	The iPhone17 is the only device that passes the 東京 test
+.	Run the script with the 保存 option enabled
+.	We use this model to transcribe the name 小林
+.	I updated the regex to allow 半角 in the input name
+.	The error code 3.14 now maps to 接続失敗
+.	Can you tell me which branch has the fix for 承認
+.	The uptime alert went to alerts@example.org instead of 技術
+.	I added a sample with the characters 春夏秋冬
+.	The GitHub issue links to the file 操作手順
+.	It doesn't happen when the selected region is 日本
+.	We can log the value as 不明 for now
+.	The name is read from the table called 利用者
+.	You do not need root access to update 読み取り
+# 购物：中文、日文句子
+。	我下单的是 iPhone 17 Pro Max
+。	这个型号在 Amazon Japan 便宜 1000
+。	购物车里还剩两包 KitKat
+。	店员说最多给我 10% off
+。	取货请带上订单确认邮件和 photo ID
+。	同一个颜色最好去试穿一下 New Balance
+。	今天晚上的折扣码是 WELCOME20
+。	明天的优惠券只在 Costco 用得上
+。	退货的时候选原来的支付方式 PayPal
+。	这款背包只能在官网买到 Arc'teryx
+。	比官网便宜但是卖家写了 open box
+。	可以用积分换，我先查一下 Rakuten
+。	新しいケースは Apple Store
+。	同じサイズなら Amazon のほうが安い
+。	この店で使える電子マネーは Suica
+。	この品番で在庫を探して ZX-500
+。	支払いするときに出てくるのは PayPay
+。	セールの通知は公式の LINE
+。	この荷物は宅配ボックスに入れてほしい via Yamato
+。	送料を含めた値段は 19.99 USD
+# 购物：英文句子
+.	I bought the matcha at 伊勢丹
+.	Can I pay with Suica at the 無印 store
+.	The seller says they can ship it to 神戸
+.	I only need a small bag of 抹茶
+.	This jacket is a size M in the 日本 chart
+.	The price of the 玄米 went up by 20 percent
+.	I'd like a receipt with the name 山田
+.	Can you tell me where the toy store is in 池袋
+.	The shop on 中央通り takes card payments
+.	I want to exchange this pair for a 新品
+.	We have a ten percent coupon for 三越
+.	I still need to collect my order from 秋葉原
+.	The only color left is the one labeled 青
+.	Please send two of the gift boxes to 川崎
+.	I can't get the coupon to work for this 福袋
+.	They are offering free delivery to 福岡
+.	Can I try on the shoes from the brand 月星
+.	My order for the お茶 set arrived yesterday
+.	The cheaper tickets are still available at 上野
+.	I paid 3000 yen for the gift box of 最中
+# 英文片名、短语开头的中文句子，和引用中文的英文句子
+。	This Is Us 很好看
+。	A Little Life 这本书很难读
+。	to B 和 to C 的业务
+。	is 和 are 的用法不一样
+。	The Beatles 的歌我都听过
+。	The Crown 第三季我还没看
+。	How to Train Your Dragon 是我女儿最喜欢的
+。	in 和 on 我总是分不清
+.	I love 京都
+.	How do you say 我爱你 in Chinese
+.	What does 加油 mean? I think it means add oil
+.	My name is 王小明

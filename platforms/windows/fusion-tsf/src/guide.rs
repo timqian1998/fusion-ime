@@ -28,6 +28,8 @@ pub enum KeyName {
     PageDown,
     Less,
     Greater,
+    Minus,
+    Equal,
     Ctrl,
     Period,
     LeftBracket,
@@ -50,6 +52,8 @@ impl KeyName {
             Self::PageDown => "PageDown",
             Self::Less => "<",
             Self::Greater => ">",
+            Self::Minus => "-",
+            Self::Equal => "=",
             Self::Ctrl => "Ctrl",
             Self::Period => ".",
             Self::LeftBracket => "[",
@@ -187,7 +191,15 @@ pub const PAGING: Group = Group {
     title: "候选翻页",
     entries: &[
         entry(
-            &[Key(Left), Join("/"), Key(PageUp), Join("/"), Key(Less)],
+            &[
+                Key(Left),
+                Join("/"),
+                Key(PageUp),
+                Join("/"),
+                Key(Less),
+                Join("/"),
+                Key(Minus),
+            ],
             "上一页",
         ),
         entry(
@@ -197,13 +209,16 @@ pub const PAGING: Group = Group {
                 Key(PageDown),
                 Join("/"),
                 Key(Greater),
+                Join("/"),
+                Key(Equal),
             ],
             "下一页",
         ),
     ],
     footnotes: &[
         "< 和 > 是《》键，分别按 Shift + 逗号、Shift + 句号。",
-        "有多页时，候选窗右上角显示页码。",
+        "第一页的减号仍可输入日语长音。右上角显示页码。",
+        "「设置 → 输入」可开关。PageUp、PageDown 始终可用。",
     ],
     examples: Examples::None,
 };
@@ -211,10 +226,11 @@ pub const PAGING: Group = Group {
 pub const PUNCTUATION: Group = Group {
     title: "标点",
     entries: &[
-        entry(&[Text("打标点")], "默认用全角。").note("数字分隔符和英文直输用半角。"),
+        entry(&[Text("打标点")], "中文、日语句子用全角，英文句子用半角。")
+            .note("按整句话的语言决定。"),
         entry(
             &[Key(Ctrl), Join("+"), Key(Period)],
-            "在「总是全角」和「跟着语言」之间切换",
+            "在「跟着语言」和「总是全角」之间切换",
         ),
         entry(&[Text("快速连按逗号")], "「，」「、」「,」依次循环"),
         entry(&[Text("快速连按句号、问号等")], "全角、半角互换。")
@@ -329,8 +345,8 @@ mod tests {
             &[Esc],
             &[Tab],
             &[Shift],
-            &[Left, PageUp, Less],
-            &[Right, PageDown, Greater],
+            &[Left, PageUp, Less, Minus],
+            &[Right, PageDown, Greater, Equal],
             &[],
             &[Ctrl, Period],
             &[],
@@ -378,6 +394,8 @@ mod tests {
                                 "PageDown",
                                 "<",
                                 ">",
+                                "-",
+                                "=",
                                 "Ctrl",
                                 ".",
                                 "["
@@ -426,9 +444,13 @@ mod tests {
             for token in entry.trigger {
                 let Key(key) = *token else { continue };
                 let input = match key {
-                    Left | PageUp => Input::PreviousPage,
-                    Right | PageDown => Input::NextPage,
-                    Less | Greater => Input::Character(key.label().chars().next().unwrap()),
+                    Left => Input::Left,
+                    Right => Input::Right,
+                    PageUp => Input::PreviousPage,
+                    PageDown => Input::NextPage,
+                    Less | Greater | Minus | Equal => {
+                        Input::Character(key.label().chars().next().unwrap())
+                    }
                     _ => panic!("unexpected paging key: {key:?}"),
                 };
                 let mut attempt = start.clone();

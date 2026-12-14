@@ -841,8 +841,8 @@ mod tests {
             assert_eq!(updates.get(), TF_LBI_STATUS);
             item.Show(true).unwrap();
 
-            // Before the service syncs, the indicator shows the default: always full width.
-            assert_eq!(button.GetText().unwrap().to_string(), "自动.");
+            // Before the service syncs, the indicator shows the follow-language default.
+            assert_eq!(button.GetText().unwrap().to_string(), "自动");
             let icon = button.GetIcon().unwrap();
             let mut icon_info = ICONINFO::default();
             GetIconInfo(icon, &mut icon_info).unwrap();
@@ -959,7 +959,7 @@ mod tests {
         let menu: ITfMenu = TestMenu(items.clone()).into();
         indicator.update_memory(Some(MemoryErrorCode::LockTimeout));
         unsafe {
-            assert_eq!(button.GetText().unwrap().to_string(), "自动.!");
+            assert_eq!(button.GetText().unwrap().to_string(), "自动!");
             assert!(
                 item.GetTooltipString()
                     .unwrap()
@@ -982,7 +982,7 @@ mod tests {
             indicator.update_memory(None);
             items.borrow_mut().clear();
             button.InitMenu(&menu).unwrap();
-            assert_eq!(button.GetText().unwrap().to_string(), "自动.");
+            assert_eq!(button.GetText().unwrap().to_string(), "自动");
             assert!(
                 items
                     .borrow()

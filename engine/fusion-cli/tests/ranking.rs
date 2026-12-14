@@ -388,12 +388,19 @@ fn internet_abbreviations_match_the_full_keys_in_every_scheme() {
             ("U1S1", "有一说一"),
         ] {
             let result = list(keys);
-            let first = &result.candidates[0];
-            assert_eq!(first.text, expected, "{scheme}: {keys}");
-            assert_eq!(first.language, Language::Chinese);
-            assert_eq!(first.source, CandidateSource::Abbreviation);
-            assert_eq!(first.covered_keys, keys.len());
-            assert_eq!(result.lanes.zh[0].text, expected);
+            let word_first = scheme == "xiaohe" && keys == "yyds";
+            if word_first {
+                assert_eq!(result.candidates[0].text, "运动");
+                assert_eq!(result.candidates[0].source, CandidateSource::Dictionary);
+                assert_eq!(result.lanes.zh[0].text, "运动");
+            }
+            let position = usize::from(word_first);
+            let abbreviation = &result.candidates[position];
+            assert_eq!(abbreviation.text, expected, "{scheme}: {keys}");
+            assert_eq!(abbreviation.language, Language::Chinese);
+            assert_eq!(abbreviation.source, CandidateSource::Abbreviation);
+            assert_eq!(abbreviation.covered_keys, keys.len());
+            assert_eq!(result.lanes.zh[position].text, expected);
             assert_eq!(result.candidates.len(), result.explanation.placements.len());
             assert_eq!(
                 top(&result.candidates, 9)

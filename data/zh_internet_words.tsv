@@ -63,7 +63,7 @@ word	pinyin	year	category	tier	input_kind	expansion	source
 稀饭	xi fan	2010	谐音梗	一般	pinyin		fusion-ime-zh-internet-words
 童鞋	tong xie	2010	谐音梗	一般	pinyin		fusion-ime-zh-internet-words
 羡慕嫉妒恨	xian mu ji du hen	2010	谐音梗	一般	pinyin		fusion-ime-zh-internet-words
-腐竹	fu zhu	2010	谐音梗	少见	pinyin		fusion-ime-zh-internet-words
+腐竹	fu zhu	2010	饮食	一般	pinyin		fusion-ime-zh-internet-words
 驴友	lv you	2010	谐音梗	一般	pinyin		fusion-ime-zh-internet-words
 驴行	lv xing	2010	谐音梗	一般	pinyin		fusion-ime-zh-internet-words
 鸭梨	ya li	2010	谐音梗	一般	pinyin		fusion-ime-zh-internet-words
@@ -662,7 +662,7 @@ xjj	xiao jie jie	2017	字母缩写	常用	direct	小姐姐	fusion-ime-zh-interne
 冷却	leng que	2017	游戏	常用	pinyin		fusion-ime-zh-internet-words
 反杀	fan sha	2017	游戏	常用	pinyin		fusion-ime-zh-internet-words
 反红	fan hong	2017	游戏	少见	pinyin		fusion-ime-zh-internet-words
-反蓝	fan lan	2017	游戏	少见	pinyin		fusion-ime-zh-internet-words
+反蓝	fan lan	2017	游戏	一般	pinyin		fusion-ime-zh-internet-words
 反野	fan ye	2017	游戏	一般	pinyin		fusion-ime-zh-internet-words
 团战	tuan zhan	2017	游戏	常用	pinyin		fusion-ime-zh-internet-words
 团灭	tuan mie	2017	游戏	常用	pinyin		fusion-ime-zh-internet-words
@@ -2244,8 +2244,8 @@ vlog		2024	字母缩写	一般	direct		fusion-ime-zh-internet-words
 棉花娃娃	mian hua wa wa	2024	饭圈	一般	pinyin		fusion-ime-zh-internet-words
 流麻	liu ma	2024	饭圈	少见	pinyin		fusion-ime-zh-internet-words
 爱发电	ai fa dian	2024	饭圈	一般	pinyin		fusion-ime-zh-internet-words
-痛包	tong bao	2024	饭圈	少见	pinyin		fusion-ime-zh-internet-words
-痛衣	tong yi	2024	饭圈	少见	pinyin		fusion-ime-zh-internet-words
+痛包	tong bao	2024	饭圈	一般	pinyin		fusion-ime-zh-internet-words
+痛衣	tong yi	2024	饭圈	一般	pinyin		fusion-ime-zh-internet-words
 痛车	tong che	2024	饭圈	一般	pinyin		fusion-ime-zh-internet-words
 立牌	li pai	2024	饭圈	一般	pinyin		fusion-ime-zh-internet-words
 色纸	se zhi	2024	饭圈	少见	pinyin		fusion-ime-zh-internet-words

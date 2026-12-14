@@ -6,5 +6,9 @@ SudachiDict-small==20260723
 # Offline Chinese corpus tokenization for tools/data/build_all.py --step zh-modern.
 jieba==0.42.1
 
+# Offline FineWeb-2 Parquet sampling (Apache-2.0) and vectorized n-gram counts (BSD-3-Clause).
+pyarrow==22.0.0
+numpy==2.3.5
+
 # MIT. Only needed to extract the icon glyph with tools/extract_icon_glyph.py.
 fonttools==4.68.0

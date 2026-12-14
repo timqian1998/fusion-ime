@@ -164,12 +164,13 @@ final class UsageGuideTests: XCTestCase {
             XCTAssertNil(controller.panel?.visibleComposition, label)
 
         case .previousPage, .nextPage:
-            // ← / PageUp / < and → / PageDown / >, each pressed in turn.
+            // ← / PageUp / < / - and → / PageDown / > / =, each pressed in turn.
             typealias Press = (characters: String, code: Int, modifiers: NSEvent.ModifierFlags)
             let pairs: [(previous: Press, next: Press)] = [
                 (("\u{f702}", kVK_LeftArrow, []), ("\u{f703}", kVK_RightArrow, [])),
                 (("\u{f72c}", kVK_PageUp, []), ("\u{f72d}", kVK_PageDown, [])),
                 (("<", kVK_ANSI_Comma, .shift), (">", kVK_ANSI_Period, .shift)),
+                (("-", kVK_ANSI_Minus, []), ("=", kVK_ANSI_Equal, [])),
             ]
             func position() throws -> [String] {
                 let layout = try XCTUnwrap(controller.panel?.visibleLayout, label)
@@ -186,7 +187,27 @@ final class UsageGuideTests: XCTestCase {
             }
             XCTAssertEqual(host.text, "nihongo", "翻页不上屏")
             if behavior == .nextPage {
-                // The footnote: < and > type 《》 when nothing is being composed.
+                // The footnotes: each group can be turned off in the settings
+                // window, and PageUp and PageDown still page.
+                update {
+                    $0.pagingArrows = false
+                    $0.pagingMinusEqual = false
+                    $0.pagingBrackets = false
+                }
+                XCTAssertTrue(try press(pairs[0].next.0, pairs[0].next.1), label)
+                XCTAssertEqual(try position(), start, "关掉后方向键不翻页")
+                XCTAssertTrue(try press(pairs[1].next.0, pairs[1].next.1), label)
+                XCTAssertNotEqual(try position(), start, "PageDown 始终可用")
+                update {
+                    $0.pagingArrows = true
+                    $0.pagingMinusEqual = true
+                    $0.pagingBrackets = true
+                }
+                try escape()
+                try type("ko-hi-", controller, host)
+                XCTAssertEqual(host.markedText, "ko-hi-", "第一页按 - 仍是长音")
+                XCTAssertTrue(try composition().candidates.contains { $0.text == "コーヒー" }, label)
+                // < and > type 《》 when nothing is being composed.
                 try escape()
                 XCTAssertTrue(try press("<", kVK_ANSI_Comma, .shift, at: 5), label)
                 XCTAssertTrue(try press(">", kVK_ANSI_Period, .shift, at: 10), label)
@@ -194,12 +215,17 @@ final class UsageGuideTests: XCTestCase {
             }
 
         case .punctuationCommitsFirst:
-            XCTAssertEqual(runtime.settings.punctuation, .alwaysFullwidth, "默认全角")
-            XCTAssertTrue(try press(",", kVK_ANSI_Comma), label)
-            XCTAssertEqual(host.text, "，", label)
+            XCTAssertEqual(runtime.settings.punctuation, .followLanguage, "默认跟着语言")
             try type("nihao", controller, host)
-            XCTAssertTrue(try press(".", kVK_ANSI_Period, at: 5), label)
-            XCTAssertEqual(host.text, "，你好。", label)
+            XCTAssertTrue(try press(",", kVK_ANSI_Comma), label)
+            XCTAssertEqual(host.text, "你好，", "输入时按标点，先上屏第一个候选")
+            try type("nihongo", controller, host)
+            XCTAssertTrue(try press("[", kVK_ANSI_LeftBracket, at: 5), label)
+            XCTAssertEqual(host.text, "你好，日本語【", "日语后面用全角中文标点")
+            try type("like", controller, host)
+            XCTAssertTrue(try press("\r", kVK_Return), label)
+            XCTAssertTrue(try press(".", kVK_ANSI_Period, at: 10), label)
+            XCTAssertEqual(host.text, "你好，日本語【like。", "按整句话的语言决定")
 
         case .controlPeriodToggles:
             func afterEnglish() throws -> String {
@@ -209,13 +235,13 @@ final class UsageGuideTests: XCTestCase {
                 XCTAssertTrue(try press(",", kVK_ANSI_Comma, at: Double(before.count) * 5), label)
                 return String(host.text.dropFirst(before.count))
             }
-            XCTAssertEqual(try afterEnglish(), "，", "总是全角")
-            _ = try press(".", kVK_ANSI_Period, .control)
-            XCTAssertEqual(runtime.settings.punctuation, .followLanguage, label)
-            XCTAssertEqual(try runtime.file.load().punctuation, .followLanguage, label)
-            XCTAssertEqual(try afterEnglish(), ",", "跟着语言时，英文后面出半角")
+            XCTAssertEqual(try afterEnglish(), ",", "跟着语言")
             _ = try press(".", kVK_ANSI_Period, .control)
             XCTAssertEqual(runtime.settings.punctuation, .alwaysFullwidth, label)
+            XCTAssertEqual(try runtime.file.load().punctuation, .alwaysFullwidth, label)
+            XCTAssertEqual(try afterEnglish(), "，", "总是全角时，英文后面也用全角")
+            _ = try press(".", kVK_ANSI_Period, .control)
+            XCTAssertEqual(runtime.settings.punctuation, .followLanguage, label)
 
         case .commaCycles:
             var seen: [String] = []
@@ -309,7 +335,7 @@ final class UsageGuideTests: XCTestCase {
                 ((view as? NSTextField).map { [$0.stringValue] } ?? []) + view.subviews.flatMap(labels)
             }
             let shown = labels(in: try XCTUnwrap(form.window.contentView))
-            for title in ["拼音方案", "候选字号", "模糊音", "标点", "Shift 切换中英文"] {
+            for title in ["拼音方案", "候选字号", "模糊音", "标点", "Shift 切换中英文", "翻页"] {
                 XCTAssertTrue(shown.contains(title), title)
             }
         }
@@ -343,7 +369,8 @@ final class UsageGuideTests: XCTestCase {
             XCTAssertTrue(texts.contains("有候选时按 Control + Shift + 1 ～ 9"))
             XCTAssertTrue(texts.contains { $0.contains("nihao → 你好") })
             XCTAssertTrue(texts.contains { $0.contains("zhongguoren → 中国人（先选「中国」再选「人」）") })
-            XCTAssertFalse(texts.joined().contains("- 和 ="), "Mac 上 - 和 = 不翻页")
+            XCTAssertTrue(texts.contains("← / PageUp / < / -"))
+            XCTAssertTrue(texts.contains("→ / PageDown / > / ="))
 
             var settings = runtime.settings
             for (scheme, name, sample) in [("xiaohe", "小鹤双拼", "nihc → 你好"), ("weiruan", "微软双拼", "nihk → 你好"),
@@ -416,13 +443,13 @@ final class UsageGuideTests: XCTestCase {
             let item = try XCTUnwrap(controller.menu().item(withTitle: UsageGuide.menuTitle))
             let info: [String: Any] = [kIMKCommandMenuItemName as String: item, kIMKCommandClientName as String: host]
             _ = item.target?.perform(try XCTUnwrap(item.action), with: info)
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+            runMainLoop { GuideWindow.shown != nil }
             let opened = try XCTUnwrap(GuideWindow.shown)
             XCTAssertTrue(opened.window.isVisible)
             // Opening it again brings the same window back.
             XCTAssertTrue(GuideWindow.show(runtime: runtime, returningTo: nil) === opened)
             opened.window.close()
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
+            runMainLoop { GuideWindow.shown == nil }
             XCTAssertNil(GuideWindow.shown)
 
             let form = SettingsForm(runtime: runtime)
@@ -431,8 +458,15 @@ final class UsageGuideTests: XCTestCase {
             let fromSettings = try XCTUnwrap(GuideWindow.shown)
             XCTAssertTrue(fromSettings.window.isVisible)
             fromSettings.window.close()
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
+            runMainLoop { GuideWindow.shown == nil }
         }
+    }
+
+    /// Opening and closing finish in a later block on the main queue. A fixed
+    /// short wait can end before it runs when earlier tests left work behind.
+    private func runMainLoop(until done: () -> Bool) {
+        let deadline = Date(timeIntervalSinceNow: 5)
+        while !done(), Date() < deadline { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02)) }
     }
 
     func testGuideHintShowsOnceAfterAFreshInstall() throws {

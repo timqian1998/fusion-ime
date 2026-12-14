@@ -309,10 +309,11 @@ fn classify_scopes(scopes: &[InputScope]) -> Privacy {
                 | IS_NUMERIC_PIN
                 | IS_ALPHANUMERIC_PIN
                 | IS_ALPHANUMERIC_PIN_SET
-                | IS_PRIVATE
         )
     }) {
         Privacy::Protected
+    } else if scopes.contains(&IS_PRIVATE) {
+        Privacy::Unknown
     } else {
         Privacy::Normal
     }
@@ -328,13 +329,22 @@ mod tests {
         for scope in [
             IS_PASSWORD,
             IS_NUMERIC_PASSWORD,
-            IS_PRIVATE,
             IS_NUMERIC_PIN,
             IS_ALPHANUMERIC_PIN,
             IS_ALPHANUMERIC_PIN_SET,
         ] {
             assert!(classify_scopes(&[IS_DEFAULT, scope]) == Privacy::Protected);
+            assert!(classify_scopes(&[IS_PRIVATE, scope]) == Privacy::Protected);
+            assert!(classify_scopes(&[scope, IS_PRIVATE]) == Privacy::Protected);
         }
         assert!(!Privacy::Unknown.allows_context());
+    }
+
+    #[test]
+    fn private_scope_allows_input_without_context_or_learning() {
+        let privacy = classify_scopes(&[IS_PRIVATE]);
+        assert!(privacy != Privacy::Protected);
+        assert!(!privacy.allows_context());
+        assert!(!classify_scopes(&[IS_DEFAULT, IS_PRIVATE]).allows_context());
     }
 }

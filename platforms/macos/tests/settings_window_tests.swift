@@ -77,6 +77,24 @@ final class SettingsWindowTests: XCTestCase {
             XCTAssertFalse(try saved().punctuationRepeat)
             form.choose(form.shiftToggle, "只用右 Shift")
             XCTAssertEqual(try saved().shiftToggle, .right)
+            func labels(in view: NSView) -> [String] {
+                ((view as? NSTextField).map { [$0.stringValue] } ?? []) + view.subviews.flatMap(labels)
+            }
+            // M34: the wording is the same as on Windows (T76).
+            let shown = labels(in: try XCTUnwrap(form.window.contentView))
+            for title in ["翻页", "PageUp、PageDown 始终可用", "第一页按减号，仍打日语长音", "Shift + 逗号、Shift + 句号"] {
+                XCTAssertTrue(shown.contains(title), title)
+            }
+            let paging = [form.pagingArrows, form.pagingMinusEqual, form.pagingBrackets]
+            XCTAssertEqual(paging.map(\.title), ["方向键 ← →", "减号、等号 - =", "书名号键《 》"])
+            XCTAssertEqual(paging.map(\.state), [.on, .on, .on])
+            let pagingFields: [KeyPath<Settings, Bool>] = [\.pagingArrows, \.pagingMinusEqual, \.pagingBrackets]
+            for (index, button) in paging.enumerated() {
+                form.toggle(button)
+                let settings = try saved()
+                XCTAssertEqual(pagingFields.map { settings[keyPath: $0] }, (0..<3).map { $0 > index }, button.title)
+                XCTAssertEqual(button.state, .off)
+            }
             form.toggle(form.japanese)
             XCTAssertFalse(try saved().japanese)
             form.toggle(form.english)
@@ -93,7 +111,7 @@ final class SettingsWindowTests: XCTestCase {
             XCTAssertTrue(form.fuzzy.allSatisfy { $0.state == .on })
             form.send(form.noFuzzy)
             XCTAssertEqual(try saved().fuzzy, [])
-            XCTAssertEqual(changes, 18)
+            XCTAssertEqual(changes, 21)
 
             // The window follows changes made elsewhere, e.g. from the menu.
             var settings = runtime.settings

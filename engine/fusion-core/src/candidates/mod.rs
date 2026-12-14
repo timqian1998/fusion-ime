@@ -84,6 +84,7 @@ pub(crate) struct QueryCache<'a> {
     romaji: Option<japanese::PrefixHits<'a>>,
     correction: Option<(bool, bool, Vec<autocorrect::ChineseHit>)>,
     pub needs_full_tail: bool,
+    pub full_japanese_tail: bool,
 }
 
 /// Return the range for a zero-based display page. Keep rare mixed readings
@@ -194,24 +195,29 @@ impl Lookup {
 
 pub(crate) fn place_long_word(
     entries: &mut Vec<Candidate>,
-    placements: Option<&mut Vec<PlacementReason>>,
+    mut placements: Option<&mut Vec<PlacementReason>>,
     chinese_exact: &HashSet<String>,
     prediction: &Candidate,
     page_size: usize,
     limit: usize,
 ) {
-    if page_size < 2
-        || limit < page_size
-        || entries.is_empty()
-        || entries.iter().any(|entry| entry.text == prediction.text)
-    {
+    if page_size < 2 || limit < page_size || entries.is_empty() {
         return;
     }
     let position = entries.len().min(page_size - 1);
+    let existing = entries
+        .iter()
+        .position(|entry| entry.text == prediction.text);
+    if existing.is_some_and(|index| index < page_size) {
+        return;
+    }
     if let Some(entry) = entries.get(position) {
         let is_weaker = match entry.language {
             Language::Chinese => {
-                !chinese_exact.contains(&entry.text) && entry.source == CandidateSource::Dictionary
+                !chinese_exact.contains(&entry.text)
+                    && entry.source == CandidateSource::Dictionary
+                    && !(entry.covered_keys == prediction.covered_keys
+                        && entry.annotation.is_some())
             }
             _ => matches!(
                 entry.source,
@@ -222,16 +228,18 @@ pub(crate) fn place_long_word(
             return;
         }
     }
-    if entries.len() < limit {
-        entries.insert(position, prediction.clone());
-        if let Some(placements) = placements {
-            placements.insert(position, PlacementReason::LongWordPrediction);
+    let mut prediction = prediction.clone();
+    if let Some(index) = existing {
+        prediction.merge_origins(&entries.remove(index));
+        if let Some(reasons) = placements.as_deref_mut() {
+            reasons.remove(index);
         }
-    } else {
-        entries[position] = prediction.clone();
-        if let Some(placements) = placements {
-            placements[position] = PlacementReason::LongWordPrediction;
-        }
+    }
+    entries.insert(position, prediction);
+    entries.truncate(limit);
+    if let Some(placements) = placements {
+        placements.insert(position, PlacementReason::LongWordPrediction);
+        placements.truncate(limit);
     }
 }
 
@@ -274,6 +282,7 @@ pub(crate) struct LookupOptions<'a, 'd> {
     pub selected_prefix: &'a str,
     pub paged: bool,
     pub memory: Option<&'a RankingMemory>,
+    pub check_abbreviation_competitor: bool,
 }
 
 pub(crate) fn query<'d>(
@@ -286,6 +295,7 @@ pub(crate) fn query<'d>(
         selected_prefix,
         paged,
         memory,
+        check_abbreviation_competitor,
     }: LookupOptions<'_, 'd>,
     LookupCaches {
         query: mut cache,
@@ -312,7 +322,7 @@ pub(crate) fn query<'d>(
             })
         };
         let uncached;
-        let (learned, mut words, next_initial_cache) = if let Some(cache) = cache.as_deref_mut() {
+        let (learned, words, next_initial_cache) = if let Some(cache) = cache.as_deref_mut() {
             (
                 cache.learned.get_or_insert_with(matching).as_slice(),
                 Some(&mut cache.words),
@@ -330,24 +340,23 @@ pub(crate) fn query<'d>(
             && limit.min(settings.ranking.page_size) > 1
             && matches!(context, Language::Japanese | Language::English)
             && settings.languages.enabled(context);
-        let mut chinese = |budget| {
-            chinese::query(
-                lattice,
-                learned,
-                lexicon,
-                dicts,
-                auxiliary,
-                selected_prefix,
-                budget,
-                settings,
-                false,
-                reserve_after_foreign_context,
-                (complete_long_word || settings.languages.japanese)
-                    .then_some(&mut lookup.chinese_exact_text),
-                words.as_deref_mut(),
-                sentence.as_deref_mut().map(|cache| &mut cache.decoder),
-            )
-        };
+        (lanes.zh, lookup.chinese) = chinese::query(
+            lattice,
+            learned,
+            lexicon,
+            dicts,
+            auxiliary,
+            selected_prefix,
+            Budget { limit, paged },
+            settings,
+            false,
+            reserve_after_foreign_context,
+            check_abbreviation_competitor,
+            (complete_long_word || settings.languages.japanese)
+                .then_some(&mut lookup.chinese_exact_text),
+            words,
+            sentence.as_deref_mut().map(|cache| &mut cache.decoder),
+        );
         let long_word = |entries: &[Candidate]| {
             prediction::long_word(
                 lattice,
@@ -357,19 +366,11 @@ pub(crate) fn query<'d>(
                 entries,
             )
         };
-        (lanes.zh, lookup.chinese) = chinese(Budget { limit, paged });
         if complete_long_word {
-            lookup.long_word = long_word(&lanes.zh);
-        }
-        if paged && lanes.zh.len() == limit && lookup.long_word.is_some() {
-            // A suggestion may already occur as an ordinary reading on a later
-            // page. Check the paged decoder before adding another occurrence.
-            (lanes.zh, lookup.chinese) = chinese(Budget {
-                limit: usize::MAX,
-                paged,
-            });
-            lookup.long_word = long_word(&lanes.zh);
-            lanes.zh.truncate(limit);
+            // Use the same shortlist regardless of page depth. Placement merges
+            // any later occurrence without expanding the rest of the lane.
+            lookup.long_word =
+                long_word(&lanes.zh[..lanes.zh.len().min(settings.ranking.page_size)]);
         }
         let vowel_tail = settings.input_mode == InputMode::FullPinyin
             && keys.ends_with(['a', 'e', 'o'])
@@ -413,6 +414,7 @@ pub(crate) fn query<'d>(
             dicts,
             settings,
             Budget { limit, paged },
+            cache.as_ref().is_some_and(|cache| cache.full_japanese_tail),
             forced_language == Some(Language::Japanese) || context == Language::Japanese,
             (
                 &lanes.zh[..lanes.zh.len().min(settings.ranking.page_size)],
@@ -762,6 +764,32 @@ mod tests {
 
         let mut entries = vec![exact("中华"), exact("中"), exact("中画")];
         place_long_word(&mut entries, None, &protected, &suggestion, 2, 3);
-        assert_eq!(entries, [exact("中华"), suggestion, exact("中画")]);
+        assert_eq!(entries, [exact("中华"), suggestion.clone(), exact("中")]);
+        let mut entries = vec![exact("中华"), exact("中"), exact("中画")];
+        place_long_word(&mut entries, None, &protected, &suggestion, 2, 4);
+        assert_eq!(
+            entries,
+            [
+                exact("中华"),
+                suggestion.clone(),
+                exact("中"),
+                exact("中画")
+            ]
+        );
+
+        let mut entries = vec![exact("中华"), exact("中"), exact(&suggestion.text)];
+        place_long_word(&mut entries, None, &protected, &suggestion, 2, 4);
+        assert_eq!(
+            entries
+                .iter()
+                .map(|entry| entry.text.as_str())
+                .collect::<Vec<_>>(),
+            ["中华", suggestion.text.as_str(), "中"]
+        );
+        assert!(
+            entries[1]
+                .origins()
+                .any(|origin| origin.source == CandidateSource::Dictionary)
+        );
     }
 }

@@ -203,6 +203,20 @@ final class MarkedTextTests: XCTestCase {
         }
     }
 
+    func testLiteralCombinesWithTheCommitWhetherTheReadingWasWrittenOrDeferred() throws {
+        for (action, text) in [(InputAction.digit("1"), "中国1"), (.key(Key(character: "。"), 1), "中国。")] {
+            for deferred in [false, true] {
+                let (input, typing, host) = try setup()
+                type("zhongguo", input: input, host: host, deferReading: deferred)
+                host.calls.removeAll()
+                input.send(action, to: host)
+                typing.flushPendingReading(to: host)
+                XCTAssertEqual(host.calls, deferred ? [.insert(text)] : [mark(text), .unmark])
+                XCTAssertEqual(host.committed, text)
+            }
+        }
+    }
+
     func testDeletingToEmptyCancelsQueuedReading() throws {
         let (input, typing, host) = try setup()
         type("an", input: input, host: host, deferReading: true)

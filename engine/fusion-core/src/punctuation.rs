@@ -1,9 +1,8 @@
 //! Platform-independent punctuation and composition-key decisions.
 
-use crate::{
-    InputMode, Language, Settings, pinyin,
-    ranking::{is_han, is_kana},
-};
+use crate::{InputMode, Language, Settings, pinyin};
+
+mod sentence;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum PunctuationMode {
@@ -18,7 +17,8 @@ pub struct Context<'a> {
     /// None means that the application did not provide text. Some("") is readable.
     pub before: Option<&'a str>,
     pub last_language: Option<Language>,
-    /// Language of the candidate just committed for this key; overrides context.
+    /// Language of the candidate just committed for this key, counted at the end
+    /// of the current sentence.
     pub candidate_language: Option<Language>,
 }
 
@@ -43,51 +43,38 @@ pub struct Punctuation {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reason {
-    HalfwidthMode,
-    Candidate,
-    Kana,
-    JapanesePunctuation,
-    ChinesePunctuation,
-    PreviousJapaneseCommit,
-    NearbyKana,
-    Han,
-    Latin,
-    NumericSeparator,
-    LastCommit,
+    ForcedHalfwidth,
+    CandidateCommit,
+    CjkContext,
+    LatinContext,
+    PreviousCommit,
     DefaultChinese,
     RepeatToggle,
 }
 
-// Pairs are ordered Chinese, Japanese, as in the literal mappings below.
-const DOUBLE_QUOTES: [(char, char); 2] = [('“', '”'), ('“', '”')];
-const SINGLE_QUOTES: [(char, char); 2] = [('‘', '’'), ('‘', '’')];
 const FULLWIDTH_COMMA: &str = "，";
 const IDEOGRAPHIC_COMMA: &str = "、";
 
-// English and empty cells preserve the key when following the language.
-const MAPPINGS: &[(char, &str, &str)] = &[
-    (',', FULLWIDTH_COMMA, FULLWIDTH_COMMA),
-    ('.', "。", "。"),
-    ('?', "？", "？"),
-    ('!', "！", "！"),
-    (':', "：", "："),
-    (';', "；", "；"),
-    ('\\', "、", ""),
-    ('(', "（", "（"),
-    (')', "）", "）"),
-    ('<', "《", ""),
-    ('>', "》", ""),
-    ('[', "【", "「"),
-    (']', "】", "」"),
-    ('{', "", "『"),
-    ('}', "", "』"),
-    ('^', "……", ""),
-    ('_', "——", ""),
-    ('$', "￥", ""),
-    ('~', "～", "〜"),
-    ('\u{60}', "·", ""),
-    ('/', "", "・"),
-    ('-', "", "ー"),
+// Unmapped keys preserve their literal form in FollowLanguage mode.
+const MAPPINGS: &[(char, &str)] = &[
+    (',', FULLWIDTH_COMMA),
+    ('.', "。"),
+    ('?', "？"),
+    ('!', "！"),
+    (':', "："),
+    (';', "；"),
+    ('\\', IDEOGRAPHIC_COMMA),
+    ('(', "（"),
+    (')', "）"),
+    ('<', "《"),
+    ('>', "》"),
+    ('[', "【"),
+    (']', "】"),
+    ('^', "……"),
+    ('_', "——"),
+    ('$', "￥"),
+    ('~', "～"),
+    ('\u{60}', "·"),
 ];
 
 pub fn punctuate(
@@ -97,31 +84,23 @@ pub fn punctuate(
     state: State,
 ) -> Punctuation {
     let key = halfwidth_key(key);
-    let (language, reason) = if settings.punctuation_mode == PunctuationMode::AlwaysHalfwidth {
-        (Language::English, Reason::HalfwidthMode)
-    } else if let Some(language) = context.candidate_language {
-        let language = punctuation_language(language);
-        if settings.languages.enabled(language) {
-            (language, Reason::Candidate)
-        } else {
-            context_language(key, context, settings.languages.japanese)
-        }
-    } else {
-        context_language(key, context, settings.languages.japanese)
-    };
+    if settings.punctuation_mode == PunctuationMode::AlwaysHalfwidth {
+        return render(
+            key,
+            context,
+            settings,
+            state,
+            Reason::ForcedHalfwidth,
+            Style::Halfwidth,
+        );
+    }
+    let (language, reason) = sentence::context_language(context);
     let style = match settings.punctuation_mode {
-        PunctuationMode::AlwaysHalfwidth => Style::Halfwidth,
-        _ if reason == Reason::NumericSeparator => Style::Halfwidth,
         PunctuationMode::AlwaysFullwidth => Style::Fullwidth,
         _ if language == Language::English && settings.languages.english => Style::Halfwidth,
         _ => Style::FollowLanguage,
     };
-    let language = if style == Style::Fullwidth && language == Language::English {
-        Language::Chinese
-    } else {
-        enabled_language(language, settings)
-    };
-    render(key, context, state, language, reason, style)
+    render(key, context, settings, state, reason, style)
 }
 
 /// Compute the next form of an inserted punctuation mark. Supply the context and
@@ -134,58 +113,33 @@ pub fn alternate_punctuation(
     state: State,
     inserted: &Punctuation,
 ) -> Option<Punctuation> {
-    if settings.punctuation_mode == PunctuationMode::AlwaysHalfwidth
-        || inserted.reason == Reason::NumericSeparator
-    {
+    if settings.punctuation_mode == PunctuationMode::AlwaysHalfwidth {
         return None;
     }
     let key = halfwidth_key(key);
     if key == ',' {
         let (text, language) = match inserted.text.as_str() {
-            FULLWIDTH_COMMA => (IDEOGRAPHIC_COMMA, Language::Japanese),
-            IDEOGRAPHIC_COMMA => (",", Language::English),
+            FULLWIDTH_COMMA => (IDEOGRAPHIC_COMMA, Language::Chinese),
+            IDEOGRAPHIC_COMMA => (",", Style::Halfwidth.language(settings)),
             "," => (FULLWIDTH_COMMA, Language::Chinese),
             _ => return None,
         };
         return Some(Punctuation {
             text: text.to_owned(),
             delete_before: inserted.text.chars().count(),
-            language: enabled_language(language, settings),
+            language,
             reason: Reason::RepeatToggle,
             next_state: inserted.next_state,
         });
     }
-    let mut other = if !inserted.text.eq(key.encode_utf8(&mut [0; 4])) {
-        render(
-            key,
-            context,
-            state,
-            enabled_language(Language::English, settings),
-            Reason::RepeatToggle,
-            Style::Halfwidth,
-        )
+    let style = if !inserted.text.eq(key.encode_utf8(&mut [0; 4])) {
+        Style::Halfwidth
     } else if settings.punctuation_mode == PunctuationMode::AlwaysFullwidth {
-        punctuate(key, context, settings, state)
+        Style::Fullwidth
     } else {
-        let language = if settings.languages.japanese
-            && (inserted.language == Language::Japanese
-                || context.candidate_language == Some(Language::Japanese)
-                || context_language(key, context, true).0 == Language::Japanese)
-        {
-            Language::Japanese
-        } else {
-            Language::Chinese
-        };
-        render(
-            key,
-            context,
-            state,
-            language,
-            Reason::RepeatToggle,
-            Style::FollowLanguage,
-        )
+        Style::FollowLanguage
     };
-    other.reason = Reason::RepeatToggle;
+    let mut other = render(key, context, settings, state, Reason::RepeatToggle, style);
     other.delete_before = inserted.text.chars().count();
     (other.text != inserted.text).then_some(other)
 }
@@ -197,11 +151,21 @@ enum Style {
     Fullwidth,
 }
 
+impl Style {
+    fn language(&self, settings: &Settings) -> Language {
+        if *self == Self::Halfwidth && settings.languages.english {
+            Language::English
+        } else {
+            Language::Chinese
+        }
+    }
+}
+
 fn render(
     key: char,
     context: Context<'_>,
+    settings: &Settings,
     mut state: State,
-    language: Language,
     reason: Reason,
     style: Style,
 ) -> Punctuation {
@@ -213,34 +177,25 @@ fn render(
             && context.before.is_none_or(|before| before.ends_with(' ')),
     );
     state.automatic_space = false;
-    let column = usize::from(language == Language::Japanese);
     let text = match key {
         '"' => paired_quote(
             key,
             context.before,
-            DOUBLE_QUOTES[column],
+            ('“', '”'),
             &mut state.double_quote_open,
             halfwidth,
         ),
         '\'' => paired_quote(
             key,
             context.before,
-            SINGLE_QUOTES[column],
+            ('‘', '’'),
             &mut state.single_quote_open,
             halfwidth,
         ),
         _ if halfwidth => key.to_string(),
         _ => MAPPINGS
             .iter()
-            .find(|&&(input, _, _)| input == key)
-            .map(|&(_, zh, ja)| {
-                if language == Language::Japanese && (!ja.is_empty() || style != Style::Fullwidth) {
-                    ja
-                } else {
-                    zh
-                }
-            })
-            .filter(|text| !text.is_empty())
+            .find_map(|&(input, text)| (input == key).then_some(text))
             .map_or_else(
                 || {
                     if style == Style::Fullwidth && key.is_ascii_punctuation() {
@@ -256,7 +211,7 @@ fn render(
     Punctuation {
         text,
         delete_before,
-        language,
+        language: style.language(settings),
         reason,
         next_state: state,
     }
@@ -297,71 +252,13 @@ fn paired_quote(
 
 fn punctuation_language(language: Language) -> Language {
     match language {
-        Language::Other => Language::English,
-        language => language,
-    }
-}
-
-fn enabled_language(language: Language, settings: &Settings) -> Language {
-    if settings.languages.enabled(language) {
-        language
-    } else {
-        Language::Chinese
-    }
-}
-
-fn context_language(key: char, context: Context<'_>, japanese: bool) -> (Language, Reason) {
-    let mut previous = context.before.unwrap_or_default().chars().rev();
-    let skip = |ch: char| ch.is_whitespace() || ch == '。';
-    let mut nearest = previous.by_ref().find(|&ch| !skip(ch));
-    if nearest.is_some_and(is_digit) && matches!(key, '.' | ',' | ':') {
-        return (Language::English, Reason::NumericSeparator);
-    }
-    if nearest.is_some_and(|ch| is_digit(ch) || ch.is_ascii_punctuation()) {
-        // Skip halfwidth punctuation and numeric suffixes when looking for a language.
-        nearest = previous
-            .by_ref()
-            .find(|&ch| !skip(ch) && !is_digit(ch) && !ch.is_ascii_punctuation());
-    }
-    match nearest {
-        Some('、' | '「' | '」' | '『' | '』' | '・' | '〜' | '｢' | '｣' | '､' | '･') => {
-            (Language::Japanese, Reason::JapanesePunctuation)
-        }
-        Some(ch) if is_kana(ch) => (Language::Japanese, Reason::Kana),
-        Some(
-            '，' | '；' | '：' | '？' | '！' | '“' | '”' | '‘' | '’' | '（' | '）' | '《' | '》'
-            | '【' | '】' | '…' | '—' | '￥' | '·' | '～',
-        ) => (Language::Chinese, Reason::ChinesePunctuation),
-        Some(ch) if is_han(ch) => {
-            if japanese && context.last_language == Some(Language::Japanese) {
-                (Language::Japanese, Reason::PreviousJapaneseCommit)
-            } else if japanese && previous.take(20).any(|ch| ch != '・' && is_kana(ch)) {
-                (Language::Japanese, Reason::NearbyKana)
-            } else {
-                (Language::Chinese, Reason::Han)
-            }
-        }
-        Some(ch) if is_latin(ch) => (Language::English, Reason::Latin),
-        _ => context
-            .last_language
-            .map_or((Language::Chinese, Reason::DefaultChinese), |lang| {
-                (punctuation_language(lang), Reason::LastCommit)
-            }),
+        Language::Chinese | Language::Japanese => Language::Chinese,
+        Language::English | Language::Other => Language::English,
     }
 }
 
 fn is_digit(ch: char) -> bool {
     ch.is_ascii_digit() || matches!(ch, '０'..='９')
-}
-
-fn is_latin(ch: char) -> bool {
-    ch.is_ascii_alphabetic()
-        || ch.is_alphabetic()
-            && matches!(ch, '\u{00c0}'..='\u{02af}' | '\u{1d00}'..='\u{1dbf}'
-                | '\u{1e00}'..='\u{1eff}' | '\u{2c60}'..='\u{2c7f}' | '\u{a720}'..='\u{a7ff}'
-                | '\u{ab30}'..='\u{ab6f}' | '\u{fb00}'..='\u{fb06}'
-                | '\u{ff21}'..='\u{ff5a}' | '\u{10780}'..='\u{107bf}'
-                | '\u{1df00}'..='\u{1dfff}')
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

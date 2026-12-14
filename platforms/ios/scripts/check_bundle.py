@@ -10,6 +10,7 @@ import re
 import struct
 import subprocess
 import sys
+import tomllib
 
 from sign_device import SOURCE_BUNDLES
 
@@ -46,12 +47,20 @@ def check_privacy(bundle, source):
         raise ValueError(f"Incorrect privacy manifest: {path}")
 
 
+def workspace_version():
+    with (ROOT / "Cargo.toml").open("rb") as stream:
+        return tomllib.load(stream)["workspace"]["package"]["version"]
+
+
 def check_info(app, info, keyboard):
+    version = workspace_version()
     for kind, bundle, metadata in (("app", app, info), ("keyboard", app / KEYBOARD, keyboard)):
         source = read_plist(SOURCE_BUNDLES[kind])
-        for key in ("CFBundleIdentifier", "CFBundleShortVersionString", "MinimumOSVersion", "UIDeviceFamily"):
+        for key in ("CFBundleIdentifier", "MinimumOSVersion", "UIDeviceFamily"):
             if metadata.get(key) != source[key]:
                 raise ValueError(f"Incorrect {key}: {bundle}")
+        if metadata.get("CFBundleShortVersionString") != version:
+            raise ValueError(f"Expected version {version} from Cargo.toml: {bundle}")
         for locale in ("en", "zh-Hans"):
             strings = Path(f"{locale}.lproj/InfoPlist.strings")
             packed = (bundle / strings).read_bytes()
@@ -144,7 +153,7 @@ def check_bundle(app, archive_notices=False):
             write_notices(app / "licenses", *data)
     elif source != "fixture" or archive_notices:
         raise ValueError("The archive requires full dictionaries with approved provenance")
-    print(f"{platform[0]} build {info['CFBundleVersion']}: both privacy manifests, metadata and 1024 × 1024 icons OK"
+    print(f"{platform[0]} {info['CFBundleShortVersionString']} ({info['CFBundleVersion']}): both privacy manifests, metadata and 1024 × 1024 icons OK"
           + (f", {len(data[1])} approved full dictionary sources" if source == "full" else " (development fixtures)"))
 
 

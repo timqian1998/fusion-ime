@@ -347,15 +347,8 @@ pub unsafe extern "C" fn fusion_ime_settings_default(
     out_size: u32,
     out: *mut AbiSettings,
 ) -> Status {
-    guard(|| {
-        check_pointer(out)?;
-        if out_size < AbiSettings::SIZE {
-            return Err(Status::AbiMismatch);
-        }
-        // SAFETY: The output buffer has space for the current settings.
-        unsafe { out.write(AbiSettings::defaults()) };
-        Ok(())
-    })
+    // SAFETY: The caller provides the writable buffer declared by out_size.
+    guard(|| unsafe { AbiSettings::write_default(out_size, out) })
 }
 
 /// # Safety

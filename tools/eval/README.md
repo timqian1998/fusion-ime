@@ -212,3 +212,11 @@ A 按短语边界分段上屏，只有短语段启用学习。短语回退为逐
 干扰检查使用未入配对、也不含任何配对短语的开发句，以及冻结 T09 的 `zh_words`、`zh_sentences_flores`、`zh_sentences_tatoeba` 三个中文集合。可用 `--t09-sets` 指定两个 T09 短句文件所在目录，`--words` 指定中文词文件。T09 数据只用于干扰验证。输出目录与 T37 相同，JSON 另含 A、B 的句子编号和短语位置、词典排名、学习记录类型、逐句首选短语段和干扰明细。
 
 第二条命令对全拼和小鹤各写入 320 条构造的用户词，重开临时记忆后逐键回放 T22 守门输入和一条实际命中学习短语的长输入。它使用与 `fusion-cli latency` 相同的耗时预算和重试规则。
+
+## T81c 切词补词
+
+使用同一份 FineWeb-2 固定版本和种子。从 `--start-shard 36` 开始扩抽，`--shards` 是本次扩抽的分片数。`--allow-partial` 将下载失败记录到清单。仍使用 2022 年起的行组及文档。按抽样顺序把 T81b 和扩抽的语料目录一并交给 `python -B -m tools.data.zh_debris prepare`，清洗、去重后按文档哈希分出训练及留出数据。
+
+`python -B -m tools.data.zh_debris count train --membership <T81b合并词表>` 用固定 T80 词表切词，计数相邻的两词和三词。`--limit` 控制输出完整左右边界统计的词形数。排序依据是各词实际命中的不同文档数，词级互信息和边界熵供复核。`python -B -m tools.data.zh_debris_words inputs` 导出场景缺词、待恢复词及语料候选。`python -B -m tools.data.zh_debris_words queue <fusion-cli>` 批量打全拼和小鹤，去掉两种方案都已经首选的词。按队列逐条复核，决定是否收录及读音后写入 `data/zh_debris_words.tsv`，再用 `python -B -m tools.data.zh_debris_words build <fusion-cli>` 生成隔离的完整词典及 Tatoeba 留出词典。分批扩抽时可以用 `--stats <扩大后的训练统计>` 指定主词频数据，并在 `build` 子命令后用 `--fallback-stats <早期训练统计>` 补齐仍未进入扩大后排名的已审词。确认统计成功后删除本轮抽取的网页文本、清洗块和切词缓存，保留来源清单和候选统计。
+
+`python -B -m tools.data.zh_debris count holdout --prepared <T81b的prepared目录> --limit 36000` 使用固定的留出文档。`python -B -m tools.eval.debris sample` 从文档数排序后的前 20,000 个候选固定随机抽 2,000 条，待标注文件只含编号、词形及文档数。完成词语、片段和范围外的标注后，`python -B -m tools.eval.debris score` 对四版词典计算覆盖率。`python -B -m tools.eval.debris first-changes --cli <fusion-cli>` 比较每百万频率至少为 5 的二字词读音涉及的首选变化。

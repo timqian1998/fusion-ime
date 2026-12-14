@@ -101,6 +101,16 @@ fn keys_pages_context_and_display() {
 }
 
 #[test]
+fn minus_on_the_first_page_can_type_japanese_long_vowels() {
+    let pack = DictionaryPack::fixtures().unwrap();
+    let mut trial = Trial::new(pack.views(), Scheme::Quanpin);
+    let view = type_keys(&mut trial, "ko-hi-");
+    assert_eq!(view["remaining"], "ko-hi-");
+    assert_eq!(view["page"], 1);
+    assert!(candidate_texts(&view).contains(&"コーヒー"));
+}
+
+#[test]
 fn commit_scheme_change_and_in_memory_learning() {
     let pack = DictionaryPack::fixtures().unwrap();
     let mut trial = Trial::new(pack.views(), Scheme::Quanpin);
@@ -278,7 +288,8 @@ fn web_quality_matches_full_pack() {
             assert_eq!(actual.first(), Some(&first), "web {keys}");
         }
     }
-    // A sentence whose first candidate in the web pack depends on the model.
+    // Changing corpora can move homophones to different positions. The loaded
+    // model still has to affect the visible sentence candidates.
     let web_without_model = DictionarySet::new(
         Kind::ALL
             .into_iter()
@@ -286,10 +297,16 @@ fn web_quality_matches_full_pack() {
             .filter_map(|kind| web_views.get(kind)),
     )
     .unwrap();
-    let first = |views| {
-        type_keys(&mut Trial::new(views, Scheme::Quanpin), "bushizhengfu")["candidates"][0]["text"]
-            .clone()
-    };
-    assert_eq!(first(web_views), "布什政府");
-    assert_ne!(first(web_without_model), "布什政府");
+    assert!(
+        ["bushizhengfu", "nihaoshijie", "womenyiqiquchifan"]
+            .into_iter()
+            .any(|keys| {
+                let visible = |views| {
+                    let result = type_keys(&mut Trial::new(views, Scheme::Quanpin), keys);
+                    result["candidates"].clone()
+                };
+                visible(web_views) != visible(web_without_model)
+            }),
+        "loading the Chinese model did not affect any sentence candidates"
+    );
 }

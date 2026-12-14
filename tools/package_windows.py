@@ -14,9 +14,11 @@ import tomllib
 from uuid import uuid4
 
 try:
+    from tools.build_environment import release_environment, require_no_local_paths
     from tools.build_notices import ARTIFACT, DICTIONARIES
     from tools.data.storage import ROOT, atomic_open, cache_home
 except ModuleNotFoundError:  # python tools/package_windows.py
+    from build_environment import release_environment, require_no_local_paths
     from build_notices import ARTIFACT, DICTIONARIES
     from data.storage import ROOT, atomic_open, cache_home
 
@@ -100,6 +102,7 @@ def release_files(target, home, attribution):
     for binary, expected in zip((stub, *sources[:3]), (0x8664, 0x8664, 0x014C, 0x8664)):
         if pe_machine(binary) != expected:
             raise ValueError(f"wrong architecture: {binary}")
+        require_no_local_paths(binary)
     return stub, sources
 
 
@@ -176,7 +179,7 @@ def main():
             targets = ["-p", "fusion-tsf", "--lib"]
             if platform == X64:
                 targets.extend(("-p", "fusion-setup", "--bin", "fusion-settings", "--bin", "fusion-setup"))
-            subprocess.run([*build, *targets], cwd=ROOT, check=True)
+            subprocess.run([*build, *targets], cwd=ROOT, env=release_environment(ROOT), check=True)
         subprocess.run(["cargo", "run", "--locked", "--release", "-p", "fusion-cli", "--",
                         "verify-dict", str(home / "dict")], cwd=ROOT, check=True)
         with scratch_directory(target, "package-windows") as staging:

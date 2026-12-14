@@ -146,9 +146,10 @@ final class FusionKitTests: XCTestCase {
         XCTAssertEqual(settings.shiftToggle, .both)
         XCTAssertTrue(settings.punctuationRepeat)
         XCTAssertEqual(settings.punctuationRepeatMS, 600)
+        XCTAssertTrue(settings.pagingArrows && settings.pagingMinusEqual && settings.pagingBrackets, "旧文件没有字段时全开")
         settings.auxiliary = true
         settings.candidateSize = .extraLarge
-        settings.punctuation = .followLanguage
+        settings.punctuation = .alwaysFullwidth
         settings.japanese = false
         settings.english = false
         settings.autocorrect = false
@@ -158,12 +159,15 @@ final class FusionKitTests: XCTestCase {
         settings.shiftToggle = .right
         settings.punctuationRepeat = false
         settings.punctuationRepeatMS = 425
+        settings.pagingArrows = false
+        settings.pagingBrackets = false
         try file.save(settings)
         XCTAssertEqual(try file.load(), settings)
         let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? NSDictionary)
         XCTAssertEqual(json["aux"] as? Bool, true)
         XCTAssertEqual(json["candidate_size"] as? String, "extra_large")
-        XCTAssertEqual(json["punctuation"] as? String, "follow_language")
+        XCTAssertEqual(json["punctuation"] as? String, "always_fullwidth")
+        XCTAssertEqual(json["defaults_version"] as? Int, 1)
         XCTAssertEqual(json["japanese"] as? Bool, false)
         XCTAssertEqual(json["english"] as? Bool, false)
         XCTAssertEqual(json["autocorrect"] as? Bool, false)
@@ -173,6 +177,9 @@ final class FusionKitTests: XCTestCase {
         XCTAssertEqual(json["shift_toggle"] as? String, "right")
         XCTAssertEqual(json["punctuation_repeat"] as? Bool, false)
         XCTAssertEqual(json["punctuation_repeat_ms"] as? UInt64, 425)
+        XCTAssertEqual(json["paging_arrows"] as? Bool, false)
+        XCTAssertEqual(json["paging_minus_equal"] as? Bool, true)
+        XCTAssertEqual(json["paging_brackets"] as? Bool, false)
         XCTAssertEqual(json["future"] as? NSDictionary, ["语言": ["日本語", NSNull(), 42]])
     }
 
@@ -196,14 +203,54 @@ final class FusionKitTests: XCTestCase {
         json = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? NSDictionary)
         XCTAssertEqual(json["punctuation"] as? String, "always_fullwidth")
         XCTAssertEqual(PunctuationMode.allCases.map(\.title), ["跟着语言", "总是全角"])
-        // User 2026-12-10: files without the field default to always fullwidth;
-        // an explicit follow_language stays.
-        try Data(#"{"scheme":"xiaohe"}"#.utf8).write(to: url)
-        XCTAssertEqual(try file.load().punctuation, .alwaysFullwidth)
-        try Data(#"{"punctuation":"follow_language"}"#.utf8).write(to: url)
-        XCTAssertEqual(try file.load().punctuation, .followLanguage)
         try Data(#"{"punctuation":"sometimes"}"#.utf8).write(to: url)
         XCTAssertThrowsError(try file.load())
+    }
+
+    /// T78: the default is following the language again. Saves write every
+    /// field, so always_fullwidth in a file from before `defaults_version` is
+    /// the old default, not a choice.
+    func testOldDefaultPunctuationFollowsTheLanguageUntilChosenAgain() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("settings.json")
+        let file = SettingsFile(url: url)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        XCTAssertEqual(Settings().punctuation, .followLanguage)
+        for (json, expected) in [
+            (#"{"scheme":"xiaohe"}"#, PunctuationMode.followLanguage),
+            (#"{"scheme":"xiaohe","punctuation":"follow_language"}"#, .followLanguage),
+            (#"{"scheme":"xiaohe","punctuation":"always_fullwidth"}"#, .followLanguage),
+            (#"{"scheme":"xiaohe","punctuation":"always_fullwidth","defaults_version":0}"#, .followLanguage),
+            (#"{"scheme":"xiaohe","punctuation":"always_fullwidth","defaults_version":1}"#, .alwaysFullwidth),
+            (#"{"scheme":"xiaohe","punctuation":"always_fullwidth","defaults_version":2}"#, .alwaysFullwidth),
+            (#"{"scheme":"xiaohe","punctuation":"follow_language","defaults_version":1}"#, .followLanguage),
+        ] {
+            try Data(json.utf8).write(to: url)
+            for _ in 0..<2 {
+                let settings = try file.load()
+                XCTAssertEqual(settings.punctuation, expected, json)
+                XCTAssertEqual(settings.scheme, "xiaohe", json)
+            }
+            XCTAssertEqual(try Data(contentsOf: url), Data(json.utf8), "读取不改写文件")
+        }
+
+        // Writing a field outside `Settings`, such as the guide hint, says
+        // nothing about the punctuation; saving the settings does.
+        try Data(#"{"punctuation":"always_fullwidth"}"#.utf8).write(to: url)
+        try file.setExtraField("guide_hint_shown", true)
+        XCTAssertEqual(try file.load().punctuation, .followLanguage)
+        var settings = try file.load()
+        settings.autocorrect = false
+        try file.save(settings)
+        XCTAssertEqual(try file.load().punctuation, .followLanguage)
+        settings.punctuation = .alwaysFullwidth
+        try file.save(settings)
+        XCTAssertEqual(try file.load().punctuation, .alwaysFullwidth, "再选一次就记住")
+        settings = try file.load()
+        settings.autocorrect = true
+        try file.save(settings)
+        XCTAssertEqual(try file.load().punctuation, .alwaysFullwidth)
     }
 
     func testMalformedSettingsAreReported() throws {
@@ -271,6 +318,42 @@ final class FusionKitTests: XCTestCase {
         XCTAssertEqual(try session.key(Key(character: " ")).commit, "中国")
     }
 
+    /// M34: each switch reaches the engine on its own, and nothing pages while
+    /// idle. PageUp and PageDown always page during composition.
+    func testPagingSettingsReachTheSession() throws {
+        let engine = try fixture()
+        let session = try engine.makeSession()
+        for mask in 0..<8 {
+            var settings = Settings()
+            settings.pagingArrows = mask & 1 != 0
+            settings.pagingMinusEqual = mask & 2 != 0
+            settings.pagingBrackets = mask & 4 != 0
+            try engine.update(settings)
+            let groups: [(on: Bool, previous: Key, next: Key)] = [
+                (true, Key(.pageUp), Key(.pageDown)),
+                (settings.pagingArrows, Key(.left), Key(.right)),
+                (settings.pagingMinusEqual, Key(character: "-"), Key(character: "=")),
+                (settings.pagingBrackets, Key(character: "<", modifiers: .shift), Key(character: ">", modifiers: .shift)),
+            ]
+            for key in groups.flatMap({ [$0.previous, $0.next] }) {
+                XCTAssertNil(try session.pagingDirection(for: key, hostHasPrevious: true))
+            }
+            let composing = try type("nihongo", using: session)
+            for group in groups {
+                XCTAssertEqual(try session.pagingDirection(for: group.previous, hostHasPrevious: true),
+                               group.on ? .previous : nil, "\(mask) \(group.previous)")
+                XCTAssertEqual(try session.pagingDirection(for: group.next, hostHasPrevious: true),
+                               group.on ? .next : nil, "\(mask) \(group.next)")
+            }
+            XCTAssertNil(try session.pagingDirection(for: Key(character: "-"), hostHasPrevious: false), "第一页的减号是长音")
+            let after = try session.refresh(context: InputContext())
+            XCTAssertEqual(after.remaining, "nihongo", "查询不改组字状态")
+            XCTAssertEqual(after.candidates, composing.candidates)
+            XCTAssertEqual(after.page, composing.page)
+            try session.clear()
+        }
+    }
+
     func testRefreshMouseSelectionAndOriginalKeys() throws {
         let engine = try fixture()
         var settings = Settings()
@@ -314,19 +397,39 @@ final class FusionKitTests: XCTestCase {
         XCTAssertEqual(try session.key(Key(.enter)).commit, "Xnhe")
         let context = InputContext(before: "你好")
         XCTAssertEqual(try session.key(Key(character: ","), context: context).commit, "，")
-        // Always fullwidth is the default (2026-12-10); Ctrl+. toggles it with
-        // following the language (T64).
-        XCTAssertEqual(try session.key(Key(character: "a")).punctuation, .alwaysFullwidth)
+        // Following the language is the default (T78); Ctrl+. toggles it with
+        // always fullwidth (T64).
+        XCTAssertEqual(try session.key(Key(character: "a")).punctuation, .followLanguage)
         try session.clear()
-        XCTAssertEqual(try session.key(Key(character: ","), context: InputContext(before: "hello")).commit, "，")
-        XCTAssertFalse(try session.key(Key(character: ","), context: InputContext(before: "3")).handled)
-        XCTAssertEqual(try session.key(Key(character: ".", modifiers: .control)).punctuation, .followLanguage)
-        XCTAssertEqual(try session.key(Key(character: ".", modifiers: [.control, .repeating])).punctuation, .followLanguage)
+        let afterEnglish = InputContext(before: "hello")
+        XCTAssertFalse(try session.key(Key(character: ","), context: afterEnglish).handled, "宿主自己打出半角")
         XCTAssertEqual(try session.key(Key(character: ".", modifiers: .control)).punctuation, .alwaysFullwidth)
-        var followLanguage = Settings()
-        followLanguage.punctuation = .followLanguage
-        XCTAssertEqual(try Engine(settings: followLanguage).makeSession().key(Key(character: "a")).punctuation,
-                       .followLanguage)
+        XCTAssertEqual(try session.key(Key(character: ".", modifiers: [.control, .repeating])).punctuation, .alwaysFullwidth)
+        XCTAssertEqual(try session.key(Key(character: ","), context: afterEnglish).commit, "，")
+        XCTAssertEqual(try session.key(Key(character: ","), context: InputContext(before: "3")).commit, "，")
+        XCTAssertEqual(try session.key(Key(character: ".", modifiers: .control)).punctuation, .followLanguage)
+        var fullwidth = Settings()
+        fullwidth.punctuation = .alwaysFullwidth
+        XCTAssertEqual(try Engine(settings: fullwidth).makeSession().key(Key(character: "a")).punctuation,
+                       .alwaysFullwidth)
+    }
+
+    /// T78: marks after Japanese are the Chinese ones, in both modes.
+    func testPunctuationAfterJapaneseIsChinese() throws {
+        for mode in PunctuationMode.allCases {
+            var settings = Settings()
+            settings.punctuation = mode
+            let session = try Engine(settings: settings).makeSession()
+            for before in ["です", "東京", "りんご、", "「本」"] {
+                let marks: [(Unicode.Scalar, String)] = [
+                    ("[", "【"), ("]", "】"), (",", "，"), (".", "。"), ("?", "？"), ("\\", "、"), ("~", "～"),
+                ]
+                for (key, mark) in marks {
+                    XCTAssertEqual(try session.key(Key(character: key), context: InputContext(before: before)).commit,
+                                   mark, "\(mode) \(before) \(key)")
+                }
+            }
+        }
     }
 
     func testPanelPlacementFollowsLayoutWidthHoldsAnchorAndFitsSecondaryDisplay() {
@@ -616,14 +719,17 @@ final class FusionKitTests: XCTestCase {
         settings.scheme = "xiaohe"
         try engine.update(settings)
         let session = try engine.makeSession()
-        let composition = try type("xnhe", using: session)
-        let index = try XCTUnwrap(composition.candidates.firstIndex { $0.text == "小" && $0.coveredKeys == 2 })
-        XCTAssertGreaterThan(index, 0)
-        let edit = try session.punctuation(Key(character: ","), context: InputContext(before: "です"),
-                                           repeatMode: .track, displayedFirst: (index, composition))
-        XCTAssertEqual(edit.composition.commit, "小he，")
-        XCTAssertEqual(edit.suffix, "，")
-        XCTAssertFalse(edit.composition.isActive)
+        for (before, key, expected) in [("です", ",", "，"), ("I love ", ",", ","), ("他说“hi", "\"", "”")] {
+            let composition = try type("xnhe", using: session)
+            let index = try XCTUnwrap(composition.candidates.firstIndex { $0.text == "小" && $0.coveredKeys == 2 })
+            XCTAssertGreaterThan(index, 0)
+            let scalar = try XCTUnwrap(key.unicodeScalars.first)
+            let edit = try session.punctuation(Key(character: scalar), context: InputContext(before: before),
+                                               repeatMode: .track, displayedFirst: (index, composition))
+            XCTAssertEqual(edit.composition.commit, "小he" + expected)
+            XCTAssertEqual(edit.suffix, expected)
+            XCTAssertFalse(edit.composition.isActive)
+        }
 
         settings.scheme = "weiruan"
         try engine.update(settings)

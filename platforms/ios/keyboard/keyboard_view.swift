@@ -44,12 +44,17 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
     var onBar: ((BarAction) -> Void)?
     var onCandidate: ((Int, TimeInterval) -> Void)?
     var onMoreCandidates: (() -> Void)?
+    var canBeginCursor: (() -> Bool)?
+    var onCursorBegan: ((CGFloat, TimeInterval) -> Void)?
+    var onCursorMoved: ((CGFloat, TimeInterval) -> Void)?
+    var onCursorEnded: ((Bool) -> Void)?
     var onFrameDrawn: ((Frame, Regions, Regions, TimeInterval, TimeInterval) -> Void)?
     let globeButton = UIButton(type: .custom)
 
     var keyState = KeyState()
     var english = false
     var comma = "，"
+    var punctuationTitles: [Unicode.Scalar: String] = [:]
     var hasGlobe = false
     var returnTitle = ""
     var dark = false
@@ -103,6 +108,7 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
     private var barStyle: BarStyle?
     private var popupStyle: PopupStyle?
     private var lastComma: String?
+    private var lastPunctuationTitles: [Unicode.Scalar: String] = [:]
     private var lastComposition: Composition?
     private var lastExpandedItemsCount = 0
     private var lastExpandedRevision = 0
@@ -204,9 +210,11 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
                                  scheme: settings.scheme)
         let appearanceChanged = keyStyle?.dark != dark
         let overlayChanged = overlay != barStyle?.overlay
-        if style != keyStyle || comma != lastComma {
+        let keysChanged = style != keyStyle || punctuationTitles != lastPunctuationTitles
+        if keysChanged || comma != lastComma {
             layout = KeyboardLayout(size: size, state: keyState, english: english,
-                                    globe: hasGlobe, returnTitle: returnTitle, comma: comma, scheme: settings.scheme)
+                                    globe: hasGlobe, returnTitle: returnTitle, comma: comma, scheme: settings.scheme,
+                                    punctuationTitles: punctuationTitles)
             if let globe = layout?.keys.first(where: { $0.key == .globe }) { globeButton.frame = globe.hit }
         }
         guard let layout else { return }
@@ -227,14 +235,16 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
 
         var drawn: Regions = []
         let showsKeys = overlay == .keys
-        if style != keyStyle {
+        if keysChanged {
             if layers.updateKeys(layout, state: keyState, theme: theme) { drawn.insert(.area) }
         }
         if style != keyStyle || comma != lastComma {
             if layers.updateComma(layout, theme: theme) { drawn.insert(.comma) }
         }
+        if newViewport && touchTracker.cursorActive { layers.setCursorActive(true) }
         keyStyle = style
         lastComma = comma
+        lastPunctuationTitles = punctuationTitles
         globeButton.isHidden = !showsKeys || !hasGlobe
         if overlayChanged {
             layers.setOverlay(overlay)
@@ -311,8 +321,20 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
         drawingEnabled = false
         invalidateViewport()
         composition = nil
+        CandidateLayout.releaseCaches()
         // Submit the cleared layer tree while the keyboard still has its host window.
         CATransaction.flush()
+    }
+
+    /// Memory is short: drop what the next draw can rebuild and keep everything on screen.
+    func releaseCaches() {
+        if let layers {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layers.releaseHidden(strip: stripScroll?.bounds ?? .zero, panel: panelScroll?.bounds ?? .zero)
+            CATransaction.commit()
+        }
+        CandidateLayout.releaseCaches()
     }
 
     private func invalidateViewport() {
@@ -431,7 +453,7 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
 
     // A punctuation menu floats above the scrollers and can receive the next tap.
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        if !touchTracker.choices.isEmpty { return bounds.contains(point) ? self : nil }
+        if touchTracker.cursorActive || !touchTracker.choices.isEmpty { return bounds.contains(point) ? self : nil }
         return super.hitTest(point, with: event)
     }
 
@@ -460,6 +482,7 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
     }
 
     private var touchLayout: KeyboardLayout? { drawingEnabled && overlay == .keys ? layout : nil }
+    var isSlidingCursor: Bool { touchTracker.cursorActive }
 
     func prepareKeyHaptics(enabled: Bool) {
         keyHaptics = enabled ? UIImpactFeedbackGenerator(style: .light) : nil
@@ -480,6 +503,7 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
             return UInt(bitPattern: $0.id) < UInt(bitPattern: $1.id)
         }) {
             let startedOnKey = phase == .began && touchTracker.choices.isEmpty
+                && !touchTracker.cursorActive
                 && touchLayout?.frame(at: sample.point) != nil
             let effects = touchTracker.handle(phase, id: sample.id, point: sample.point, time: sample.time,
                                               layout: touchLayout, bar: bar, panel: panelLayout)
@@ -512,6 +536,14 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
             case .bar(let action): onBar?(action)
             case .scheduleTimer(let id, let delay): schedule(id, after: delay)
             case .cancelTimer(let id): touchTimers.removeValue(forKey: id)?.invalidate()
+            case let .cursorBegan(x, time):
+                updateCursorTint()
+                playKeyHaptic()
+                onCursorBegan?(x, time)
+            case let .cursorMoved(x, time): onCursorMoved?(x, time)
+            case .cursorEnded(let cancelled):
+                updateCursorTint()
+                onCursorEnded?(cancelled)
             case .summary(let report):
                 os_log("touches n=%{public}d keys=%{public}d dropped_outside=%{public}d cancelled=%{public}d during_menu=%{public}d",
                        log: keyboardLog, type: .default, report.touches, report.keys, report.droppedOutside,
@@ -527,7 +559,8 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
             guard let self, self.touchTimers[id] === timer else { return }
             self.touchTimers.removeValue(forKey: id)
             let effects = self.touchTracker.fireTimer(for: id, at: ProcessInfo.processInfo.systemUptime,
-                                                      layout: self.touchLayout, englishPunctuation: self.comma == ",")
+                                                      layout: self.touchLayout, englishPunctuation: self.comma == ",",
+                                                      canStartCursor: self.canBeginCursor?() == true)
             self.apply(effects)
             self.invalidatePresses()
         }
@@ -539,6 +572,13 @@ final class KeyboardView: UIView, UIScrollViewDelegate {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         autoreleasepool { _ = updatePresses() }
+        CATransaction.commit()
+    }
+
+    private func updateCursorTint() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layers?.setCursorActive(touchTracker.cursorActive)
         CATransaction.commit()
     }
 

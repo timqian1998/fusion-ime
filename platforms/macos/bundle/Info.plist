@@ -17,9 +17,10 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleVersion</key>
-    <string>4</string>
+    <string>5</string>
+    <!-- Placeholder. build.sh writes the workspace version from the root Cargo.toml. -->
     <key>CFBundleShortVersionString</key>
-    <string>1.0.1</string>
+    <string>0.0.0</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSUIElement</key>

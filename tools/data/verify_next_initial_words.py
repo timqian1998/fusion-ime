@@ -35,7 +35,7 @@ def partial_keys(reading, scheme, codes, initials):
     return prefix + separator + initial
 
 
-def compare(before_cli, after_cli, dictionary, lexicon, output, count):
+def compare(before_cli, after_cli, dictionary, lexicon, output, count, *, after_dictionary=None):
     codes = pinyin_codes()
     syllables = json.loads((ROOT / "data/pinyin_syllables.json").read_text(encoding="utf-8"))
     initials = {row["syllable"]: row["initial"] or row["syllable"][0] for row in syllables}
@@ -52,7 +52,7 @@ def compare(before_cli, after_cli, dictionary, lexicon, output, count):
         path = output / f"{scheme}-probes.tsv"
         write_tsv(path, EVAL_HEADER, probes)
         before = evaluate(before_cli, dictionary, output, scheme, path, probes)
-        after = evaluate(after_cli, dictionary, output, scheme, path, probes)
+        after = evaluate(after_cli, after_dictionary or dictionary, output, scheme, path, probes)
         for probe, (_, reading), (old_first, old_rank), (new_first, new_rank) in zip(
                 probes, readings, before, after, strict=True):
             results.append((scheme, probe[3], " ".join(reading), probe[4],
@@ -73,10 +73,12 @@ if __name__ == "__main__":
     parser.add_argument("after_cli", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--dict-dir", type=Path, default=cache_home() / "dict")
+    parser.add_argument("--after-dict-dir", type=Path, help="updated dictionaries, defaults to --dict-dir")
     parser.add_argument("--lexicon", type=Path, default=cache_home() / "build/zh_lexicon.tsv")
     parser.add_argument("--count", type=int, default=PROBE_COUNT)
     args = parser.parse_args()
     if args.count < 1:
         parser.error("--count must be positive")
     compare(args.before_cli.resolve(), args.after_cli.resolve(), args.dict_dir.resolve(),
-            args.lexicon.resolve(), args.output.resolve(), args.count)
+            args.lexicon.resolve(), args.output.resolve(), args.count,
+            after_dictionary=args.after_dict_dir.resolve() if args.after_dict_dir else None)

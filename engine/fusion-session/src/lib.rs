@@ -6,6 +6,7 @@ use fusion_core::{
     Candidate, CandidateSource, Engine, Language, LanguageOptions, Query, SelectionFeedback,
     candidates::page_range,
     composition::{CommitHistory, Composition, Selection},
+    pinyin::EdgeKind,
     prediction::PredictionQuery,
     punctuation::{self, CompositionAction, PunctuationMode},
     ranking::RankingOptions,
@@ -33,6 +34,12 @@ pub enum Key {
     Down,
     PageUp,
     PageDown,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PagingDirection {
+    Previous,
+    Next,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -357,6 +364,66 @@ impl Session {
         self.view(engine, handled)
     }
 
+    /// Classify a paging key without changing the composition or candidate page.
+    /// The host can supply an earlier visible subpage, which takes precedence
+    /// over interpreting a first-page minus as a Japanese long vowel.
+    pub fn paging_direction(
+        &self,
+        engine: &Engine<'_>,
+        key: Key,
+        modifiers: Modifiers,
+        host_has_previous: bool,
+    ) -> Option<PagingDirection> {
+        use PagingDirection::{Next, Previous};
+        if !matches!(
+            key,
+            Key::Left
+                | Key::Right
+                | Key::PageUp
+                | Key::PageDown
+                | Key::Character('<' | '>' | '-' | '=')
+        ) || self.english_mode
+            || !self.is_composing()
+            || modifiers.control
+            || modifiers.alt
+            || modifiers.command
+        {
+            return None;
+        }
+        let settings = engine.settings();
+        let paging = settings.paging_keys;
+        let c = match key {
+            Key::PageUp if !modifiers.shift => return Some(Previous),
+            Key::PageDown if !modifiers.shift => return Some(Next),
+            Key::Left if paging.arrows && !modifiers.shift => return Some(Previous),
+            Key::Right if paging.arrows && !modifiers.shift => return Some(Next),
+            Key::Character(c @ ('<' | '>')) if paging.brackets => c,
+            Key::Character(c @ ('-' | '=')) if paging.minus_equal => c,
+            _ => return None,
+        };
+        // A language change will restore the original keys and reset the page
+        // before processing the event. The read-only query sees the same state.
+        let languages_current = self.languages == settings.languages;
+        let keys = if languages_current {
+            self.composition.remaining_keys()
+        } else {
+            self.composition.keys()
+        };
+        match punctuation::composition_action(c, keys, settings) {
+            CompositionAction::Punctuation => match c {
+                '=' if punctuation::is_verbatim_composition(keys) => None,
+                '-' | '<' => Some(Previous),
+                _ => Some(Next),
+            },
+            CompositionAction::RomajiLongVowel
+                if host_has_previous || (languages_current && self.current.page.has_previous) =>
+            {
+                Some(Previous)
+            }
+            _ => None,
+        }
+    }
+
     /// Compute the key edit. Call learn only after its commit was accepted by the host.
     pub fn prepare_key(
         &mut self,
@@ -369,13 +436,16 @@ impl Session {
         if self.languages != engine.settings().languages {
             self.refresh_state(engine, context.before);
         }
-        let key = match key {
-            Key::Character(c @ ('<' | '>')) if self.is_composing() => {
-                // Shift produces the character on common layouts. Treat it as part of the key.
+        let key = match self.paging_direction(engine, key, modifiers, false) {
+            Some(direction) => {
+                // Shift can be part of the character key (for example, '<').
                 modifiers.shift = false;
-                if c == '<' { Key::Left } else { Key::Right }
+                match direction {
+                    PagingDirection::Previous => Key::PageUp,
+                    PagingDirection::Next => Key::PageDown,
+                }
             }
-            _ => key,
+            None => key,
         };
         self.begin_event();
         if modifiers.control
@@ -664,10 +734,10 @@ impl Session {
             }
             Key::Tab if self.languages.has_multiple() => self.cycle_language(engine, before),
             Key::Tab => return false,
-            Key::Left | Key::PageUp if page.has_previous => {
+            Key::PageUp if page.has_previous => {
                 self.turn_page(engine, before, page.index - 1);
             }
-            Key::Right | Key::PageDown if page.has_next => {
+            Key::PageDown if page.has_next => {
                 self.turn_page(engine, before, page.index + 1);
             }
             Key::Left | Key::Right | Key::Up | Key::Down | Key::PageUp | Key::PageDown => {}
@@ -1025,19 +1095,41 @@ impl Session {
         forced: Option<Language>,
         index: usize,
     ) -> CandidatePage {
+        let keys = self.composition.remaining_keys();
+        let ranking = RankingOptions {
+            forced_language: forced,
+            ..RankingOptions::default()
+        };
+        if index != 0
+            && engine.settings().ranking.page_size == PAGE_SIZE
+            && forced.is_none_or(|language| language == Language::Chinese)
+            && engine.parse_pinyin(keys).is_ok_and(|lattice| {
+                lattice.top_paths(1).first().is_some_and(|path| {
+                    path.edges.len() >= 2
+                        && path
+                            .edges
+                            .iter()
+                            .all(|edge| edge.kind == EdgeKind::Exact && edge.auxiliary.is_none())
+                })
+            })
+        {
+            // Whole words and the candidates they displace must keep the same
+            // order when the page budget grows.
+            let ranked =
+                engine.candidate_page_with_prefix(keys, before, ranking, &self.selected, index);
+            return CandidatePage::from_entries(ranked.candidates, index);
+        }
+
         let count = (index + 1) * PAGE_SIZE + 1;
         let mut limit = count;
         loop {
             let ranked = engine.ranked_candidates_with_prefix(
                 Query {
-                    keys: self.composition.remaining_keys(),
+                    keys,
                     context_before_cursor: before,
                     limit,
                 },
-                RankingOptions {
-                    forced_language: forced,
-                    ..RankingOptions::default()
-                },
+                ranking,
                 &self.selected,
             );
             let mut entries = match forced {
@@ -1055,24 +1147,30 @@ impl Session {
                     continue;
                 }
             }
-            let range = page_range(&entries, index, PAGE_SIZE);
-            let has_next = range.end < entries.len();
-            return CandidatePage {
-                entries: (!range.is_empty()).then(|| {
-                    Arc::new(
-                        entries
-                            .into_iter()
-                            .skip(range.start)
-                            .take(range.len())
-                            .collect(),
-                    )
-                }),
-                page: Page {
-                    index,
-                    has_previous: index != 0,
-                    has_next,
-                },
-            };
+            return CandidatePage::from_entries(entries, index);
+        }
+    }
+}
+
+impl CandidatePage {
+    fn from_entries(entries: Vec<Candidate>, index: usize) -> Self {
+        let range = page_range(&entries, index, PAGE_SIZE);
+        let has_next = range.end < entries.len();
+        Self {
+            entries: (!range.is_empty()).then(|| {
+                Arc::new(
+                    entries
+                        .into_iter()
+                        .skip(range.start)
+                        .take(range.len())
+                        .collect(),
+                )
+            }),
+            page: Page {
+                index,
+                has_previous: index != 0,
+                has_next,
+            },
         }
     }
 }
@@ -1095,6 +1193,8 @@ mod tests {
         dictionary::{Dictionary, DictionarySet, Kind, format::encode},
         pinyin::SyllableId,
     };
+
+    mod paging;
 
     #[test]
     fn composition_full_counts_the_original_keys_until_the_buffer_shrinks() {
@@ -1294,7 +1394,8 @@ mod tests {
         assert_eq!(press('\\', Continue, None), ("\\".into(), 1, true));
         assert_eq!(press('\\', Continue, None), ("、".into(), 1, true));
         assert_eq!(press('\\', Continue, None), ("\\".into(), 1, true));
-        assert_eq!(press('.', Track, Some("3")), (String::new(), 0, false));
+        assert_eq!(press('.', Track, Some("价格是3")), ("。".into(), 0, true));
+        assert_eq!(press('.', Continue, None), (".".into(), 1, true));
         assert_eq!(
             press(',', Disabled, Some("like,")),
             (String::new(), 0, false)
@@ -1380,16 +1481,11 @@ mod tests {
     }
 
     #[test]
-    fn numeric_and_always_halfwidth_commas_do_not_start_a_cycle() {
-        use PunctuationMode::{AlwaysFullwidth, AlwaysHalfwidth, FollowLanguage};
+    fn always_halfwidth_commas_do_not_start_a_cycle() {
         use PunctuationRepeat::{Continue, Track};
-        for (mode, before) in [
-            (FollowLanguage, "3"),
-            (AlwaysFullwidth, "3"),
-            (AlwaysHalfwidth, "です"),
-        ] {
+        for before in ["3", "です"] {
             let engine = &mut Engine::new(Settings {
-                punctuation_mode: mode,
+                punctuation_mode: PunctuationMode::AlwaysHalfwidth,
                 ..Settings::default()
             });
             let mut session = Session::default();

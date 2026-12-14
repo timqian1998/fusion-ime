@@ -122,9 +122,7 @@ final class FusionInputController: IMKInputController {
                 finish(client: client)
                 return false
             }
-            let action = panel?.action(for: key) ?? .session(
-                composition?.isActive == true ? key.angleBracketPagingKey : key, subpage: 0
-            )
+            let action = try panel?.action(for: key, session: session) ?? .session(key, subpage: 0)
             let sessionKey: Key
             let subpage: Int
             switch action {

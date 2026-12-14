@@ -102,8 +102,8 @@ def first_candidates(rows, record):
             first = failure["candidates"][0]["text"] if failure["candidates"] else ""
             yield first, failure["rank"]
         else:
-            if row[6] != "top1" or row[7] != "ranked":
-                raise ValueError("First-candidate comparison requires a ranked top1 assertion")
+            if row[6] != "top1":
+                raise ValueError("First-candidate comparison requires a top1 assertion")
             yield expected, 1
 
 

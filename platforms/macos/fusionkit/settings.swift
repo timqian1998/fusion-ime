@@ -65,8 +65,8 @@ public struct Settings: Equatable, Decodable {
     public var auxiliaryScheme = AuxiliaryScheme.radical
     public var showShapeCodes = false
     public var candidateSize = CandidateSize.medium
-    // User 2026-12-10: 「可以把标点默认改成总是全角吗？」 Only files without the field change.
-    public var punctuation = PunctuationMode.alwaysFullwidth
+    // User 2026-12-13: 「标点这一项，还是改回默认跟随语言。」 (T78)
+    public var punctuation = PunctuationMode.followLanguage
     public var japanese = true
     public var english = true
     public var autocorrect = true
@@ -76,6 +76,11 @@ public struct Settings: Equatable, Decodable {
     public var shiftToggle = ShiftToggle.both
     public var punctuationRepeat = true
     public var punctuationRepeatMS: UInt64 = 600
+    // User 2026-12-12: 「你把用什么翻页这个做一个选项出来」 (T76, M34). The same
+    // fields as on Windows, all on, also for files without them.
+    public var pagingArrows = true
+    public var pagingMinusEqual = true
+    public var pagingBrackets = true
 
     public init() {}
 
@@ -85,7 +90,14 @@ public struct Settings: Equatable, Decodable {
     /// can only appear with Japanese or shape codes on.
     public var candidateNotesPossible: Bool { japanese || showsShapeCodes }
 
+    /// Written with every save. Saves write all fields, so a file does not say
+    /// whether a value was chosen or was only the default of its day; this says
+    /// which defaults it was written under. Version 1: punctuation follows the
+    /// language.
+    private static let defaultsVersion = 1
+
     private enum CodingKeys: String, CodingKey {
+        case defaultsVersion = "defaults_version"
         case scheme, fuzzy, punctuation, japanese, english, autocorrect, incognito
         case auxiliary = "aux"
         case auxiliaryScheme = "aux_scheme"
@@ -96,6 +108,9 @@ public struct Settings: Equatable, Decodable {
         case shiftToggle = "shift_toggle"
         case punctuationRepeat = "punctuation_repeat"
         case punctuationRepeatMS = "punctuation_repeat_ms"
+        case pagingArrows = "paging_arrows"
+        case pagingMinusEqual = "paging_minus_equal"
+        case pagingBrackets = "paging_brackets"
     }
 
     public init(from decoder: Decoder) throws {
@@ -108,7 +123,14 @@ public struct Settings: Equatable, Decodable {
         auxiliaryScheme = try fields.decodeIfPresent(AuxiliaryScheme.self, forKey: .auxiliaryScheme) ?? auxiliaryScheme
         showShapeCodes = try fields.decodeIfPresent(Bool.self, forKey: .showShapeCodes) ?? showShapeCodes
         candidateSize = try fields.decodeIfPresent(CandidateSize.self, forKey: .candidateSize) ?? candidateSize
-        punctuation = try fields.decodeIfPresent(PunctuationMode.self, forKey: .punctuation) ?? punctuation
+        let version = try fields.decodeIfPresent(Int.self, forKey: .defaultsVersion) ?? 0
+        let savedPunctuation = try fields.decodeIfPresent(PunctuationMode.self, forKey: .punctuation)
+        // Always fullwidth was the default from 2026-12-10 to version 1, so an
+        // older file's value counts as that default and not as a choice. This
+        // has to happen on reading: the iOS keyboard cannot write the file.
+        if let savedPunctuation, version >= 1 || savedPunctuation != .alwaysFullwidth {
+            punctuation = savedPunctuation
+        }
         japanese = try fields.decodeIfPresent(Bool.self, forKey: .japanese) ?? japanese
         english = try fields.decodeIfPresent(Bool.self, forKey: .english) ?? english
         autocorrect = try fields.decodeIfPresent(Bool.self, forKey: .autocorrect) ?? autocorrect
@@ -118,9 +140,13 @@ public struct Settings: Equatable, Decodable {
         shiftToggle = try fields.decodeIfPresent(ShiftToggle.self, forKey: .shiftToggle) ?? shiftToggle
         punctuationRepeat = try fields.decodeIfPresent(Bool.self, forKey: .punctuationRepeat) ?? punctuationRepeat
         punctuationRepeatMS = try fields.decodeIfPresent(UInt64.self, forKey: .punctuationRepeatMS) ?? punctuationRepeatMS
+        pagingArrows = try fields.decodeIfPresent(Bool.self, forKey: .pagingArrows) ?? pagingArrows
+        pagingMinusEqual = try fields.decodeIfPresent(Bool.self, forKey: .pagingMinusEqual) ?? pagingMinusEqual
+        pagingBrackets = try fields.decodeIfPresent(Bool.self, forKey: .pagingBrackets) ?? pagingBrackets
     }
 
     fileprivate func writeFields(to fields: inout [String: Any]) {
+        fields[CodingKeys.defaultsVersion.rawValue] = Self.defaultsVersion
         fields[CodingKeys.scheme.rawValue] = scheme
         fields[CodingKeys.fuzzy.rawValue] = fuzzy
         fields[CodingKeys.auxiliary.rawValue] = auxiliary
@@ -137,6 +163,9 @@ public struct Settings: Equatable, Decodable {
         fields[CodingKeys.shiftToggle.rawValue] = shiftToggle.rawValue
         fields[CodingKeys.punctuationRepeat.rawValue] = punctuationRepeat
         fields[CodingKeys.punctuationRepeatMS.rawValue] = punctuationRepeatMS
+        fields[CodingKeys.pagingArrows.rawValue] = pagingArrows
+        fields[CodingKeys.pagingMinusEqual.rawValue] = pagingMinusEqual
+        fields[CodingKeys.pagingBrackets.rawValue] = pagingBrackets
     }
 }
 
